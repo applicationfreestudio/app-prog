@@ -1048,6 +1048,8 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 /* ===== partage d'une journée ===== */
 .ejtoast{position:fixed;z-index:60;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#2a2730;color:#fff;font:500 14px/1.3 var(--pf);padding:10px 16px;border-radius:12px;max-width:86vw;text-align:center;transition:opacity .2s,transform .2s}
 .ejtoast.on{opacity:1;transform:translate(-50%,0)}
+.ejshare{all:unset;box-sizing:border-box;position:fixed;z-index:61;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--caln,#2a2730);color:#fff;font:600 15px/1 var(--pf);padding:14px 20px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;white-space:nowrap;cursor:pointer}
+.ejshare.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .pub .days .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pub .days .card.lpon{transform:scale(.97);box-shadow:0 0 0 2px color-mix(in srgb,var(--caln,#700000) 45%,transparent);transition:transform .15s,box-shadow .15s}
 /* ===== vue filtrée ===== */
@@ -2885,7 +2887,7 @@ function mountPublic(root,data,opts){
   // option : arriver directement sur la vue jour par jour (journée en cours)
   let vOrigin='list',lastDv=null;
   // partage d'une journée : appui long sur une carte (clic droit à la souris)
-  if(opts.hashNav){let lpT=null,lpP=null,lpAt=0,eat=false;
+  if(opts.hashNav||opts.home){let lpT=null,lpP=null,lpAt=0,eat=false;
     const dayOf=c=>{const sec=c.closest('.days>section.day');if(sec)return sec.id?sec.id.slice(2):sec.dataset.d;return dv||fvCur||iso(new Date())};
     const toast=t=>{let e=root.querySelector('.ejtoast');if(!e){e=document.createElement('div');e.className='ejtoast';(root.querySelector('.pub')||root).appendChild(e)}e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
     const share=c=>{lpAt=Date.now();const k=dayOf(c);if(!k)return;const d=parse(k),I=(st.settings||{}).info||{};
@@ -2898,7 +2900,10 @@ function mountPublic(root,data,opts){
       lpT=setTimeout(()=>{lpT=null;lpC=c;c.classList.add('lpon');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}},520)},true);
     root.addEventListener('pointermove',e=>{if(!lpP)return;if(Math.abs(e.clientX-lpP.x)+Math.abs(e.clientY-lpP.y)>10){clearTimeout(lpT);lpT=null;lpOff()}},true);
     root.addEventListener('pointerup',()=>{clearTimeout(lpT);lpT=null;lpP=null;if(lpC){const c=lpC;lpOff();eat=true;share(c)}},true);
-    root.addEventListener('pointercancel',()=>{clearTimeout(lpT);lpT=null;lpP=null;lpOff()},true);
+    // si le navigateur interrompt l'appui (pas de relâchement transmis) : bulle « Partager » à toucher
+    const bubble=c=>{let b=root.querySelector('.ejshare');if(!b){b=document.createElement('button');b.type='button';b.className='ejshare';(root.querySelector('.pub')||root).appendChild(b)}
+      const k=dayOf(c),d=parse(k);b.textContent='Partager le '+DAYS[dow(k)]+' '+d.getDate()+' '+MONTHS[d.getMonth()];b.onclick=ev=>{ev.stopPropagation();b.classList.remove('on');share(c)};b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),5000)};
+    root.addEventListener('pointercancel',()=>{clearTimeout(lpT);lpT=null;lpP=null;if(lpC){const c=lpC;lpOff();bubble(c)}},true);
     root.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
     root.addEventListener('contextmenu',e=>{const c=e.target.closest('.days .card');if(!c)return;e.preventDefault();if(e.pointerType==='touch'||lpC||lpP)return;if(Date.now()-lpAt>800)share(c)})}
   // ---------- vue filtrée : défilement vertical, date dans le bandeau, cartes sur toute la largeur, menu de filtres ----------
@@ -3325,7 +3330,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261128.10';
+const APP_VERSION='v261128.11';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
