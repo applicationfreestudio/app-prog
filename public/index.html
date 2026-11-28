@@ -2893,7 +2893,7 @@ function mountPublic(root,data,opts){
     const share=c=>{lpAt=Date.now();const k=dayOf(c);if(!k)return;const d=parse(k),I=(st.settings||{}).info||{};
       const url=location.origin+location.pathname+'#jour='+k,lab=DAYS[dow(k)]+' '+d.getDate()+' '+MONTHS[d.getMonth()],title=(I.name||'Espace jeunes')+' — '+lab;
       const copy=()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(()=>toast('Lien du '+lab+' copié'),()=>toast(url));else toast(url)};
-      if(navigator.share)navigator.share({title,text:title,url}).catch(e=>{if(!e||e.name!=='AbortError')copy()});else copy()};
+      if(navigator.share)navigator.share({url}).catch(e=>{if(!e||e.name!=='AbortError')copy()});else copy()};
     let lpC=null;const lpOff=()=>{if(lpC)lpC.classList.remove('lpon');lpC=null};
     root.addEventListener('pointerdown',e=>{const c=e.target.closest('.days .card');if(!c||e.button>0)return;lpP={x:e.clientX,y:e.clientY};clearTimeout(lpT);lpOff();
       // appui long : retour visuel, puis partage au relâchement (le navigateur n'autorise le partage que sur un geste terminé)
@@ -3330,7 +3330,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261128.11';
+const APP_VERSION='v261128.12';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
