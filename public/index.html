@@ -2307,11 +2307,13 @@ function linkAct(a,lib){const t=tplOf(a,lib);if(!t)return a;
   o.id=a.id;o.templateId=t.id;o.linked=true;return o}
 function linkDays(days,lib){lib=lib||libItems();if(!lib.length||!days)return days;const out={};
   Object.keys(days).forEach(k=>{const d=days[k];out[k]=d&&d.slots?Object.assign({},d,{slots:d.slots.map(sl=>Object.assign({},sl,{acts:(sl.acts||[]).map(a=>linkAct(a,lib))}))}):d});return out}
+// vue jour par jour (glissement horizontal) : mise de côté, code conservé pour un usage futur
+const DV_OFF=window.EJ_DV_OFF=true;
 function mountPublic(root,data,opts){
   opts=opts||{};{const ag=data&&data.settings&&data.settings.info&&data.settings.info.ages;if(Array.isArray(ag)&&ag.length)AGES=ag}if(data&&data.settings&&data.settings.tarifs)TARIFS=data.settings.tarifs;
   const DDATE=opts.hashNav&&/^#jour=\d{4}-\d\d-\d\d$/.test(location.hash)?location.hash.slice(6):'';
-  const DIRECT=DDATE?'jour':opts.hashNav&&(location.hash==='#jour'||location.hash==='#defile'||location.hash==='#filtre')?location.hash.slice(1):'';
-  const st={animT:performance.now(),days:{},settings:{},sheet:false,past:false,view:opts.home&&!DIRECT&&!(opts.hashNav&&location.hash==='#programme')?'home':'prog'};
+  const DIRECT=DDATE?'':opts.hashNav&&(location.hash==='#jour'||location.hash==='#defile'||location.hash==='#filtre')?location.hash.slice(1):'';
+  const st={animT:performance.now(),days:{},settings:{},sheet:false,past:false,view:opts.home&&!DIRECT&&!DDATE&&!(opts.hashNav&&location.hash==='#programme')?'home':'prog'};
   if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;const v=location.hash==='#programme'?'prog':'home';if(v!==st.view){st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH()}});
   const HICO={horaires:'<path d="M12 19.6c-1.1-.7-8.4-5.1-8.4-10.2A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.4 2.8c0 5.1-7.3 9.5-8.4 10.2z"/>',programme:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',informations:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',inscription:'<path d="M9 4h6l1 2h2.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H8z"/><path d="M9 13l2 2 4-4"/>'};
   const kico=(k,info)=>{const sv=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${info.tileBold?3.1:2.6}" stroke-linecap="round" stroke-linejoin="round">${HICO[k]}</svg>`,u=`url('data:image/svg+xml,${encodeURIComponent(sv)}')`;return `<span class="kicw" aria-hidden="true"><i class="kic ktx" style="-webkit-mask-image:${u};mask-image:${u}"></i></span>`};
@@ -2602,7 +2604,7 @@ function mountPublic(root,data,opts){
       if(dv&&vOrigin!=='day'){const sec=root.querySelector('#j-'+dv);if(sec)dvToggle(sec);return}
       if(!dv&&vOrigin==='day'){const sec=(lastDv&&root.querySelector('#j-'+lastDv))||onbToday();if(sec){dvToggle(sec);return}}
 }}
-    if(fv&&!dv&&e.target.closest('.pub-head .dvdate')&&((st.settings||{}).info||{}).dayByDay){const sec=fvCur&&root.querySelector('#j-'+fvCur);if(sec){dvToggle(sec);return}}
+    if(!DV_OFF&&fv&&!dv&&e.target.closest('.pub-head .dvdate')&&((st.settings||{}).info||{}).dayByDay){const sec=fvCur&&root.querySelector('#j-'+fvCur);if(sec){dvToggle(sec);return}}
     if(e.target.closest('.fvbar'))return;
     if(e.target.closest('[data-dvback]')||(dv&&e.target.closest('.pub-head .dvdate,.pub-head .logo'))){const sec=dv&&root.querySelector('#j-'+dv);if(sec)dvToggle(sec);return}
     const go=e.target.closest('[data-go],[data-home]');
@@ -3001,10 +3003,16 @@ function mountPublic(root,data,opts){
 
   function startDay(){const I=(st.settings||{}).info||{};vOrigin='list';fv=false;fvF={une:true,scol:false,star:false};if(st.view!=='prog'||dv){fvApply();return}
     // deux vues : la vue défilée (ex-vue filtrée) et la vue jour par jour
-    const m=DIRECT==='jour'?'day':DIRECT?'filter':(I.arrive==='day'?'day':'filter');
+    const m=DV_OFF?'filter':DIRECT==='jour'?'day':DIRECT?'filter':(I.arrive==='day'?'day':'filter');
     if(m==='filter'){vOrigin='filter';fv=true;fvForceK=null;fvApply();
       // à l'arrivée, les cartes du jour s'affichent même si le filtre les masque
-      const ta=fvTodayAny();if(ta&&!ta.offsetParent){fvForceK=ta.id.slice(2);fvApply()}return}fvApply();if(m!=='day')return;vOrigin='day';
+      const ta=fvTodayAny();if(ta&&!ta.offsetParent){fvForceK=ta.id.slice(2);fvApply()}
+      // lien vers une journée : on arrive sur cette journée (affichée même si un filtre la masque)
+      if(DDATE&&!startDay.done){startDay.done=true;if(opts.hashNav)history.replaceState(null,'','#programme');
+        if(DDATE<iso(new Date())&&!st.past){st.past=true;render()}
+        const ss=dvSecs(),x=ss.find(y=>y.id.slice(2)<=DDATE&&(y.dataset.until||y.id.slice(2))>=DDATE)||ss.find(y=>y.id.slice(2)>=DDATE);
+        if(x){if(!x.offsetParent){fvForceK=x.id.slice(2);fvApply()}setTimeout(()=>{fvGoSec(x,false);fvCurReset();fvCalc()},80)}}
+      return}fvApply();if(m!=='day')return;vOrigin='day';
     // lien partagé vers une journée : on ouvre cette journée (jours passés affichés si besoin)
     if(DDATE&&DDATE<iso(new Date())&&!st.past){st.past=true;render()}
     setTimeout(()=>{if(dv||!root.isConnected)return;const ss=dvSecs();let sec=null;if(DDATE){sec=ss.find(x=>x.id.slice(2)<=DDATE&&(x.dataset.until||x.id.slice(2))>=DDATE)||ss.find(x=>x.id.slice(2)>=DDATE)||null;if(sec&&sec.querySelector('.cal-ico.multi')){const nx=ss[ss.indexOf(sec)+1];if(nx&&nx.id.slice(2)<=DDATE)sec=nx}}if(!sec)sec=onbToday();if(sec)dvToggle(sec)},60)}
@@ -3330,7 +3338,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261128.12';
+const APP_VERSION='v261128.13';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4369,7 +4377,7 @@ function renderSettings(main){
       <label class="fld"><span>Fondu : opaque à partir de <b id="plfv">${st.info.partFade==null?70:st.info.partFade} %</b> de la hauteur (0 % = pas de fondu)</span><input type="range" id="plf" min="0" max="100" step="5" value="${st.info.partFade==null?70:st.info.partFade}"></label>
             <label class="fld"><span>Pied de page (tout en bas, après les logos)</span><input class="in" data-if="footer" value="${esc(st.info.footer)}"></label>`)}
     ${fold('aff-cal','Paramétrage du calendrier',`
-      <label class="fld"><span>Vue d'arrivée sur le programme</span><select class="in t" id="arrive" style="width:auto">${[['filter','Vue défilée'],['day','Vue jour par jour']].map(([v,l])=>`<option value="${v}" ${((st.info.arrive==='day')?'day':'filter')===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      ${window.EJ_DV_OFF?'':`<label class="fld"><span>Vue d'arrivée sur le programme</span><select class="in t" id="arrive" style="width:auto">${[['filter','Vue défilée'],['day','Vue jour par jour']].map(([v,l])=>`<option value="${v}" ${((st.info.arrive==='day')?'day':'filter')===v?'selected':''}>${l}</option>`).join('')}</select></label>`}
       <h4 class="tsh">Cartes</h4>
       <p class="hint">Format des cartes à l'arrivée sur la page du programme.</p>
       <div class="cmodes">${[['petite','Petite carte','image + titre'],['demi','Demi-carte','titre, sous-titre et horaires']].map(([k,l,h])=>`<button type="button" class="btn cmode${(st.info.cardMode||'petite')===k?' on':''}" data-cmode="${k}"><b>${l}</b><small>${h}</small></button>`).join('')}</div>
@@ -4380,7 +4388,7 @@ function renderSettings(main){
       <label class="fld"><span>Intensité de la mise en évidence de la période : <b data-irv="pbSel">${st.info.pbSel==null?40:st.info.pbSel} %</b></span><input type="range" data-ir="pbSel" min="0" max="100" step="5" value="${st.info.pbSel==null?40:st.info.pbSel}"></label>
       <h4 class="tsh">Liens directs vers le programme</h4>
       <p class="hint">Ouvrent directement le programme, sans bouton de retour vers la page d'accueil.</p>
-      ${[['defile','Programme en vue défilée'],['jour','Programme jour par jour']].map(([h,l])=>`<div class="fld"><span>${l}</span><div class="row" style="gap:8px;align-items:center"><input class="in" readonly value="${esc(location.origin+'/#'+h)}" style="flex:1"><button type="button" class="btn sm" data-cplink="${esc(location.origin+'/#'+h)}">Copier</button></div></div>`).join('')}
+      ${(window.EJ_DV_OFF?[['defile','Programme']]:[['defile','Programme en vue défilée'],['jour','Programme jour par jour']]).map(([h,l])=>`<div class="fld"><span>${l}</span><div class="row" style="gap:8px;align-items:center"><input class="in" readonly value="${esc(location.origin+'/#'+h)}" style="flex:1"><button type="button" class="btn sm" data-cplink="${esc(location.origin+'/#'+h)}">Copier</button></div></div>`).join('')}
       ${fold('aff-cal-def','Vue défilée',`
         <label class="fld"><span>Phrase en pied du calendrier (laisser un espace seul pour ne rien afficher)</span><input class="in" data-if="actFooter" value="${esc(st.info.actFooter)}" placeholder="Programme susceptible d'être modifié en fonction de la météo, des envies, des opportunités."></label>
         <label class="sw"><input type="checkbox" data-ib="pbList" ${st.info.pbList?'checked':''}> Afficher la jauge</label>
@@ -4392,7 +4400,7 @@ function renderSettings(main){
         <label class="sw"><input type="checkbox" data-ib="fxStick" data-def="1" ${(st.info.fxStick==null?true:st.info.fxStick)?'checked':''}> Effet collant (cartes mises en évidence, à déploiement automatique, toujours déployées)</label>
         <label class="sw"><input type="checkbox" id="stickall" ${st.info.stickAlways!==false?'checked':''}> Effet collant à chaque passage pour les cartes à déploiement automatique et toujours déployées (sinon, seulement la première fois de la session)</label>
         <p class="hint">Tout décocher : seuls les réglages de chaque carte comptent (affichée, déployée ou non).</p>`)}
-      ${fold('aff-cal-jour','Vue jour par jour',`
+      ${window.EJ_DV_OFF?'':fold('aff-cal-jour','Vue jour par jour',`
         <label class="sw"><input type="checkbox" id="daybyday" ${st.info.dayByDay?'checked':''}> Accès à la vue jour par jour depuis la vue défilée (appui sur la date du bandeau ; glisser à l'horizontale pour changer de jour)</label>
         <label class="sw"><input type="checkbox" data-ib="pbDay" ${(st.info.pbDay==null?st.info.progBar!==false:st.info.pbDay)?'checked':''}> Afficher la jauge</label>
         <label class="sw"><input type="checkbox" data-ib="dvFit" data-def="1" ${(st.info.dvFit==null?true:st.info.dvFit)?'checked':''}> Déployer automatiquement les cartes à l'arrivée sur le jour s'il y a la place</label>
