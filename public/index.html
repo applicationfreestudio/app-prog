@@ -2166,9 +2166,11 @@ function cardHTML(a,opts){
   const full='';
   const v=VIS[a.visual]||VIS[(CATS[a.cat]||{}).visual]||VIS.etoile;
   const mx=(h,k)=>{const n=parseInt(h.slice(1),16),f=c=>Math.round(c*k+255*(1-k));return 'rgb('+f(n>>16&255)+','+f(n>>8&255)+','+f(n&255)+')'};
-  const fk=(a.id||a.title||'')+'|'+(opts.date||''),fold=!opts.nofold&&!a.alwaysOpen&&(UNFOLD_ALL?CLOSED_CARDS.has(fk):!OPEN_CARDS.has(fk));
+  // carte complète : jamais déployée automatiquement (ni « toujours déployée », ni déploiement automatique) — on la déploie à la main
+  if(a.full&&(a.alwaysOpen||a.autoUnfold))a=Object.assign({},a,{alwaysOpen:false,autoUnfold:false});
+  const fk=(a.id||a.title||'')+'|'+(opts.date||''),fold=!opts.nofold&&!a.alwaysOpen&&(UNFOLD_ALL&&!a.full?CLOSED_CARDS.has(fk):!OPEN_CARDS.has(fk));
   const ctop=a.full?`<div class="ctop">${''}${a.full?`<span class="ctfull">${esc(LBL.full).toUpperCase()}</span>`:''}</div>`:'';
-  return `${ctop}<article data-aid="${esc(a.id||'')}" data-fk="${esc(fk)}"${a.autoUnfold?' data-au="1"':''} class="card${a.alwaysOpen?' aopen':''}${fold?' fold':''}${CARD_MODE==='demi'?' demi':''}${opts.une?' une':''}${a.morning?' morning':''}${info2?'':' noinfo'}${a.full?' hasrib':''}${a.highlight?' hl':''}${a.booking&&a.booking.on?' resa':''}${a.desc?' hasdesc':''}" style="--ac:${v.c1};--hlx:${mx(v.c1,.2)}">${a.full?`<span class="rib-w" aria-label="${esc(LBL.full)}"><span class="rib">${esc(LBL.full).toUpperCase()}</span></span>`:''}${(()=>{const g=[];return g.length?`<span class="rib-w r" aria-label="${esc(g.join(', '))}"><span class="rib blue${g.join(' · ').length>12?' long':''}">${esc(g.join(' · ')).toUpperCase()}</span></span>`:''})()}
+  return `${ctop}<article data-aid="${esc(a.id||'')}" data-fk="${esc(fk)}"${a.autoUnfold?' data-au="1"':''} class="card${a.full?' isfull':''}${a.alwaysOpen?' aopen':''}${fold?' fold':''}${CARD_MODE==='demi'?' demi':''}${opts.une?' une':''}${a.morning?' morning':''}${info2?'':' noinfo'}${a.full?' hasrib':''}${a.highlight?' hl':''}${a.booking&&a.booking.on?' resa':''}${a.desc?' hasdesc':''}" style="--ac:${v.c1};--hlx:${mx(v.c1,.2)}">${a.full?`<span class="rib-w" aria-label="${esc(LBL.full)}"><span class="rib">${esc(LBL.full).toUpperCase()}</span></span>`:''}${(()=>{const g=[];return g.length?`<span class="rib-w r" aria-label="${esc(g.join(', '))}"><span class="rib blue${g.join(' · ').length>12?' long':''}">${esc(g.join(' · ')).toUpperCase()}</span></span>`:''})()}
     <button class="fold-ar" type="button" aria-label="${fold?'Déplier':'Replier'} la carte" aria-expanded="${!fold}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="card-img">${actImage(a,opts)}</div>
     <div class="card-head">
@@ -2713,13 +2715,13 @@ function mountPublic(root,data,opts){
   const autoUnfold=()=>{if(!root.isConnected||!root.offsetParent||st.view==='home'||glued||dv||performance.now()<auHold)return;const I=(st.settings||{}).info||{},all=!!I.autoUnfold,fxAuto=I.fxAuto!==false,fxStick=I.fxStick!==false,fxLock=I.fxLock!==false;
     const base=refBase();if(base==null)return;const stop=base+12;
     // options : déploiement automatique au défilement (fxAuto), blocage du défilement pendant le déploiement (fxLock), effet collant (fxStick)
-    if(fxAuto)root.querySelectorAll(all?'.days .card.fold:not(.nofold)':'.days .card.fold[data-au]:not(.nofold)').forEach(c=>{if(glued)return;const k=c.dataset.fk;if(!k||autoDone.has(k)||c.closest('.pinned'))return;
+    if(fxAuto)root.querySelectorAll(all?'.days .card.fold:not(.nofold):not(.isfull)':'.days .card.fold[data-au]:not(.nofold)').forEach(c=>{if(glued)return;const k=c.dataset.fk;if(!k||autoDone.has(k)||c.closest('.pinned'))return;
       const pv=prevCardOf(c),gone=pv?pv.getBoundingClientRect().bottom<=base+.5:c.getBoundingClientRect().top<=stop;
       if(gone&&c.getBoundingClientRect().top<=stop+80&&scDown){autoDone.add(k);stickDone.add(k);if(fxLock)glue(c,stop,scrollerOf(c));else toggleFold(c)}});
     // effet « collant » (sans changer l'état de la carte) : cartes mises en évidence, cartes à déploiement automatique
     // (après leur premier déploiement) et cartes toujours déployées ; il rejoue à chaque passage en descendant (réarmé quand la carte repasse en dessous)
     if(glued||!fxStick)return;const stickAlways=I.stickAlways!==false;
-    root.querySelectorAll('.days .card.hl,.days .card[data-au],.days .card.aopen'+(all?',.days .card:not(.nofold)':'')).forEach(c=>{const k=c.dataset.fk;if(!k||c.closest('.pinned'))return;
+    root.querySelectorAll('.days .card.hl,.days .card[data-au],.days .card.aopen'+(all?',.days .card:not(.nofold):not(.isfull)':'')).forEach(c=>{const k=c.dataset.fk;if(!k||c.closest('.pinned'))return;
       const top=c.getBoundingClientRect().top;if(top>stop+160){if(stickAlways||c.classList.contains('hl'))stickDone.delete(k);return}
       if(glued||stickDone.has(k)||!scDown)return;
       const pv=prevCardOf(c),gone=pv?pv.getBoundingClientRect().bottom<=base+.5:top<=stop;
@@ -2779,8 +2781,8 @@ function mountPublic(root,data,opts){
     const fits=()=>fixed?sec.getBoundingClientRect().bottom<=ft.getBoundingClientRect().top+.5:ft.getBoundingClientRect().bottom<=vb+.5;
     // les cartes à déploiement automatique se déploient de toute façon (même repliées entre-temps)
     const allAu=!!((st.settings||{}).info||{}).autoUnfold,ok=[];
-    if(((st.settings||{}).info||{}).fxAuto!==false)sec.querySelectorAll(allAu?'.card.fold:not(.nofold)':'.card.fold[data-au]:not(.nofold)').forEach(c=>{if(c.closest('.pinned'))return;c.classList.remove('fold');fitCard(c);ok.push(c)});
-    if(((st.settings||{}).info||{}).dvFit!==false&&fits())sec.querySelectorAll('.card.fold:not(.nofold)').forEach(c=>{if(c.closest('.pinned'))return;c.classList.remove('fold');fitCard(c);if(fits())ok.push(c);else{c.classList.add('fold');fitCard(c)}});
+    if(((st.settings||{}).info||{}).fxAuto!==false)sec.querySelectorAll(allAu?'.card.fold:not(.nofold):not(.isfull)':'.card.fold[data-au]:not(.nofold)').forEach(c=>{if(c.closest('.pinned'))return;c.classList.remove('fold');fitCard(c);ok.push(c)});
+    if(((st.settings||{}).info||{}).dvFit!==false&&fits())sec.querySelectorAll('.card.fold:not(.nofold):not(.isfull)').forEach(c=>{if(c.closest('.pinned'))return;c.classList.remove('fold');fitCard(c);if(fits())ok.push(c);else{c.classList.add('fold');fitCard(c)}});
     ok.forEach(c=>{c.classList.add('fold');fitCard(c)});
     ok.forEach(c=>{if(c.dataset.fk)autoDone.add(c.dataset.fk);toggleFold(c)})}
   // en vue jour par jour, les cartes à la une non figées rejoignent la bande figée (et y retournent ensuite)
@@ -3372,7 +3374,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.9';
+const APP_VERSION='v261129.10';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
