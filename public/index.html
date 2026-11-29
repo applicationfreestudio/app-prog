@@ -2990,14 +2990,17 @@ function mountPublic(root,data,opts){
   // prochaines vacances : premier jour ouvert affiché de la prochaine période de vacances
   function fvVacSec(){const P=((st.settings||{}).periods||[]).filter(q=>q.type==='vacances'&&q.start&&q.end).sort((a,b)=>a.start<b.start?-1:1),from=fvCur||iso(new Date());
     const vis=dvSecs().filter(x=>x.offsetParent&&!x.classList.contains('fvoff'));
-    for(const q of P){if(q.start<=from)continue;const x=vis.find(y=>{const k=y.id.slice(2),u=y.dataset.until||k;return u>=q.start&&k<=q.end});if(x)return x}
+    for(const q of P){if(q.start<=from)continue;const x=vis.find(y=>{const k=y.id.slice(2),u=y.dataset.until||k;return u>=q.start&&k<=q.end});if(x){x._vq=q;return x}}
     return null}
   function fvGoSec(sec,smooth){if(!sec)return;if(glued)glued.release();auHold=performance.now()+(smooth?1400:300);const sc=scrollerOf(sec),d=sec.getBoundingClientRect().top-(refBase()||0)-6;if(Math.abs(d)>.5){if(smooth&&sc.scrollTo)sc.scrollTo({top:sc.scrollTop+d,behavior:'smooth'});else sc.scrollTop+=d}}
   function fvClick(b){const n=b.dataset.fv;if(b.classList.contains('off'))return;
     if(n==='past'){const t=iso(new Date());st.past=!st.past;render();const sc=root.closest('.realview')||document.scrollingElement;if(st.past)sc.scrollTop=0;else{sc.scrollTop=0;fvGoSec(fvTodaySec(),false)}fvCurReset();fvCalc();return}
     if(n==='vac'){let x=fvVacSec();if(!x)return;
-      // arrivée sur le cartouche qui annonce la période de vacances
-      {let e=x.previousElementSibling;while(e&&!e.classList.contains('psep'))e=e.previousElementSibling;if(e&&e.classList.contains('vac')&&e.offsetParent)x=e}b.classList.remove('mark');void b.offsetWidth;b.classList.add('mark');b.addEventListener('animationend',()=>b.classList.remove('mark'),{once:true});fvGoSec(x,true);return}
+      // arrivée sur la veille des vacances (ex. le vendredi, si les vacances commencent le samedi), affichée même si un filtre la masque ;
+      // sinon sur le cartouche qui annonce la période
+      const q=x._vq,eve=q&&addDays(q.start,-1),ev=eve&&dvSecs().find(y=>{const k=y.id.slice(2),u=y.dataset.until||k;return k<=eve&&u>=eve});
+      if(ev){if(!ev.offsetParent){fvForceK=ev.id.slice(2);fvApply()}x=ev}
+      else{let e=x.previousElementSibling;while(e&&!e.classList.contains('psep'))e=e.previousElementSibling;if(e&&e.classList.contains('vac')&&e.offsetParent)x=e}b.classList.remove('mark');void b.offsetWidth;b.classList.add('mark');b.addEventListener('animationend',()=>b.classList.remove('mark'),{once:true});fvGoSec(x,true);return}
     if(n==='today'){if(b.classList.contains('dim'))return;b.classList.remove('mark');void b.offsetWidth;b.classList.add('mark');b.addEventListener('animationend',()=>b.classList.remove('mark'),{once:true});
       // aujourd'hui masqué par les options d'affichage : affiché quand même
       const ta=fvTodayAny();if(ta&&!ta.offsetParent){fvForceK=ta.id.slice(2);fvApply()}const tg=ta&&ta.offsetParent?ta:fvTodaySec();if(tg){const sc=scrollerOf(tg);fvShutMark(Math.max(0,sc.scrollTop+tg.getBoundingClientRect().top-(refBase()||0)-6))}fvGoSec(tg,true);return}
@@ -3369,7 +3372,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.8';
+const APP_VERSION='v261129.9';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
