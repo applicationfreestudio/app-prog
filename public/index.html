@@ -1203,6 +1203,14 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .dnote .warn{width:26px!important;height:26px!important;flex-basis:26px!important}
 .dnote span{position:relative;top:1px}
 
+/* v261129.17 : élément « inscription » à prévoir → bouton (lien à venir) */
+.insc-row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:7px 0 0}
+.insc-btn{display:inline-flex;align-items:center;gap:8px;padding:6px 11px 6px 9px;border-radius:9px;background:#fff;color:var(--caln,#700000);box-shadow:inset 0 0 0 1px var(--caln,#700000);font:500 14px/1.2 var(--pf);text-decoration:none;cursor:default;-webkit-tap-highlight-color:transparent}
+.card.zoomed .insc-btn{font-size:16px}
+.insc-btn svg{flex:0 0 auto}
+.chipx .insb{display:grid;place-items:center;background:#fff!important;color:#B5AEB9;box-shadow:inset 0 0 0 1px #DCD6DF}
+.chipx .insb svg{width:13px;height:13px}
+.chipx .insb.on{background:var(--caln,#700000)!important;color:#fff;box-shadow:none}
 /* v261129.13 : activité complète, mise en évidence couleur « complet » */
 /* v261129.15 : textes d'information des cartes justifiés (la dernière ligne et les lignes avant un saut de ligne restent à gauche) */
 .card :is(.about,.bring>span,.imp>span,.night-foot,.sj-where,.card-head>.desc){text-align:justify!important;text-align-last:left!important;-webkit-hyphens:auto!important;hyphens:auto!important}
@@ -2022,6 +2030,8 @@ function actImage(a,opts){
   if(a&&a.asset&&!(opts&&opts.noAssets))return `<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(a.asset)}" alt="" loading="lazy">`;
   return visualSVG((a&&a.visual)||(CATS[a&&a.cat]||{}).visual||'etoile');
 }
+const INSC_ICO='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M8 13h8M8 16h5"/></svg>';
+window.EJ_INSC_ICO=INSC_ICO;
 const LBL_DEF={nightAct:'nocturne',nightInfo:'Activité en soirée : pense à organiser ton retour.',resa:'sur réservation',places:'pl.',hc:'hors CC',free:'gratuit',bring:'à prévoir',morning:'le matin',full:'complet',closed:'l\'établissement est fermé pendant l\'activité',night:'nocturne',depart:'départ'};
 const LBL_NAMES={nightAct:'Activité en nocturne (étiquette de la carte)',nightInfo:'Information en pied des cartes en nocturne (un tiret « - » seul pour ne rien afficher)',resa:'Réservation',places:'Places (abréviation)',hc:'Tarif hors communauté',free:'Gratuit',bring:'À prévoir',morning:'Activité du matin',full:'Complet',closed:'Établissement fermé pendant l\'activité',night:'Soirée (étiquette du calendrier)',depart:'Départ'};
 let LBL=Object.assign({},LBL_DEF);
@@ -2151,11 +2161,14 @@ function cardHTML(a,opts){
     const dep=t.start?`<span><i class="w">${esc(LBL.depart)} </i>${fmtT(t.start)}</span><span class="sjc">,<i class="sjbr"></i> </span>`:'';
     return `<div class="sj-when"><div class="sj1">${a.transport?BUS_SVG:''}<span class="sjm">${dep}<span><i class="w">retour le </i>${DT(end,opts.date)}${t.end?' à '+fmtT(t.end):''}</span></span>${full}</div></div>`})():'';
   const info=badgesHTML(a)
-    +(()=>{const it=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(Boolean), au=auth&&!opts.noAuthBtn, A="l'autorisation parentale à faire signer";
-      if(!it.length&&!au)return '';
+    +(()=>{const it0=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(Boolean), au=auth&&!opts.noAuthBtn, A="l'autorisation parentale à faire signer";
+      // éléments « inscription » cochés (petit dossier) : boutons sur leur propre ligne, vers la page inscription (lien à venir)
+      const insS=new Set((a.bringInsc||[]).map(x=>String(x).trim().replace(/[.,;]+$/,''))),isB=x=>insS.has(x)&&/inscription/i.test(x),it=it0.filter(x=>!isB(x)),bt=it0.filter(isB);
+      const ib=bt.length?`<div class="insc-row">${bt.map(x=>`<a class="insc-btn" role="button" aria-disabled="true">${INSC_ICO}<span>${esc(x)}</span><svg class="ia" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</div>`:'';
+      if(!it.length&&!au)return bt.length?`<p class="bring"><span class="em">📣</span><span><b>${esc(LBL.bring)} :</b></span></p>`+ib:'';
       const btn=au&&opts.date&&!opts.noAssets, A2=btn?"l'autorisation parentale":A;
       const t=it.length?it.join(', ')+(au?' et '+A2:''):A2;
-      return `<p class="bring${jc(t)}"><span class="em">${it.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${btn?esc(t.replace(/\s+\S+$/,''))+` <span class="nw">${esc(t.match(/\S+$/)[0])}<button type="button" class="pdf-chip" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">PDF</button></span>`:esc(t)}</span></p>`})()
+      return `<p class="bring${jc(t)}"><span class="em">${it.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${btn?esc(t.replace(/\s+\S+$/,''))+` <span class="nw">${esc(t.match(/\S+$/)[0])}<button type="button" class="pdf-chip" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">PDF</button></span>`:esc(t)}</span></p>`+ib})()
     +(a.closedDuring||a.important?`<div class="imps">${a.closedDuring?`<p class="imp"><span class="em">💥</span><span>${esc(LBL.closed)}</span></p>`:''}${a.important?`<p class="imp${jc(a.important)}"><span class="em">💥</span><span>${esc(a.important)}</span></p>`:''}</div>`:'')
     +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${nlb(String(a.about).trim())}</p>`:'')
     +((a.gallery||[]).length&&!opts.noAssets&&!opts.noAuthBtn?`<div class="gal">${a.gallery.map(id=>`<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt="" loading="lazy">`).join('')}</div>`:'')
@@ -3379,7 +3392,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.16';
+const APP_VERSION='v261129.17';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4060,7 +4073,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
         <div style="display:none">${seg('pmode',p.mode,[['free','Gratuit']])}</div>
       </div>
       <div class="c-sec"><h4>À prévoir</h4>
-        ${f.bring.length?`<div class="chips">${f.bring.map((x,i)=>`<span class="chipx">${esc(x)}<button type="button" data-rmb="${i}" aria-label="Retirer">✕</button></span>`).join('')}</div>`:''}
+        ${f.bring.length?`<div class="chips">${f.bring.map((x,i)=>`<span class="chipx">${esc(x)}${/inscription/i.test(x)?`<button type="button" class="insb${(f.bringInsc||[]).includes(x)?' on':''}" data-insb="${i}" title="Bouton vers la page inscription" aria-pressed="${(f.bringInsc||[]).includes(x)}">${window.EJ_INSC_ICO}</button>`:''}<button type="button" data-rmb="${i}" aria-label="Retirer">✕</button></span>`).join('')}</div>`:''}
         <button type="button" class="pick-dd" id="bopen">Choisir les éléments à prévoir<i>▾</i></button>
         ${chip('fauth',f.auth,'✍️ Autorisation parentale à faire signer')}
       </div>
@@ -4123,7 +4136,8 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     const pv2=$('#pickvis2');if(pv2)pv2.onclick=()=>openImagePicker(f,()=>draw());
     const rc=$('#recrop');if(rc)rc.onclick=async()=>{const res=await cropImage((window.EJ_ASSET_BASE||'/_blob/')+f.asset,{reuse:true});if(!res||res==='same')return;
       try{const r=await S.assets.upload(res);f.asset=r.id;rememberImage(r.id);draw();toast('Image recadrée ✓')}catch(e){toast('Recadrage impossible',true)}};
-    $$('[data-rmb]').forEach(b=>b.onclick=()=>{f.bring.splice(+b.dataset.rmb,1);draw()});
+    $$('[data-rmb]').forEach(b=>b.onclick=()=>{f.bring.splice(+b.dataset.rmb,1);if(f.bringInsc)f.bringInsc=f.bringInsc.filter(x=>f.bring.includes(x));draw()});
+    $$('[data-insb]').forEach(b=>b.onclick=()=>{const x=f.bring[+b.dataset.insb],l=(f.bringInsc||[]).filter(y=>f.bring.includes(y)),i=l.indexOf(x);if(i>=0)l.splice(i,1);else l.push(x);f.bringInsc=l;draw()});
     $('#pickvis').onclick=()=>openImagePicker(f,()=>draw());
     $$('[data-rmg]').forEach(b=>b.onclick=()=>{f.gallery.splice(+b.dataset.rmg,1);draw()});
     const gu=$('#galup');if(gu)gu.onchange=async()=>{const fs=[...gu.files];gu.value='';if(!fs.length)return;toast('Envoi…');
