@@ -374,7 +374,7 @@ sup{font-size:.62em;vertical-align:.55em;line-height:0;margin-left:.5px}
 .pdfdoc .pd-t{margin:30px 0 22px;text-align:center;font-size:30px;font-weight:700;letter-spacing:-.01em}
 .pdfdoc .pd-t::after{content:"";display:block;width:90px;height:4px;border-radius:4px;margin:10px auto 0;background:var(--ig)}
 .pdfdoc .pd-lines p{display:flex;align-items:flex-end;gap:8px;margin:0 0 14px;font-size:16px}
-.pdfdoc .pd-lines i{flex:1;border-bottom:1.5px dotted #9A97A0;height:18px}
+.pdfdoc .pd-lines i{flex:1;border-bottom:1.5px dotted #9A97A0;min-height:18px;font-style:normal;font-weight:600;font-size:16px;line-height:1.1;padding:0 4px 2px}
 .pdfdoc .pd-card{position:relative;margin:18px 0 22px;padding:16px;border-radius:18px;border:2px solid #D7C6F7;background:#fff}
 .pdfdoc .partners-box{border:1px solid #E5DDF5;background:#fff}
 .pdfdoc .pd-date{font-size:15px;font-weight:600;color:#6228D7;margin:0 0 10px}
@@ -1213,7 +1213,24 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
-.pdfdoc .pd-card{display:flex;align-items:flex-start;gap:14px}
+.insc-btn.auth-btn.apo .ia{transform:rotate(90deg)}
+.authp{margin:10px 0 2px;padding:10px 12px 12px;border-radius:12px;background:#F7F5F2;font-size:14px;line-height:1.35;cursor:default}
+.authp[hidden]{display:none!important}
+.authp .ap-st{display:inline-flex;margin-left:4px;vertical-align:-1px}
+.authp .ap-st svg{margin:0!important}
+.authp .ap-t{margin:12px 0 6px;font-weight:600;color:var(--ink)}
+.authp .ap-f{display:flex;flex-direction:column;gap:6px}
+.authp .ap-pr{display:flex;gap:6px}
+.authp .ap-parts{display:flex;flex-direction:column;gap:6px}
+.authp .ap-in{flex:1 1 auto;min-width:0;height:36px;padding:0 10px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:400 14px var(--pf);color:var(--ink);outline:none}
+.authp .ap-in:focus{border-color:var(--caln,#700000)}
+.authp .ap-add,.authp .ap-rm{flex:0 0 36px;height:36px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:500 18px/1 var(--pf);color:var(--caln,#700000);cursor:pointer}
+.authp .ap-go{display:inline-flex;align-items:center;margin-top:10px;padding:8px 12px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
+.authp .ap-keep{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12.5px;color:#5d5864}
+.authp .ap-keep input{width:16px;height:16px;accent-color:var(--caln,#700000);margin:0}
+.ap-spin{animation:apspin .8s linear infinite}
+@keyframes apspin{to{transform:rotate(360deg)}}
+.pdfdoc .pd-card{display:flex;align-items:flex-start;gap:14px;border:0!important;padding:0!important;border-radius:0!important}
 .pdfdoc .pd-cal{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:84px}
 .pdfdoc .pd-cal .cal-ico{width:84px}
 .pdfdoc .pd-y{font-size:12px;font-weight:600;color:#77737d;letter-spacing:.04em}
@@ -2049,6 +2066,8 @@ function actImage(a,opts){
   if(a&&a.asset&&!(opts&&opts.noAssets))return `<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(a.asset)}" alt="" loading="lazy">`;
   return visualSVG((a&&a.visual)||(CATS[a&&a.cat]||{}).visual||'etoile');
 }
+const AP_SPIN='<svg class="ap-spin" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg>';
+const AP_OK='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const CHEV_SVG='<svg class="ia" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const INSC_ICO='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M8 13h8M8 16h5"/></svg>';
 window.EJ_INSC_ICO=INSC_ICO;
@@ -2159,6 +2178,23 @@ function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring
   if(!r.classList.contains('nolbl')){const em=br.querySelector('.em'),b=br.querySelector('b');if(em&&b)r.dataset.lw=Math.ceil(em.getBoundingClientRect().width+7+b.getBoundingClientRect().width+5)}
   const lw=+r.dataset.lw||0,bw=[...br.querySelectorAll('.insc-btn')].reduce((t,x)=>t+x.getBoundingClientRect().width+5,0),W=r.clientWidth,bdw=bd.getBoundingClientRect().width+10;
   const nl=bdw+lw+bw>W&&bdw+bw<=W;if(r.classList.contains('nolbl')!==nl)r.classList.toggle('nolbl',nl)}
+// autorisation parentale : panneau sous « à prévoir » (imprimé vide, ou PDF pré-rempli)
+function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
+  <button type="button" class="insc-btn ap-blank" data-apgen="blank">l'autorisation parentale : imprimé vide<span class="ap-st">${CHEV_SVG}</span></button>
+  <p class="ap-t">Remplir le PDF :</p>
+  <div class="ap-f"><input class="ap-in" data-k="sig" placeholder="Signataire (nom et prénom)" autocomplete="name">
+    <div class="ap-parts"><div class="ap-pr"><input class="ap-in" data-k="part" placeholder="Participant (nom et prénom)"><button type="button" class="ap-add" aria-label="Ajouter un participant">+</button></div></div>
+    <input class="ap-in" data-k="mail" type="email" inputmode="email" placeholder="Adresse mail (facultatif)" autocomplete="email">
+    <input class="ap-in" data-k="urg" placeholder="Contact d'urgence (nom et téléphone)"></div>
+  <button type="button" class="ap-go" data-apgen="fill"><span class="ap-lbl">Imprimer le PDF pré-rempli</span><span class="ap-st">${CHEV_SVG}</span></button>
+  <label class="ap-keep"><input type="checkbox" class="ap-kp"> Garder ces informations pour plus tard sur mon appareil</label></div>`}
+const AP_LS='ej-auth-form';
+function apRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {sig:v('sig'),parts:[...p.querySelectorAll('[data-k="part"]')].map(x=>x.value.trim()).filter(Boolean),mail:v('mail'),urg:v('urg')}}
+function apPartRow(v){const d=document.createElement('div');d.className='ap-pr';d.innerHTML='<input class="ap-in" data-k="part" placeholder="Participant (nom et prénom)"><button type="button" class="ap-rm" aria-label="Retirer ce participant">−</button>';d.firstChild.value=v||'';return d}
+function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON.parse(localStorage.getItem(AP_LS)||'null')}catch(e){}
+  if(!d)return;const set=(k,v)=>{const e=p.querySelector(`[data-k="${k}"]`);if(e)e.value=v||''};set('sig',d.sig);set('mail',d.mail);set('urg',d.urg);
+  const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apLabel(p)}
+function apLabel(p){const m=((p.querySelector('[data-k="mail"]')||{}).value||'').trim();p.querySelector('.ap-go .ap-lbl').textContent=m?'Générer le PDF et envoyer par mail':'Imprimer le PDF pré-rempli'}
 function extUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');return /^https?:\/\/[^\s]+$/i.test(v)?v:''}
 function needsAuth(a){return !!(a.auth||(a.bring||[]).some(x=>AUTH_RE.test(x)))}
 // date adaptative : niveau 0 « mercredi 23 décembre 2026 », 1 sans l'année, 2 « mercredi 23.12 », 3 « mer. 23.12 »
@@ -2207,7 +2243,7 @@ function cardHTML(a,opts){
       // pas de virgule juste après un bouton lien
       const isL=x=>/^<(a|button) class="insc-btn/.test(x),n=parts.length;
       const body=n>1?parts.slice(0,-1).map((x,i)=>i<n-2?x+(isL(x)?' ':', '):x).join('')+`<span class="lsep"${isL(parts[n-2])?' data-nc="1"':''}> et </span><span class="lst">${parts[n-1]}</span>`:parts[0];
-      return `<p class="bring${jc(it0.join(', '))}"${!au&&it0.every(isB)?' data-io="1"':''}><span class="em">${it0.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${body}</span></p>`})()])
+      return `<p class="bring${jc(it0.join(', '))}"${!au&&it0.every(isB)?' data-io="1"':''}><span class="em">${it0.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${body}</span></p>`+(btn?authPanel(a.id||''):'')})()])
     +(a.closedDuring||a.important?`<div class="imps">${a.closedDuring?`<p class="imp"><span class="em">💥</span><span>${esc(LBL.closed)}</span></p>`:''}${a.important?`<p class="imp${jc(a.important)}"><span class="em">💥</span><span>${esc(a.important)}</span></p>`:''}</div>`:'')
     +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${nlb(String(a.about).trim())}</p>`:'')
     +((a.gallery||[]).length&&!opts.noAssets&&!opts.noAuthBtn?`<div class="gal">${a.gallery.map(id=>`<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt="" loading="lazy">`).join('')}</div>`:'')
@@ -2559,6 +2595,7 @@ function mountPublic(root,data,opts){
   const fitFold=()=>{markFoldable();root.querySelectorAll('.card').forEach(fitCard)};
   function fitStay(){fitFold();fitPlaces();fitPrices();
     frTypo(root);
+    if(!root.__apIn){root.__apIn=1;root.addEventListener('input',e=>{const p=e.target.closest&&e.target.closest('.authp');if(p)apLabel(p)})}
     if(window.ResizeObserver){const RO=root.__bbRO||(root.__bbRO=new ResizeObserver(es=>es.forEach(e=>bbFit(e.target))));root.querySelectorAll('.bbrow.ionly').forEach(r=>RO.observe(r));const RL=root.__lsRO||(root.__lsRO=new ResizeObserver(es=>es.forEach(e=>lastSep(e.target))));root.querySelectorAll('.bring .lsep').forEach(x=>RL.observe(x.closest('.bring')))}
     requestAnimationFrame(()=>root.querySelectorAll('.sj-when,.card:not(.fold) .card-head .when,.card.fold.demi .card-head .when,.card-head .pj-from').forEach(w=>{
       w.style.fontSize='';w.classList.remove('noa','nowd','now');const base=parseFloat(getComputedStyle(w).fontSize)||14;
@@ -2691,7 +2728,21 @@ function mountPublic(root,data,opts){
     const ci=e.target.closest('.days .cal-ico');
     if(ci&&((st.settings||{}).info||{}).dayByDay&&ci.closest('section.day[id^="j-"]')){dvToggle(ci.closest('section.day'));return}
     if(ci){const sec=ci.closest('section.day');if(sec){const cs=[...sec.querySelectorAll('.card:not(.nofold)')];const anyF=cs.some(c=>c.classList.contains('fold'));cs.filter(c=>c.classList.contains('fold')===anyF).forEach(toggleFold)}return}
-    const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();authPDF(ab.dataset.auth,ab);return}
+    const apn=e.target.closest('.authp');if(apn){e.stopPropagation();
+      if(e.target.closest('.ap-add')){const r=apPartRow('');apn.querySelector('.ap-parts').appendChild(r);r.firstChild.focus();return}
+      const rm=e.target.closest('.ap-rm');if(rm){rm.parentElement.remove();return}
+      const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')){const id=apn.dataset.ap;
+        if(g.dataset.apgen==='blank'){authPDF(id,g);return}
+        const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked)localStorage.setItem(AP_LS,JSON.stringify(fd));else localStorage.removeItem(AP_LS)}catch(_){}
+        authPDF(id,g,fd).then(ok=>{if(!ok||!fd.mail)return;const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.contact||{}).email||'').trim();
+          const dt=reg.date?cap(fmtLong(reg.date))+' '+parse(reg.date).getFullYear():'';
+          const sub='Autorisation parentale – '+noEmo(a.title||'activité').trim()+(dt?' – '+dt:'');
+          const body='Bonjour,\n\nVeuillez trouver ci-joint l\'autorisation parentale pour « '+noEmo(a.title||'').trim()+' »'+(dt?' ('+dt+')':'')+(fd.parts.length?', pour '+fd.parts.join(', '):'')+'.\n\n(Le fichier PDF vient d\'être téléchargé : pensez à le joindre à ce message.)\n\n'+(fd.sig||'');
+          const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
+          location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)})}
+      return}
+    const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
+      if(pn){pn.hidden=!pn.hidden;ab.classList.toggle('apo',!pn.hidden);if(!pn.hidden)apFill(pn)}else authPDF(ab.dataset.auth,ab);return}
     const t=e.target.closest('[data-info],[data-close],[data-past]');
     if(!t){const c=e.target.closest('.card');if(!c||c.closest('.zoom-bg'))return;
       const fa=e.target.closest('.fold-ar');
@@ -2725,10 +2776,10 @@ function mountPublic(root,data,opts){
     if(end===date)return `<aside class="pd-cal"><div class="cal-ico"><div class="m">${M(d1)}</div><div class="d">${d1.getDate()}</div><div class="w">${DAYS_S[dow(date)]}</div></div><span class="pd-y">${d1.getFullYear()}</span>${tag}</aside>`;
     const sameM=d1.getMonth()===d2.getMonth();
     return `<aside class="pd-cal"><div class="cal-ico sj"><div class="m">${M(d1)}${sameM?'':' – '+M(d2)}</div><div class="rng2 rngc"><b>${sameM?DAYS_S[dow(date)]+' '+d1.getDate():d1.getDate()+' '+M(d1)}</b><span>à</span><b>${sameM?DAYS_S[dow(end)]+' '+d2.getDate():d2.getDate()+' '+M(d2)}</b></div></div><span class="pd-y">${d2.getFullYear()}</span>${tag}</aside>`}
-  async function authPDF(id,btn){
+  async function authPDF(id,btn,fd){fd=fd||{};
     const reg=ACTS_REG[id];if(!reg)return;
     const {a,date}=reg, info=(st.settings&&st.settings.info)||{};
-    const old=btn.innerHTML;btn.textContent='…';
+    const old=btn.innerHTML,stI=btn.querySelector('.ap-st');if(stI){stI.innerHTML=AP_SPIN;btn.classList.add('busy')}else btn.textContent='…';let okDone=false;
     const base=window.EJ_ASSET_BASE||'/_blob/';
     const font=FONTS[info.font]?info.font:'Poppins';
     const box=document.createElement('div');
@@ -2737,7 +2788,7 @@ function mountPublic(root,data,opts){
     const ctext=(info.authText||AUTH_TXT).trim();
     box.innerHTML=`<div class="pd-head">${info.logo?`<img class="pd-logo" src="${base}${esc(info.logo)}" alt="">`:`<span class="logo">${esc((info.name||'EJ').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(info.sub||'')}</small></div></div>
       <h1 class="pd-t">Autorisation parentale</h1>
-      <div class="pd-lines"><p>Je soussigné(e), Madame / Monsieur <i></i></p><p>représentant(e) légal(e) de <i></i></p><p>autorise sa participation à l'activité suivante :</p></div>
+      <div class="pd-lines"><p>Je soussigné(e), Madame / Monsieur <i>${esc(fd.sig||'')}</i></p><p>représentant(e) légal(e) de <i>${esc((fd.parts||[]).filter(Boolean).join(', '))}</i></p><p>Adresse mail : <i>${esc(fd.mail||'')}</i></p><p>Contact en cas d'urgence : <i>${esc(fd.urg||'')}</i></p><p>autorise ${(fd.parts||[]).filter(Boolean).length>1?'leur':'sa'} participation à l'activité suivante :</p></div>
       <div class="pd-card">${pdCal(a,date)}<div class="pd-c">${cardHTML(a,{date,noAuthBtn:true})}</div></div>
       ${info.authCheck===false||!ctext?'':`<div class="pd-check"><span class="box"></span><p>${nlb(ctext)}</p></div>`}
       <div class="pd-sign"><div>Fait le <i></i> / <i></i> / <i class="y"></i></div><div class="sig"><span>Signature du représentant légal</span></div></div>
@@ -2751,10 +2802,11 @@ function mountPublic(root,data,opts){
       const doc=new jsPDF({unit:'mm',format:'a4'});
       const W=210,H=297, r=cv.height/cv.width;let w=W,h=W*r;if(h>H){h=H;w=H/r}
       doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',(W-w)/2,0,w,h);
-      const fn='autorisation-'+noEmo(a.title||'activite').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+date+'.pdf';
-      doc.save(fn);
+      const fn=(fd.sig||fd.parts&&fd.parts[0]?'autorisation-remplie-':'autorisation-')+noEmo(a.title||'activite').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+date+'.pdf';
+      doc.save(fn);okDone=true;
     }catch(e){console.error('PDF',e&&e.message,e&&e.stack);alert('Création du PDF impossible pour le moment.')}
-    finally{box.remove();btn.innerHTML=old}
+    finally{box.remove();if(stI){btn.classList.remove('busy');stI.innerHTML=okDone?AP_OK:CHEV_SVG;if(okDone)setTimeout(()=>{if(stI.isConnected)stI.innerHTML=CHEV_SVG},4000)}else btn.innerHTML=old}
+    return okDone
   }
   // carte à la une figée : demi-carte en haut de page, petite carte dès qu'on fait défiler
   let pinMini=false,pinForce=null;
@@ -2981,7 +3033,7 @@ function mountPublic(root,data,opts){
       const copy=()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(()=>toast('Lien du '+lab+' copié'),()=>toast(url));else toast(url)};
       if(navigator.share)navigator.share({url}).catch(e=>{if(!e||e.name!=='AbortError')copy()});else copy()};
     let lpC=null;const lpOff=()=>{if(lpC)lpC.classList.remove('lpon');lpC=null};
-    root.addEventListener('pointerdown',e=>{const c=e.target.closest('.days .card');if(!c||e.button>0)return;lpP={x:e.clientX,y:e.clientY};clearTimeout(lpT);lpOff();
+    root.addEventListener('pointerdown',e=>{const c=e.target.closest('.days .card');if(!c||e.button>0||e.target.closest('.authp'))return;lpP={x:e.clientX,y:e.clientY};clearTimeout(lpT);lpOff();
       // appui long : retour visuel, puis partage au relâchement (le navigateur n'autorise le partage que sur un geste terminé)
       lpT=setTimeout(()=>{lpT=null;lpC=c;c.classList.add('lpon');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}},520)},true);
     root.addEventListener('pointermove',e=>{if(!lpP)return;if(Math.abs(e.clientX-lpP.x)+Math.abs(e.clientY-lpP.y)>10){clearTimeout(lpT);lpT=null;lpOff()}},true);
@@ -3439,7 +3491,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.28';
+const APP_VERSION='v261129.29';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
