@@ -2778,7 +2778,7 @@ function mountPublic(root,data,opts){
           const now=new Date(),hm=now.getHours()+'h'+String(now.getMinutes()).padStart(2,'0'),dn=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
           const ville=(((I.contact||{}).address||'').match(/(?:\sà\s+|,\s*)([^,\n]+?)\s*$/)||[])[1]||'';
           const sub=T+' • Autorisation parentale'+(P?' pour '+P:'');
-          const body='Je soussigné(e) '+(fd.sig||'…')+', autorise la participation de '+(P||'…')+' à « '+T+' »'+(dt?', '+dt:'')+'.'+(fd.urg?'\nContact téléphonique : '+fd.urg:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+',\n'+(fd.sig||'')+'\n\n(Pensez à joindre le PDF qui vient d\'être téléchargé.)';
+          const body='Je soussigné(e) '+(fd.sig||'…')+', autorise la participation de '+(P||'…')+' à « '+T+' »'+(dt?', '+dt:'')+'.'+(fd.urg?'\nContact téléphonique : '+fd.urg:'')+(I.authCheck!==false&&fd.ok&&(I.authText||AUTH_TXT).trim()?'\n\n☑ '+(I.authText||AUTH_TXT).trim():'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+',\n'+(fd.sig||'')+'\n\n(Pensez à joindre le PDF qui vient d\'être téléchargé.)';
           const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
@@ -3535,7 +3535,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.41';
+const APP_VERSION='v261129.42';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
