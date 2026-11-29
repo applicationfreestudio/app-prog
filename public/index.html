@@ -1227,8 +1227,13 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
+.pinned .card{touch-action:pan-y}
+.pinned .card.undis,.pinned .ctop:has(+.card.undis){display:none!important}
+.pinned:not(:has(.card:not(.undis))){display:none!important}
+.pinned .card.swiping{transition:none!important}
 .authp{margin:0;font-size:14px;line-height:1.35;cursor:default}
-.authp .ap-box{padding:8px 8px 8px;border-radius:12px;background:#F7F5F2}
+.authp .ap-box{margin:0 -13px;padding:8px 13px;border-radius:0;background:#F7F5F2}
+.card:not(.zoomed) .card-info{--apx:13px}
 .authp[hidden]{display:none!important}
 .card .bbrow>.authp{flex:0 0 100%;margin-top:-3px}
 .bring+.authp{margin-top:8px}
@@ -1244,7 +1249,10 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .ap-st svg{margin:0!important;display:block}
 .insc-btn.auth-btn{padding-right:9px}
 .authp .ap-go:disabled{background:#CFCAD2;color:#fff;cursor:default}
-.authp .ap-t{margin:0 0 4px;padding-left:0;font-size:13px;font-weight:500;color:#5d5864}
+.authp .ap-t{display:flex;align-items:center;gap:6px;margin:0 0 4px;padding:2px 0;border:0;background:none;font:500 13px var(--pf);color:#5d5864;cursor:pointer}
+.authp .ap-tri{transform:rotate(90deg);transition:transform .15s;opacity:.75}
+.authp.apc .ap-tri{transform:none}
+.authp.apc .ap-box{display:none}
 .authp .ap-f{display:flex;flex-direction:column;gap:4px}
 .authp .ap-pr{display:flex;gap:4px}
 .authp .ap-parts{display:flex;flex-direction:column;gap:4px}
@@ -2221,7 +2229,7 @@ function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring
   const nl=bdw+lw+bw>W&&bdw+bw<=W;if(r.classList.contains('nolbl')!==nl)r.classList.toggle('nolbl',nl)}
 // autorisation parentale : panneau sous « à prévoir » (imprimé vide, ou PDF pré-rempli)
 function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
-  <p class="ap-t">ou pré-remplir :</p>
+  <button type="button" class="ap-t" aria-expanded="true"><svg class="ap-tri" viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg>ou pré-remplir :</button>
   <div class="ap-box"><div class="ap-f"><form class="ap-f" autocomplete="on" onsubmit="return false"><input class="ap-in" data-k="sig" name="name" placeholder="Signataire (prénom et nom)" autocomplete="name"></form>
     <div class="ap-parts"><div class="ap-pr"><input class="ap-in" data-k="part" name="ap-jeune" placeholder="Participant (prénom et nom)" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"><button type="button" class="ap-add" aria-label="Ajouter un participant">+</button></div></div>
     <form class="ap-f" autocomplete="on" onsubmit="return false"><input class="ap-in" data-k="urg" name="tel" type="tel" inputmode="tel" placeholder="Contact téléphonique" autocomplete="tel">
@@ -2241,7 +2249,7 @@ function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON
 function apSaved(p,on){p.querySelector('.ap-keep').hidden=on;p.querySelector('.ap-del').hidden=!on}
 function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;p.querySelector('.ap-ok').checked=false;delete p.dataset.gen;{const l=p.querySelector('.ap-go[data-apgen] .ap-lbl');if(l)l.textContent='générer le PDF'}apSaved(p,false);apLabel(p);
   // retour à la situation initiale : formulaire replié, bouton « l'autorisation parentale › »
-  p.hidden=true;const c=p.closest('.card'),ab=c&&c.querySelector('.auth-btn[data-auth="'+CSS.escape(p.dataset.ap)+'"]');
+  p.hidden=true;p.classList.remove('apc');{const t=p.querySelector('.ap-t');if(t)t.setAttribute('aria-expanded','true')}const c=p.closest('.card'),ab=c&&c.querySelector('.auth-btn[data-auth="'+CSS.escape(p.dataset.ap)+'"]');
   if(ab){ab.classList.remove('apo','done','busy');const l=ab.querySelector('.ap-l'),st=ab.querySelector('.ap-st');if(l)l.textContent="l'autorisation parentale";if(st){st.classList.remove('apd');st.innerHTML=CHEV_SVG;ab.appendChild(st)}}}
 function apLabel(p){const d=apRead(p),ok=!!(d.sig&&d.parts.length&&d.urg&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail)&&d.ok),k=JSON.stringify(d);
   p.querySelector('.ap-go[data-apgen]').disabled=!ok;p.querySelector('.ap-mail').disabled=!(ok&&p.dataset.gen===k)}
@@ -2782,6 +2790,7 @@ function mountPublic(root,data,opts){
       if(e.target.closest('.ap-add')){const r=apPartRow('');apn.querySelector('.ap-parts').appendChild(r);r.firstChild.focus();return}
       const rm=e.target.closest('.ap-rm');if(rm){rm.parentElement.remove();return}
       if(e.target.closest('.ap-del')){apReset(apn);return}
+      const tg=e.target.closest('.ap-t');if(tg){const o=!apn.classList.contains('apc');apn.classList.toggle('apc',o);tg.setAttribute('aria-expanded',String(!o));return}
       const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')&&!g.disabled){const id=apn.dataset.ap;
         const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked||!apn.querySelector('.ap-del').hidden){localStorage.setItem(AP_LS,JSON.stringify(fd));apSaved(apn,true)}else localStorage.removeItem(AP_LS)}catch(_){}
         authPDF(id,g,fd).then(ok=>{if(ok){apn.dataset.gen=JSON.stringify(fd);const l=g.querySelector('.ap-lbl');if(l)l.textContent='re-générer le PDF';apLabel(apn)}})}
@@ -3106,8 +3115,21 @@ function mountPublic(root,data,opts){
     root.addEventListener('pointercancel',()=>{clearTimeout(lpT);lpT=null;lpP=null;if(lpC){const c=lpC;lpOff();bubble(c)}},true);
     root.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
     root.addEventListener('contextmenu',e=>{const c=e.target.closest('.days .card');if(!c)return;e.preventDefault();if(e.pointerType==='touch'||lpC||lpP)return;if(Date.now()-lpAt>800)share(c)})}
+  // cartes à la une : glisser vers la droite pour les masquer (le bouton « à la une » les fait réapparaître)
+  {let swC=null,swX=0,swY=0,swOn=false,swAt=0;
+    root.addEventListener('pointerdown',e=>{const c=e.target.closest('.pinned .card');swC=null;if(!c||e.button>0||e.target.closest('button,a,input,textarea,.authp'))return;swC=c;swX=e.clientX;swY=e.clientY;swOn=false},true);
+    root.addEventListener('pointermove',e=>{if(!swC)return;const dx=e.clientX-swX,dy=e.clientY-swY;
+      if(!swOn){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){swC=null;return}if(!(dx>12&&dx>Math.abs(dy)*1.5))return;swOn=true;swC.classList.add('swiping');try{swC.setPointerCapture(e.pointerId)}catch(_){}}
+      const t=Math.max(0,dx);swC.style.transform='translateX('+t+'px)';swC.style.opacity=String(Math.max(.15,1-t/(swC.offsetWidth||300)))},true);
+    const swEnd=e=>{const c=swC;swC=null;if(!c||!swOn)return;swOn=false;swAt=performance.now();c.classList.remove('swiping');const dx=(e.clientX||swX)-swX;
+      if(e.type==='pointerup'&&dx>(c.offsetWidth||300)*.3){c.style.transition='transform .2s ease-in,opacity .2s';c.style.transform='translateX(110%)';c.style.opacity='0';
+        setTimeout(()=>{c.style.transition=c.style.transform=c.style.opacity='';unDis.add(c.dataset.fk);unApply();fvSync();pbUpdate&&pbUpdate()},200)}
+      else{c.style.transition='transform .2s,opacity .2s';c.style.transform=c.style.opacity='';setTimeout(()=>{c.style.transition=''},220)}};
+    root.addEventListener('pointerup',swEnd,true);root.addEventListener('pointercancel',swEnd,true);
+    root.addEventListener('click',e=>{if(performance.now()-swAt<400){e.stopPropagation();e.preventDefault()}},true)}
   // ---------- vue filtrée : défilement vertical, date dans le bandeau, cartes sur toute la largeur, menu de filtres ----------
-  let fv=false,fvCur=null,fvKey=null,fvForceK=null,fvCS=null,fvF={une:true,scol:false,star:false};
+  let fv=false,fvCur=null,fvKey=null,fvForceK=null,fvCS=null,fvF={une:true,scol:false,star:false},unDis=new Set();
+  const unApply=()=>root.querySelectorAll('.pinned .card').forEach(c=>c.classList.toggle('undis',unDis.has(c.dataset.fk)));
   const FV_TODAY=`<svg viewBox="0 0 24 24" width="0" height="0" aria-hidden="true"></svg>`;
   // types d'une journée (ou d'un groupe de journées) : vacances, mercredi/samedi/dimanche, jour d'école
   function fvTypes(k,until){const out=new Set();let d=k;for(let n=0;n<62;n++){const p=periodOf(d,(st.settings||{}).periods);const w=dow(d);out.add(p&&p.type==='vacances'?'vac':(w===2||w===5||w===6)?'ws':'sch');if(!until||d>=until)break;d=addDays(d,1)}return [...out].join(' ')}
@@ -3120,7 +3142,7 @@ function mountPublic(root,data,opts){
       x.dataset.fvd=d.closed?'Fermé '+cl+((d.closedReason||'').trim()?'\n'+d.closedReason.trim():''):dl+(hr?' '+hr:'')});
     root.querySelectorAll('.days>section.day.stay[data-d]').forEach(x=>{x.dataset.ft=fvTypes(x.dataset.d);{const a=x.dataset.d,e=x.dataset.e||a,MM=k=>MONTHS_S[parse(k).getMonth()],same=MM(a)===MM(e)&&a.slice(0,4)===e.slice(0,4),W=k=>DAYS[dow(k)]+' '+(parse(k).getDate()===1?'1er':parse(k).getDate());x.dataset.fvd=e===a?L(a):'du '+W(a)+(same?'':' '+MM(a)+YY(a))+' au '+W(e)+' '+MM(e)+YY(e)}x.classList.toggle('fvhl',!!x.querySelector('.card.hl'));x.classList.toggle('fvst',!!x.querySelector('.card.hl,.card.resa'))})}
   function fvBarHTML(){return `<div class="fvsc"><button type="button" class="fvb today" data-fv="today" aria-label="Revenir à aujourd'hui">ce jour</button><button type="button" class="fvb" data-fv="une">à la une</button><button type="button" class="fvb scol" data-fv="scol" aria-label="Jours scolaires"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="currentColor"/><path d="M6 10.2v4.6c0 1.7 2.7 3.2 6 3.2s6-1.5 6-3.2v-4.6L12 13.4z" fill="currentColor" opacity=".75"/><path d="M20.3 8.6v5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>scolaire</span></button><button type="button" class="fvb vac" data-fv="vac" aria-label="Prochaines vacances"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.2 9.2c-.6 4.4-1.6 8.3-3.4 11.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.4 9.6C10.6 6.4 7.2 5.6 4 7.4c3-.2 5.4.6 8.4 2.2zM12.4 9.6c1-3.6 4.2-5.2 7.8-4.2-2.8.4-5 1.8-7.8 4.2zM12.4 9.6c3.4-1 6.4.6 7.4 4-1.8-2-4.4-3.2-7.4-4zM12.4 9.6c-2.8.6-4.8 2.8-5 6 1.2-2.6 2.8-4.4 5-6z" fill="currentColor"/><path d="M4.5 21h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>vacances</span></button><button type="button" class="fvb star" data-fv="star" aria-label="Activités mises en évidence"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></svg></button><button type="button" class="fvb past" data-fv="past">passé</button></div>`}
-  function fvApply(){const pb=root.querySelector('.pub');if(!pb)return;const on=fv&&!dv&&st.view==='prog';
+  function fvApply(){const pb=root.querySelector('.pub');if(!pb)return;unApply();const on=fv&&!dv&&st.view==='prog';
     pb.classList.toggle('fview',on);let bar=root.querySelector('.days>.fvbar');
     if(!on){if(bar)bar.remove();root.querySelectorAll('.days>section.day.fcur').forEach(x=>x.classList.remove('fcur'));if(!dv)fvHead(null);return}
     const days=root.querySelector('.days');if(!days)return;
@@ -3162,7 +3184,7 @@ function mountPublic(root,data,opts){
   function fvSync(){const bar=root.querySelector('.days>.fvbar');if(!bar)return;const ts=fvTodayAny(),atT=!ts||(fvCur&&ts.id==='j-'+fvCur);
     const b=n=>bar.querySelector(`[data-fv="${n}"]`);
     b('today').classList.toggle('dim',atT);b('today').classList.toggle('on',!atT);
-    b('une').classList.toggle('on',fvF.une&&!fvF.star);b('scol').classList.toggle('on',fvF.scol&&!fvF.star);
+    b('une').classList.toggle('on',fvF.une&&!fvF.star&&!unDis.size);b('scol').classList.toggle('on',fvF.scol&&!fvF.star);
     b('star').classList.toggle('on',fvF.star);b('vac').classList.toggle('off',!fvVacSec());{const all=Object.keys(st.days),t=iso(new Date()),np=all.filter(k=>k<t).length;b('past').classList.toggle('on',!!st.past);b('past').classList.toggle('off',!np)}fvFit()}
   // le menu tient sur une ligne : texte réduit si besoin
   function fvFit(){return;const bar=root.querySelector('.days>.fvbar');if(!bar)return;const bs=[...bar.querySelectorAll('.fvb:not(.today):not(.star)')];bs.forEach(b=>b.style.fontSize='');let f=14,n=0;const over=()=>{const l=bar.lastElementChild;return l&&l.getBoundingClientRect().right>bar.getBoundingClientRect().right-parseFloat(getComputedStyle(bar).paddingRight)+.5};bar.classList.remove('fvic');while(over()&&f>12&&n<12){f-=.5;n++;bs.forEach(b=>{b.style.fontSize=f+'px';b.style.paddingLeft=b.style.paddingRight=Math.max(6,f-4)+'px'})}
@@ -3188,7 +3210,7 @@ function mountPublic(root,data,opts){
     const keep=fvCur&&root.querySelector('#j-'+fvCur);
     // en mode étoile, « À la une » ou « Scolaire » quitte l'étoile et se sélectionne
     fvForceK=null;
-    if(n==='star')fvF.star=!fvF.star;else if(fvF.star){fvF.star=false;fvF[n]=true}else if(n==='une')fvF.une=!fvF.une;else if(n==='scol')fvF.scol=!fvF.scol;
+    if(n==='star')fvF.star=!fvF.star;else if(fvF.star){fvF.star=false;fvF[n]=true}else if(n==='une'){if(fvF.une&&unDis.size)unDis.clear();else{fvF.une=!fvF.une;unDis.clear()}}else if(n==='scol')fvF.scol=!fvF.scol;
     // on reste sur la journée en cours de lecture (ou la plus proche encore affichée)
     const ce=fvCur&&(fvKey&&fvKey[0]==='s'?root.querySelector('.days>section.stay[data-d="'+fvCur+'"]'):root.querySelector('#j-'+fvCur)),off=ce?ce.getBoundingClientRect().top-(refBase()||0):0;
     fvApply();let tg=ce,o=off;if(tg&&!tg.offsetParent){let e=tg.nextElementSibling;while(e&&!(e.matches('section.day')&&e.offsetParent&&!e.classList.contains('fvoff')))e=e.nextElementSibling;if(!e){e=tg.previousElementSibling;while(e&&!(e.matches('section.day')&&e.offsetParent&&!e.classList.contains('fvoff')))e=e.previousElementSibling}tg=e;o=6}
@@ -3553,7 +3575,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.47';
+const APP_VERSION='v261129.48';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
