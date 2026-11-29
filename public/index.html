@@ -2017,8 +2017,8 @@ function actImage(a,opts){
   if(a&&a.asset&&!(opts&&opts.noAssets))return `<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(a.asset)}" alt="" loading="lazy">`;
   return visualSVG((a&&a.visual)||(CATS[a&&a.cat]||{}).visual||'etoile');
 }
-const LBL_DEF={nightAct:'nocturne',resa:'sur réservation',places:'pl.',hc:'hors CC',free:'gratuit',bring:'à prévoir',morning:'le matin',full:'complet',closed:'l\'établissement est fermé pendant l\'activité',night:'nocturne',depart:'départ'};
-const LBL_NAMES={resa:'Réservation',places:'Places (abréviation)',hc:'Tarif hors communauté',free:'Gratuit',bring:'À prévoir',morning:'Activité du matin',full:'Complet',closed:'Établissement fermé pendant l\'activité',night:'Soirée (étiquette du calendrier)',depart:'Départ'};
+const LBL_DEF={nightAct:'nocturne',nightInfo:'Activité en soirée : pense à organiser ton retour.',resa:'sur réservation',places:'pl.',hc:'hors CC',free:'gratuit',bring:'à prévoir',morning:'le matin',full:'complet',closed:'l\'établissement est fermé pendant l\'activité',night:'nocturne',depart:'départ'};
+const LBL_NAMES={nightAct:'Activité en nocturne (étiquette de la carte)',nightInfo:'Information en pied des cartes en nocturne (un tiret « - » seul pour ne rien afficher)',resa:'Réservation',places:'Places (abréviation)',hc:'Tarif hors communauté',free:'Gratuit',bring:'À prévoir',morning:'Activité du matin',full:'Complet',closed:'Établissement fermé pendant l\'activité',night:'Soirée (étiquette du calendrier)',depart:'Départ'};
 let LBL=Object.assign({},LBL_DEF);
 function setLabels(l){LBL=Object.assign({},LBL_DEF);Object.keys(l||{}).forEach(k=>{if(k in LBL_DEF&&String(l[k]).trim())LBL[k]=String(l[k]).trim()})}
 // type déduit des dates : day (journée), multi (plusieurs jours), open (à partir du), until (jusqu'au)
@@ -2158,7 +2158,7 @@ function cardHTML(a,opts){
   // bouton « Lien » (même gabarit que le bouton PDF) : calé à droite sur la dernière ligne de la carte s'il y a la place, sinon juste en dessous
   const extU=extUrl(a.link);let info2=info;
   // activité en nocturne : ligne d'information en pied de carte, avec une lune
-  if(a.nightAct&&(a.nightText||'').trim())info2=(info2||'')+`<p class="night-foot"><span class="nf-ico"><svg class="moon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="currentColor"/></svg></span>${esc(a.nightText.trim())}</p>`;
+  const ntx=(LBL.nightInfo||'').trim();if(a.nightAct&&ntx&&ntx!=='-')info2=(info2||'')+`<p class="night-foot"><span class="nf-ico"><svg class="moon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="currentColor"/></svg></span>${esc(ntx)}</p>`;
   if(extU){const chip=`<a class="pdf-chip ext-chip" href="${esc(extU)}" target="_blank" rel="noopener noreferrer">Lien</a>`;
     if(/<\/p>$/.test(info2))info2=info2.replace(/<\/p>$/,chip+'</p>');else if(/<\/span><\/p><\/div>$/.test(info2))info2=info2.replace(/<\/span><\/p><\/div>$/,chip+'</span></p></div>');else info2+=`<p class="ext">${chip}</p>`}
   const noBadges=!badgesHTML(a), busMode=a.transport&&!stay?(noBadges?(a.place&&!pj?'place':'cal'):'when'):'';
@@ -3369,7 +3369,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.7';
+const APP_VERSION='v261129.8';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4031,7 +4031,6 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
         </div>
       </div>
       <div class="c-chips">${chip('fmorning',f.morning,'☀️ Le matin')}${chip('fnightact',f.nightAct,'🌙 Nocturne')}${chip('ffull',f.full,'Complet')}${chip('fhl',f.highlight,'En évidence')}${f.alwaysOpen?'':chip('fauto',f.autoUnfold,'↕ Déploiement automatique')}${chip('faopen',f.alwaysOpen,'▣ Toujours déployée')}${chip('fpin',f.pinned,'À la une')}${f.pinned?chip('fpinfix',f.pinFix,'📌 Figer l\'emplacement'):''}</div>
-      ${f.nightAct?`<input class="in" id="fnighttxt" value="${esc(f.nightText||'')}" placeholder="🌙 Information en pied de carte pour l'activité en nocturne (ex. retour accompagné à 22h)">`:''}
       <div class="c-sec"><h4>Dates et horaires</h4>
         ${DD?`<div class="g4"><span>Début</span><span class="dwrap"><button type="button" class="dx${sp==='until'?' on':''}" id="xstart" title="Pas de date de début">✕</button><input class="in${sp==='until'?' off':''}" type="date" id="fsd" value="${sp==='until'?'':DD}" ${sp==='until'?'disabled':''}></span><input class="in t" type="time" id="tstart" value="${esc(t.start||'')}">
         <span>Fin</span><span class="dwrap"><button type="button" class="dx${sp==='open'?' on':''}" id="xend" title="Pas de date de fin">✕</button><input class="in${sp==='open'?' off':''}" type="date" id="fed" value="${sp==='day'?DD:sp==='open'?'':esc(f.endDate||'')}" ${sp==='open'?'disabled':''}></span><input class="in t" type="time" id="tend" value="${esc(t.end||'')}"></div>
@@ -4073,7 +4072,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     const bl=$('[data-blank]');if(bl)bl.onclick=()=>{f=blankActivity(cat);step=3;draw()};
     if(step!==3)return;
     const inp=(id,fn)=>{const e=$(id);if(e)e.oninput=()=>fn(e.value)};
-    inp('#flink',v=>f.link=v.trim());inp('#ftitle',v=>f.title=v);inp('#fabout',v=>f.about=v);inp('#fdesc',v=>f.desc=v);inp('#fnighttxt',v=>f.nightText=v);inp('#fplace',v=>f.place=v);inp('#fstay',v=>f.stayLabel=v);inp('#fimp',v=>f.important=v);
+    inp('#flink',v=>f.link=v.trim());inp('#ftitle',v=>f.title=v);inp('#fabout',v=>f.about=v);inp('#fdesc',v=>f.desc=v);inp('#fplace',v=>f.place=v);inp('#fstay',v=>f.stayLabel=v);inp('#fimp',v=>f.important=v);
     inp('#tstart',v=>f.timing.start=v);inp('#tend',v=>f.timing.end=v);inp('#fplaces',v=>f.booking.places=v);
     const pgb=$('#pgridb');if(pgb)pgb.onclick=()=>{document.querySelectorAll('.pvpop').forEach(x=>x.remove());
       const r=pgb.getBoundingClientRect(),pop=document.createElement('div');pop.className='pvpop tpop';const cur=f.price.mode==='grid'?f.price.gid:'free';
