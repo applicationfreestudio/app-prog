@@ -1219,6 +1219,12 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .authp[hidden]{display:none!important}
 .card .bbrow>.authp{flex:0 0 100%;margin-top:-5px}
 .ap-st{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:7px;vertical-align:middle;position:relative;top:-1px}
+.ap-st.apd{width:15px;height:15px;perspective:60px}
+.ap-st.apd svg{opacity:.5;transition:opacity .2s}
+.busy .ap-st.apd svg{opacity:.75;animation:apflip .9s linear infinite}
+.done .ap-st.apd svg{opacity:1}
+@keyframes apflip{to{transform:rotateY(360deg)}}
+.authp .ap-go .ap-st.apd{margin:0 6px 0 0}
 .ap-st svg{margin:0!important;display:block}
 .insc-btn.auth-btn{padding-right:9px}
 .authp .ap-go:disabled{background:#CFCAD2;color:#fff;cursor:default}
@@ -1229,13 +1235,14 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .authp .ap-in{flex:1 1 auto;min-width:0;height:32px;padding:0 10px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:400 14px var(--pf);color:var(--ink);outline:none}
 .authp .ap-in:focus{border-color:#BDB6C2}
 .authp .ap-add,.authp .ap-rm{flex:0 0 32px;height:32px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:500 18px/1 var(--pf);color:var(--caln,#700000);cursor:pointer}
-.authp .ap-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.authp .ap-btns{display:flex;gap:5px;margin-top:6px}
 .authp .ap-doc{flex:0 0 auto;margin-right:6px}
+.authp .ap-go{font-size:13.5px!important}
 .authp .ap-chk{display:flex;align-items:flex-start;gap:7px;margin:7px 0 0 2px;font-size:13px;line-height:1.3;color:var(--ink)}
 .authp .ap-chk input,.authp .ap-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;width:16px;height:16px;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
 .authp .ap-chk input:checked,.authp .ap-keep input:checked{background:var(--caln,#700000)}
 .authp .ap-chk input:checked::after,.authp .ap-keep input:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
-.authp .ap-go{display:inline-flex;align-items:center;padding:7px 14px 7px 11px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
+.authp .ap-go{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;display:inline-flex;align-items:center;padding:7px 8px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
 .authp .ap-keep{display:flex;align-items:center;gap:7px;margin:6px 0 0 2px;line-height:1.25;font-size:12.5px;color:#5d5864}
 .authp .ap-keep[hidden],.authp .ap-del[hidden]{display:none!important}
 .authp .ap-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;width:16px;height:16px;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
@@ -2085,6 +2092,7 @@ function actImage(a,opts){
 }
 const AP_SPIN='<svg class="ap-spin" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg>';
 const AP_OK='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const AP_DOC='<svg class="ap-dc" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
 const CHEV_SVG='<svg class="ia" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const INSC_ICO='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M8 13h8M8 16h5"/></svg>';
 window.EJ_INSC_ICO=INSC_ICO;
@@ -2203,7 +2211,7 @@ function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
     <input class="ap-in" data-k="urg" placeholder="Contact pendant l'activité" inputmode="tel">
     <input class="ap-in" data-k="mail" type="email" inputmode="email" placeholder="Adresse mail" required autocomplete="email"></div>
   <label class="ap-chk"><input type="checkbox" class="ap-ok"> J'ai bien pris note des conditions d'organisation</label>
-  <div class="ap-btns"><button type="button" class="ap-go" data-apgen="fill" disabled><svg class="ap-doc" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span class="ap-lbl">Générer le PDF</span><span class="ap-st">${CHEV_SVG}</span></button><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><svg class="ap-doc" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span class="ap-lbl">Envoyer par mail</span></button></div>
+  <div class="ap-btns"><button type="button" class="ap-go" data-apgen="fill" disabled><span class="ap-st apd">${AP_DOC}</span><span class="ap-lbl">Générer le PDF</span></button><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><svg class="ap-doc" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span class="ap-lbl">Envoyer par mail</span></button></div>
   <label class="ap-keep"><input type="checkbox" class="ap-kp"> Garder ces informations pour plus tard sur mon appareil</label>
   <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div>`}
 const AP_LS='ej-auth-form';
@@ -2766,7 +2774,7 @@ function mountPublic(root,data,opts){
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
-      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="l'autorisation parentale : imprimé vide";apFill(pn);apLabel(pn);return}
+      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="l'autorisation parentale : imprimer vide";const sti=ab.querySelector('.ap-st');if(sti){sti.innerHTML=AP_DOC;sti.classList.add('apd')}apFill(pn);apLabel(pn);return}
       if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
     const t=e.target.closest('[data-info],[data-close],[data-past]');
     if(!t){const c=e.target.closest('.card');if(!c||c.closest('.zoom-bg'))return;
@@ -2804,7 +2812,7 @@ function mountPublic(root,data,opts){
   async function authPDF(id,btn,fd){fd=fd||{};
     const reg=ACTS_REG[id];if(!reg)return;
     const {a,date}=reg, info=(st.settings&&st.settings.info)||{};
-    const old=btn.innerHTML,stI=btn.querySelector('.ap-st');if(stI){stI.innerHTML=AP_SPIN;btn.classList.add('busy')}else btn.textContent='…';let okDone=false;
+    const old=btn.innerHTML,stI=btn.querySelector('.ap-st');if(stI){btn.classList.add('busy');btn.classList.remove('done')}else btn.textContent='…';let okDone=false;
     const base=window.EJ_ASSET_BASE||'/_blob/';
     const font=FONTS[info.font]?info.font:'Poppins';
     const box=document.createElement('div');
@@ -2830,7 +2838,7 @@ function mountPublic(root,data,opts){
       const fn=(fd.sig||fd.parts&&fd.parts[0]?'autorisation-remplie-':'autorisation-')+noEmo(a.title||'activite').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+date+'.pdf';
       doc.save(fn);okDone=true;
     }catch(e){console.error('PDF',e&&e.message,e&&e.stack);alert('Création du PDF impossible pour le moment.')}
-    finally{box.remove();if(stI){btn.classList.remove('busy');stI.innerHTML=okDone?AP_OK:CHEV_SVG;if(okDone)setTimeout(()=>{if(stI.isConnected)stI.innerHTML=CHEV_SVG},4000)}else btn.innerHTML=old}
+    finally{box.remove();if(stI){btn.classList.remove('busy');if(okDone)btn.classList.add('done')}else btn.innerHTML=old}
     return okDone
   }
   // carte à la une figée : demi-carte en haut de page, petite carte dès qu'on fait défiler
@@ -3516,7 +3524,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.33';
+const APP_VERSION='v261129.34';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
