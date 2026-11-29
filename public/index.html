@@ -705,7 +705,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .card.nofold{cursor:default}
 .card.nofold .fold-ar{display:none!important}
 .card.nofold.fold .card-head{padding-right:11px!important}
-.card.fold .card-head .tag-morning,.card:not(.zoomed) .rib-w:not(.r){display:none!important}
+.card:not(.zoomed) .rib-w:not(.r){display:none!important}
 .badges .bbr{flex:0 0 100%;height:0;margin:0;padding:0}
 .badge.age{background:#3A7BFF!important;color:#fff!important;border-color:#3A7BFF!important;font-weight:600}
 .card:not(.zoomed).hasrib{}
@@ -821,7 +821,7 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .card.fold.demi{align-items:stretch;cursor:pointer}
 .card.fold.demi .card-img{align-self:stretch!important;height:auto!important;min-height:64px;border-radius:0!important}
 .card.fold.demi .card-img>svg,.card.fold.demi .card-img>img{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important;display:block}
-.card.fold.demi .card-head>:not(h3):not(.desc):not(.when):not(.pj-from):not(.sj-when):not(.pdate){display:none!important}
+.card.fold.demi .card-head>:not(h3):not(.desc):not(.when):not(.pj-from):not(.sj-when):not(.pdate):not(.tag-morning):not(.tag-night){display:none!important}
 .card.fold.demi h3{padding-right:26px}
 .card.fold.demi .card-head{padding-right:30px}
 /* flèche de retour : apparaît en glissant */
@@ -2479,7 +2479,7 @@ function mountPublic(root,data,opts){
   // une carte qui n'a rien d'autre qu'un titre et une image ne se déplie pas
   function markFoldable(){root.querySelectorAll('.card:not(.zoomed):not(.aopen)').forEach(c=>{const hd=c.querySelector('.card-head');
     const has=e=>!!(e.textContent.trim()||e.querySelector('img,svg'));
-    const dm=c.classList.contains('demi'),more=[...c.children].some(e=>!e.matches('.card-img,.card-head,.fold-ar,.rib-w:not(.r)')&&has(e))||(hd&&[...hd.children].some(e=>!e.matches(dm?'h3,.tag-morning,.desc,.when,.pj-from,.sj-when,.pdate':'h3,.tag-morning')&&has(e)));
+    const dm=c.classList.contains('demi'),more=[...c.children].some(e=>!e.matches('.card-img,.card-head,.fold-ar,.rib-w:not(.r)')&&has(e))||(hd&&[...hd.children].some(e=>!e.matches(dm?'h3,.tag-morning,.tag-night,.desc,.when,.pj-from,.sj-when,.pdate':'h3,.tag-morning,.tag-night')&&has(e)));
     c.classList.toggle('nofold',!more);if(!more)c.classList.add('fold')})}
   // demi-carte : sous-titre réduit pour tenir sur le moins de lignes possible
   function fitDesc(c){const d=c.querySelector('.card-head>.desc');if(!d)return;d.style.fontSize='';if(!(c.classList.contains('fold')&&c.classList.contains('demi')))return;
