@@ -1048,6 +1048,11 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 /* ===== partage d'une journée ===== */
 .ejtoast{position:fixed;z-index:60;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#2a2730;color:#fff;font:500 14px/1.3 var(--pf);padding:10px 16px;border-radius:12px;max-width:86vw;text-align:center;transition:opacity .2s,transform .2s}
 .ejtoast.on{opacity:1;transform:translate(-50%,0)}
+.cal-ico .rngc{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:3px 0 0;white-space:nowrap}
+.cal-ico .rngc b{font-size:13.5px;font-weight:700}.cal-ico .rngc span{font-size:9px;opacity:.7;margin:1px 0}
+/* vue défilée : cartouches de vacances dans la couleur du thème, fermetures légèrement teintées de la couleur de fermeture */
+.pub.fview .days>.psep.vac span{background:#fff;border:1.5px solid var(--caln,#700000);box-shadow:none;color:var(--caln,#700000);font-weight:600}
+.pub.fview .days>section.day.fvoff::before{background:color-mix(in srgb,var(--shn,#065e00) 7%,#F8F7F5)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--shn,#065e00) 40%,#fff)!important;color:color-mix(in srgb,var(--shn,#065e00) 75%,#555)!important}
 .ejshare{all:unset;box-sizing:border-box;position:fixed;z-index:61;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--caln,#2a2730);color:#fff;font:600 15px/1 var(--pf);padding:14px 20px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;white-space:nowrap;cursor:pointer}
 .ejshare.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .pub .days .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -2994,13 +2999,17 @@ function mountPublic(root,data,opts){
     if(tg){const sc=scrollerOf(tg);auHold=performance.now()+400;sc.scrollTop+=tg.getBoundingClientRect().top-(refBase()||0)-o}else (root.closest('.realview')||document.scrollingElement).scrollTop=0;
     fvCurReset();fvCalc();pbUpdate()}
   function fvCurReset(){fvCur=null;fvKey=null}
+  // cartouche d'une période : « dim. 29 », petit « à », « lun. 30 » (un seul jour : présentation habituelle)
+  function fvRangeCal(k,e){const d0=parse(k),d1=parse(e),M=d=>MONTHS_S[d.getMonth()].replace('.',''),m=`<div class="m">${M(d0)}${d1.getMonth()!==d0.getMonth()?'–'+M(d1):''}</div>`;
+    if(e===k)return m+`<div class="d">${d0.getDate()}</div><div class="w">${DAYS_S[dow(k)]}.</div>`;
+    return m+`<div class="rngc"><b>${DAYS_S[dow(k)]}. ${d0.getDate()}</b><span>à</span><b>${DAYS_S[dow(e)]}. ${d1.getDate()}</b></div>`}
   // date dans le bandeau (même présentation que la vue jour par jour), horaires en sous-titre
   function fvHead(sec){const pb=root.querySelector('.pub'),br=root.querySelector('.pub-head .brand');if(!pb||!br)return;let dd=br.querySelector('.dvdate');const sm2=br.querySelector(':scope>div:not(.dvdate) small');
     if(!sec){if(dd&&dd.dataset.fv){dd.remove();if(sm2&&sm2.dataset.orig!=null){sm2.textContent=sm2.dataset.orig;delete sm2.dataset.orig}}pb.classList.remove('fvdate');return}
     const isSt=!sec.id,k=isSt?sec.dataset.d:sec.id.slice(2),d=isSt?{date:k}:(st.days[k]||{date:k});let ci=sec.querySelector('.cal-ico');const isOff=!isSt&&sec.classList.contains('fvoff'),multi=!isSt&&!isOff&&!!(ci&&ci.classList.contains('multi'));
     // séjour : son propre calendrier (« du … au … »), intitulé du séjour en sous-titre
-    let stR='';if(isOff){const e=sec.dataset.until||k,d0=parse(k),d1=parse(e),t=document.createElement('div');t.className=(ci?ci.className:'cal-ico')+' fvoffc';t.innerHTML=`<div class="m">${MONTHS_S[d0.getMonth()].replace('.','')}${d1.getMonth()!==d0.getMonth()?'–'+MONTHS_S[d1.getMonth()].replace('.',''):''}</div><div class="d" style="font-size:${e!==k?20:30}px!important;letter-spacing:-.02em">${d0.getDate()}${e!==k?'–'+d1.getDate():''}</div><div class="w" style="font-size:12.5px!important">${DAYS_S[dow(k)]}.${e!==k?' – '+DAYS_S[dow(e)]+'.':''}</div>`;ci=t}
-    if(isSt){const lb=sec.querySelector('.stay-tag'),h=sec.querySelector('.card h3');stR=(lb&&lb.textContent.trim())||(h&&h.textContent.trim())||'';const e=sec.dataset.e||k,d0=parse(k),d1=parse(e),t=document.createElement('div');t.className='cal-ico';t.innerHTML=`<div class="m">${MONTHS_S[d0.getMonth()].replace('.','')}${d1.getMonth()!==d0.getMonth()?'–'+MONTHS_S[d1.getMonth()].replace('.',''):''}</div><div class="d" style="font-size:20px!important;letter-spacing:-.02em">${d0.getDate()}${e!==k?'–'+d1.getDate():''}</div><div class="w" style="font-size:12.5px!important">${DAYS_S[dow(k)]}.${e!==k?' – '+DAYS_S[dow(e)]+'.':''}</div>`;ci=t}
+    let stR='';if(isOff){const e=sec.dataset.until||k,d0=parse(k),d1=parse(e),t=document.createElement('div');t.className=(ci?ci.className:'cal-ico')+' fvoffc';t.innerHTML=fvRangeCal(k,e);ci=t}
+    if(isSt){const lb=sec.querySelector('.stay-tag'),h=sec.querySelector('.card h3');stR=(lb&&lb.textContent.trim())||(h&&h.textContent.trim())||'';const e=sec.dataset.e||k,d0=parse(k),d1=parse(e),t=document.createElement('div');t.className='cal-ico';t.innerHTML=fvRangeCal(k,e);ci=t}
     let fresh=false;if(!dd){fresh=true;dd=document.createElement('div');const lg=br.querySelector('.logo');br.insertBefore(dd,lg?lg.nextSibling:br.firstChild)}
     dd.className='dvdate';dd.dataset.fv='1';dd.innerHTML='';let rng='';
     if(ci){const cl=ci.cloneNode(true);const r2=cl.querySelector('.rng2');if(multi&&r2){rng=[...r2.querySelectorAll('span')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).join(' ');const rr=dayRanges(d)[0]||[];cl.querySelectorAll('.h').forEach(x=>x.remove());r2.outerHTML=`<div class="dvhh">${rr[0]?`<b>${fmtTH(rr[0])}</b>`:''}${rr[1]?`<small>${rr[0]?'à ':'jusqu\'à '}${fmtTH(rr[1])}</small>`:''}</div>`}else cl.querySelectorAll('.h').forEach(x=>x.remove());
@@ -3347,7 +3356,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.1';
+const APP_VERSION='v261129.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
