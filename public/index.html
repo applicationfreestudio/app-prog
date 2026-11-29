@@ -1208,6 +1208,9 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .insc-btn{display:inline-block;white-space:nowrap;line-height:1.3;margin:1px 0;padding:1.5px 6px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(20,19,23,.22);color:inherit;font-weight:inherit;text-decoration:none;cursor:default;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-tap-highlight-color:transparent}
 .card.zoomed .insc-row{font-size:16px}
 .card .bring>span:has(.insc-btn){text-align:left!important}
+.card .bbrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:8px}
+.card .bbrow>.badges{margin:0!important}
+.card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .insc-btn .ia{vertical-align:0;margin-left:4px;opacity:.6}
 .inscp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px;max-height:190px;overflow:auto;padding:2px}
 .inscp button{border:1px solid #DCD6DF;background:#fff;border-radius:999px;padding:5px 11px;font:500 13px var(--pf,inherit);color:#5d5864;cursor:pointer}
@@ -2161,8 +2164,7 @@ function cardHTML(a,opts){
     const full=`<span class="sjf">${esc(LBL.depart)} ${DT(opts.date)}${t.start?' à '+fmtT(t.start):''},<i class="sjbr"></i> retour le ${DT(end,opts.date)}${t.end?' à '+fmtT(t.end):''}</span>`;
     const dep=t.start?`<span><i class="w">${esc(LBL.depart)} </i>${fmtT(t.start)}</span><span class="sjc">,<i class="sjbr"></i> </span>`:'';
     return `<div class="sj-when"><div class="sj1">${a.transport?BUS_SVG:''}<span class="sjm">${dep}<span><i class="w">retour le </i>${DT(end,opts.date)}${t.end?' à '+fmtT(t.end):''}</span></span>${full}</div></div>`})():'';
-  const info=badgesHTML(a)
-    +(()=>{const it0=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(Boolean), au=auth&&!opts.noAuthBtn, A="l'autorisation parentale à faire signer";
+  const info=(BB=>BB[0]&&BB[1]?`<div class="bbrow">${BB[0]}${BB[1]}</div>`:BB[0]+BB[1])([badgesHTML(a),(()=>{const it0=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(Boolean), au=auth&&!opts.noAuthBtn, A="l'autorisation parentale à faire signer";
       // éléments choisis dans les paramètres (« Bouton inscription ») : boutons sur leur propre ligne, vers la page inscription (lien à venir)
       const isB=x=>INSC_ITEMS.has(x.toLowerCase()),bt=it0.filter(isB),BT=x=>`<a class="insc-btn" role="button" aria-disabled="true">${esc(x)}<svg class="ia" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
       // dans le texte : marqueur \u0001n\u0002 remplacé par le bouton après échappement
@@ -2170,7 +2172,7 @@ function cardHTML(a,opts){
       if(!it.length&&!au)return '';
       const btn=au&&opts.date&&!opts.noAssets, A2=btn?"l'autorisation parentale":A;
       const t=it.length?it.join(', ')+(au?' et '+A2:''):A2;
-      return `<p class="bring${jc(it0.join(', '))}"><span class="em">${it.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${btn?E(t.replace(/\s+\S+$/,''))+` <span class="nw">${E(t.match(/\S+$/)[0])}<button type="button" class="pdf-chip" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">PDF</button></span>`:E(t)}</span></p>`})()
+      return `<p class="bring${jc(it0.join(', '))}"><span class="em">${it.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${btn?E(t.replace(/\s+\S+$/,''))+` <span class="nw">${E(t.match(/\S+$/)[0])}<button type="button" class="pdf-chip" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">PDF</button></span>`:E(t)}</span></p>`})()])
     +(a.closedDuring||a.important?`<div class="imps">${a.closedDuring?`<p class="imp"><span class="em">💥</span><span>${esc(LBL.closed)}</span></p>`:''}${a.important?`<p class="imp${jc(a.important)}"><span class="em">💥</span><span>${esc(a.important)}</span></p>`:''}</div>`:'')
     +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${nlb(String(a.about).trim())}</p>`:'')
     +((a.gallery||[]).length&&!opts.noAssets&&!opts.noAuthBtn?`<div class="gal">${a.gallery.map(id=>`<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt="" loading="lazy">`).join('')}</div>`:'')
@@ -3394,7 +3396,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.19';
+const APP_VERSION='v261129.20';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
