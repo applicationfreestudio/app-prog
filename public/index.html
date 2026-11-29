@@ -393,8 +393,11 @@ sup{font-size:.62em;vertical-align:.55em;line-height:0;margin-left:.5px}
 .pdfdoc .pd-sign i{display:inline-block;width:38px;border-bottom:1.5px dotted #9A97A0;height:14px}
 .pdfdoc .pd-sign i.y{width:64px}
 .pdfdoc .pd-sign i.f{font-style:normal;font-weight:600;text-align:center;height:auto;line-height:1.1}
-.pdfdoc .pd-check .box{display:grid;place-items:center;font-size:16px;font-weight:800;line-height:1}
+.pdfdoc .pd-check .box{display:grid;place-items:center;line-height:0;box-sizing:border-box;flex:0 0 22px!important;width:22px!important;height:22px!important;padding:0!important}
+.pdfdoc .pd-check .box svg{display:block}
 .pdfdoc .sig{flex:0 0 300px;height:130px;border-radius:14px;border:1.5px solid #D9D5CF;position:relative}
+.pdfdoc .sig .sg-n{position:absolute;left:12px;right:12px;top:46px;text-align:center;font-size:17px;font-weight:600}
+.pdfdoc .sig .sg-d{position:absolute;left:12px;right:12px;bottom:9px;text-align:center;font-size:11.5px;color:var(--ink2)}
 .pdfdoc .sig span{position:absolute;top:8px;left:12px;font-size:12.5px;color:var(--ink2)}
 .pdfdoc .partners-box{box-shadow:none;margin:0}
 /* --- v85 : informations sur toute la largeur --- */
@@ -1230,7 +1233,7 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .ap-st svg{margin:0!important;display:block}
 .insc-btn.auth-btn{padding-right:9px}
 .authp .ap-go:disabled{background:#CFCAD2;color:#fff;cursor:default}
-.authp .ap-t{margin:0 0 4px;padding-left:25.7px;font-size:12.5px;font-weight:500;color:#5d5864}
+.authp .ap-t{margin:0 0 4px;padding-left:25.7px;font-size:13px;font-weight:500;color:#5d5864}
 .authp .ap-f{display:flex;flex-direction:column;gap:4px}
 .authp .ap-pr{display:flex;gap:4px}
 .authp .ap-parts{display:flex;flex-direction:column;gap:4px}
@@ -1240,12 +1243,12 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .authp .ap-btns{display:flex;gap:5px;margin:11px 0 5px}
 .authp .ap-doc{flex:0 0 auto;margin-right:6px}
 .authp .ap-go{font-size:13.5px!important}
-.authp .ap-chk{display:flex;align-items:flex-start;gap:7px;margin:7px 0 0 2px;font-size:13px;line-height:1.3;color:var(--ink)}
-.authp .ap-chk input,.authp .ap-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;width:16px;height:16px;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.authp .ap-chk{display:flex;align-items:center;gap:7px;margin:7px 0 0 2px;font-size:13px;line-height:1.3;color:var(--ink)}
+.authp .ap-chk input,.authp .ap-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;box-sizing:border-box;width:16px!important;height:16px!important;min-width:16px;min-height:0!important;max-height:16px;padding:0!important;align-self:center;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
 .authp .ap-chk input:checked,.authp .ap-keep input:checked{background:var(--caln,#700000)}
 .authp .ap-chk input:checked::after,.authp .ap-keep input:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .authp .ap-go{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;display:inline-flex;align-items:center;padding:7px 8px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
-.authp .ap-keep{display:flex;align-items:center;gap:7px;margin:6px 0 0 2px;line-height:1.25;font-size:12.5px;color:#5d5864}
+.authp .ap-keep{display:flex;align-items:center;gap:7px;margin:6px 0 0 2px;line-height:1.25;font-size:13px;color:#5d5864}
 .authp .ap-keep[hidden],.authp .ap-del[hidden]{display:none!important}
 .authp .ap-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;width:16px;height:16px;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
 .authp .ap-keep input:checked{background:var(--caln,#700000)}
@@ -2814,7 +2817,7 @@ function mountPublic(root,data,opts){
   async function authPDF(id,btn,fd){fd=fd||{};
     const reg=ACTS_REG[id];if(!reg)return;
     const {a,date}=reg, info=(st.settings&&st.settings.info)||{};
-    const old=btn.innerHTML,stI=btn.querySelector('.ap-st');if(stI){btn.classList.add('busy');btn.classList.remove('done')}else btn.textContent='…';let okDone=false;
+    const t0=performance.now(),old=btn.innerHTML,stI=btn.querySelector('.ap-st');if(stI){btn.classList.add('busy');btn.classList.remove('done')}else btn.textContent='…';let okDone=false;
     const base=window.EJ_ASSET_BASE||'/_blob/';
     const font=FONTS[info.font]?info.font:'Poppins';
     const box=document.createElement('div');
@@ -2825,8 +2828,8 @@ function mountPublic(root,data,opts){
       <h1 class="pd-t">Autorisation parentale</h1>
       <div class="pd-lines"><p>Je soussigné(e), Madame / Monsieur <i>${esc(fd.sig||'')}</i></p><p>représentant(e) légal(e) de <i>${esc((fd.parts||[]).filter(Boolean).join(', '))}</i></p><p>Contact pendant l'activité : <i>${esc(fd.urg||'')}</i></p><p>Adresse mail : <i>${esc(fd.mail||'')}</i></p><p>autorise ${(fd.parts||[]).filter(Boolean).length>1?'leur':'sa'} participation à l'activité suivante :</p></div>
       <div class="pd-card">${pdCal(a,date)}<div class="pd-c">${cardHTML(a,{date,noAuthBtn:true})}</div></div>
-      ${info.authCheck===false||!ctext?'':`<div class="pd-check"><span class="box">${fd.ok?'✓':''}</span><p>${nlb(ctext)}</p></div>`}
-      <div class="pd-sign"><div>Fait le ${fd.sig?(()=>{const n=new Date();return `<i class="f">${String(n.getDate()).padStart(2,'0')}</i> / <i class="f">${String(n.getMonth()+1).padStart(2,'0')}</i> / <i class="y f">${n.getFullYear()}</i>`})():'<i></i> / <i></i> / <i class="y"></i>'}</div><div class="sig"><span>Signature du représentant légal</span></div></div>
+      ${info.authCheck===false||!ctext?'':`<div class="pd-check"><span class="box">${fd.ok?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span><p>${nlb(ctext)}</p></div>`}
+      <div class="pd-sign"><div>Fait le ${fd.sig?(()=>{const n=new Date();return `<i class="f">${String(n.getDate()).padStart(2,'0')}</i> / <i class="f">${String(n.getMonth()+1).padStart(2,'0')}</i> / <i class="y f">${n.getFullYear()}</i>`})():'<i></i> / <i></i> / <i class="y"></i>'}</div><div class="sig"><span>Signature du représentant légal</span>${fd.sig?(()=>{const n=new Date();return `<b class="sg-n">${esc(fd.sig)}</b><small class="sg-d">PDF généré le ${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()} à ${n.getHours()}h${String(n.getMinutes()).padStart(2,'0')}</small>`})():''}</div></div>
       ${pl.length?`<div class="partners-box"><div class="partners">${pl.map(x=>`<img src="${base}${esc(x)}" alt="">`).join('')}</div>${info.partnersText?`<p>${esc(info.partnersText)}</p>`:''}</div>`:''}`;
     document.body.appendChild(box);frTypo(box);
     try{
@@ -2839,6 +2842,7 @@ function mountPublic(root,data,opts){
       doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',(W-w)/2,0,w,h);
       const fx=t=>noEmo(t).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim(),pp=(fd.parts||[]).filter(Boolean);
       const fn='Autorisation pour '+fx(a.title||'activité')+(pp.length?' - '+fx(pp.join(', ')):'')+'.pdf';
+      {const w=900-(performance.now()-t0);if(stI&&w>0)await new Promise(r=>setTimeout(r,w))}
       doc.save(fn);okDone=true;
     }catch(e){console.error('PDF',e&&e.message,e&&e.stack);alert('Création du PDF impossible pour le moment.')}
     finally{box.remove();if(stI){btn.classList.remove('busy');if(okDone)btn.classList.add('done')}else btn.innerHTML=old}
@@ -3527,7 +3531,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.36';
+const APP_VERSION='v261129.37';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
