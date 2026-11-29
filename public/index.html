@@ -1213,6 +1213,8 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href]{cursor:pointer}
+.badge .sep{margin:0 .13em!important}
+.badge.pq .pq-d .pl .sep{margin:0 .13em 0 0!important}
 .ishome .contact{border:1px solid #d9d5dc!important}
 .insc-btn .ia{vertical-align:0;margin-left:4px;opacity:.6}
 .inscp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px;max-height:190px;overflow:auto;padding:2px}
@@ -2131,6 +2133,14 @@ const AUTH_RE=/autorisation\s+parentale/i;
 function nlb(t){return esc(t).replace(/\n[ \t]*(\n[ \t]*)+/g,'<span class="pgap"></span>').replace(/\n/g,'<br>')}
 // lien externe d'une carte : http(s) uniquement, « https:// » ajouté s'il manque
 // catégories + « à prévoir » réduit au bouton inscription : si la ligne ne tient pas, on retire « 📣 à prévoir : » pour tenir sur une ligne
+// typographie des textes publics : "texte" → « texte » (espaces fines insécables), puce « · » entourée d'espaces fines
+const NNBSP='\u202F';
+function frTypo(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('input,textarea,script,style,[contenteditable]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const L=[];while(w.nextNode())L.push(w.currentNode);
+  L.forEach(n=>{const v=n.nodeValue;if(!/["“”«»·]/.test(v))return;
+    const t=v.replace(/"([^"\n]+?)"/g,'«'+NNBSP+'$1'+NNBSP+'»').replace(/“([^”\n]+?)”/g,'«'+NNBSP+'$1'+NNBSP+'»')
+      .replace(/«[ \u00A0\u202F]*/g,'«'+NNBSP).replace(/[ \u00A0\u202F]*»/g,NNBSP+'»').replace(/[ \u00A0]+·[ \u00A0]+/g,NNBSP+'·'+NNBSP);
+    if(t!==v)n.nodeValue=t})}
 function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring');if(!bd||!br||!r.clientWidth)return;
   if(!r.classList.contains('nolbl')){const em=br.querySelector('.em'),b=br.querySelector('b');if(em&&b)r.dataset.lw=Math.ceil(em.getBoundingClientRect().width+7+b.getBoundingClientRect().width+5)}
   const lw=+r.dataset.lw||0,bw=[...br.querySelectorAll('.insc-btn')].reduce((t,x)=>t+x.getBoundingClientRect().width+5,0),W=r.clientWidth,bdw=bd.getBoundingClientRect().width+10;
@@ -2531,6 +2541,7 @@ function mountPublic(root,data,opts){
   function fitCard(c){if(!c.getClientRects().length)return;fitTitles(c);fitDesc(c);placeArrow(c);placeExt(c)}
   const fitFold=()=>{markFoldable();root.querySelectorAll('.card').forEach(fitCard)};
   function fitStay(){fitFold();fitPlaces();fitPrices();
+    frTypo(root);
     if(window.ResizeObserver){const RO=root.__bbRO||(root.__bbRO=new ResizeObserver(es=>es.forEach(e=>bbFit(e.target))));root.querySelectorAll('.bbrow.ionly').forEach(r=>RO.observe(r))}
     requestAnimationFrame(()=>root.querySelectorAll('.sj-when,.card:not(.fold) .card-head .when,.card.fold.demi .card-head .when,.card-head .pj-from').forEach(w=>{
       w.style.fontSize='';w.classList.remove('noa','nowd','now');const base=parseFloat(getComputedStyle(w).fontSize)||14;
@@ -3405,7 +3416,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.21';
+const APP_VERSION='v261129.22';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
