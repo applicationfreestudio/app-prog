@@ -1203,8 +1203,9 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .dnote .warn{width:26px!important;height:26px!important;flex-basis:26px!important}
 .dnote span{position:relative;top:1px}
 
-/* v261129.13 : activité complète plus pâle, mise en évidence couleur « complet » */
-.card.isfull .card-img,.card.isfull .card-head{opacity:.72}
+/* v261129.13 : activité complète, mise en évidence couleur « complet » */
+/* v261129.15 : textes d'information des cartes justifiés (la dernière ligne et les lignes avant un saut de ligne restent à gauche) */
+.card :is(.about,.bring>span,.imp>span,.night-foot,.sj-where,.card-head>.desc){text-align:justify!important;text-align-last:left!important;-webkit-hyphens:auto!important;hyphens:auto!important}
 .card.isfull.hl{background:linear-gradient(#fff,#fff) padding-box,#E0262F border-box!important;box-shadow:0 10px 26px -12px rgba(224,38,47,.45)!important}
 </style>
 
@@ -3378,7 +3379,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.14';
+const APP_VERSION='v261129.15';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
