@@ -60,6 +60,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card-img img,.card-img .vis{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card-body{padding:13px 14px 14px;min-width:0}
 .tag-morning{display:inline-block;font-size:13px;font-weight:500;color:#E06A12;margin-bottom:2px}
+.tag-night{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#4B2BB0;margin-bottom:2px}.tag-night .moon{color:#4B2BB0}
+.card-head .tag-night{display:flex}
+.night-foot{display:flex;align-items:center;gap:8px;margin:8px 0 0!important;padding:7px 10px;border-radius:10px;background:#F1EEFB;color:#2E1D74;font-size:13.5px;font-weight:500;line-height:1.35}
+.night-foot .nf-ico{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#2E1D74;color:#FFD84D}
 .card h3{font-size:19px;font-weight:600;line-height:1.2;margin:0 0 5px;letter-spacing:-.01em}
 .when{font-weight:500;font-size:14px;margin:1px 0}
 .where{font-size:14px;color:var(--ink2)}
@@ -727,8 +731,8 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .cal-ico .m{background:var(--calm,var(--ig))}
 
 /* --- v102 --- */
-.ctop{justify-content:flex-start}
-.ctop .ctfull{margin-left:0!important;background:#E0262F!important;color:#fff;text-shadow:none!important;font-size:1em!important;padding:.36em .73em .27em!important;border-radius:.27em!important}
+.ctop{justify-content:flex-end}
+.ctop .ctfull{margin-left:auto!important;background:#E0262F!important;color:#fff;text-shadow:none!important;font-size:1em!important;padding:.36em .8em .27em!important;border-radius:.7em!important}
 .ctop{font-size:11px}
 .card.zoomed .rib-w:not(.r){display:none!important}
 .zwrap{display:flex;flex-direction:column;align-items:stretch;gap:.45em;width:min(560px,100%);max-width:640px}
@@ -1057,7 +1061,7 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .cal-ico .rnga span{font-size:16px!important;font-weight:800;margin:0 3px;line-height:1}.cal-ico .w.rnga span{font-size:13px!important;margin:0 3px}.cal-ico .rngc span{font-size:11px;font-weight:800;margin:2px 0}
 /* vue défilée : cartouches de vacances dans la couleur du thème, fermetures légèrement teintées de la couleur de fermeture */
 .pub.fview .days>.psep.vac span{background:#fff;border:1.5px solid var(--caln,#700000);box-shadow:none;color:var(--caln,#700000);font-weight:600}
-.pub.fview .days>section.day.fvoff::before{background:color-mix(in srgb,var(--shn,#065e00) 7%,#F8F7F5)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--shn,#065e00) 40%,#fff)!important;color:color-mix(in srgb,var(--shn,#065e00) 75%,#555)!important}
+.pub.fview .days>section.day.fvoff::before{background:#fff!important;box-shadow:inset 0 0 0 1.5px var(--shn,#065e00)!important;color:var(--shn,#065e00)!important;font-weight:600!important}
 .ejshare{all:unset;box-sizing:border-box;position:fixed;z-index:61;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--caln,#2a2730);color:#fff;font:600 15px/1 var(--pf);padding:14px 20px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;white-space:nowrap;cursor:pointer}
 .ejshare.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .pub .days .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -1258,6 +1262,7 @@ select.btn{appearance:auto}
 .cell.t-vacances{background:#fff;box-shadow:inset 3px 0 0 #F2C9A8}
 .cell.t-off{background:#F1EEEA;border-style:dashed}
 .cell.today{box-shadow:0 0 0 2px var(--orange)}
+.cell.today.flash{animation:cellflash 1.2s ease-out}@keyframes cellflash{0%,40%{box-shadow:0 0 0 2px var(--orange),0 0 0 8px rgba(250,126,30,.35)}100%{box-shadow:0 0 0 2px var(--orange),0 0 0 14px rgba(250,126,30,0)}}
 /* fonds des journées : mercredi, samedi, vacances */
 .cell.wd-mer{background:#EAF1FF}.cell.wd-sam{background:#FFF0E0}.cell.t-vacances{background:#E6F5EA}
 .cell .dt{font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
@@ -2012,7 +2017,7 @@ function actImage(a,opts){
   if(a&&a.asset&&!(opts&&opts.noAssets))return `<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(a.asset)}" alt="" loading="lazy">`;
   return visualSVG((a&&a.visual)||(CATS[a&&a.cat]||{}).visual||'etoile');
 }
-const LBL_DEF={resa:'sur réservation',places:'pl.',hc:'hors CC',free:'gratuit',bring:'à prévoir',morning:'le matin',full:'complet',closed:'l\'établissement est fermé pendant l\'activité',night:'nocturne',depart:'départ'};
+const LBL_DEF={nightAct:'nocturne',resa:'sur réservation',places:'pl.',hc:'hors CC',free:'gratuit',bring:'à prévoir',morning:'le matin',full:'complet',closed:'l\'établissement est fermé pendant l\'activité',night:'nocturne',depart:'départ'};
 const LBL_NAMES={resa:'Réservation',places:'Places (abréviation)',hc:'Tarif hors communauté',free:'Gratuit',bring:'À prévoir',morning:'Activité du matin',full:'Complet',closed:'Établissement fermé pendant l\'activité',night:'Soirée (étiquette du calendrier)',depart:'Départ'};
 let LBL=Object.assign({},LBL_DEF);
 function setLabels(l){LBL=Object.assign({},LBL_DEF);Object.keys(l||{}).forEach(k=>{if(k in LBL_DEF&&String(l[k]).trim())LBL[k]=String(l[k]).trim()})}
@@ -2152,6 +2157,8 @@ function cardHTML(a,opts){
 ;
   // bouton « Lien » (même gabarit que le bouton PDF) : calé à droite sur la dernière ligne de la carte s'il y a la place, sinon juste en dessous
   const extU=extUrl(a.link);let info2=info;
+  // activité en nocturne : ligne d'information en pied de carte, avec une lune
+  if(a.nightAct&&(a.nightText||'').trim())info2=(info2||'')+`<p class="night-foot"><span class="nf-ico"><svg class="moon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="currentColor"/></svg></span>${esc(a.nightText.trim())}</p>`;
   if(extU){const chip=`<a class="pdf-chip ext-chip" href="${esc(extU)}" target="_blank" rel="noopener noreferrer">Lien</a>`;
     if(/<\/p>$/.test(info2))info2=info2.replace(/<\/p>$/,chip+'</p>');else if(/<\/span><\/p><\/div>$/.test(info2))info2=info2.replace(/<\/span><\/p><\/div>$/,chip+'</span></p></div>');else info2+=`<p class="ext">${chip}</p>`}
   const noBadges=!badgesHTML(a), busMode=a.transport&&!stay?(noBadges?(a.place&&!pj?'place':'cal'):'when'):'';
@@ -2165,7 +2172,7 @@ function cardHTML(a,opts){
     <button class="fold-ar" type="button" aria-label="${fold?'Déplier':'Replier'} la carte" aria-expanded="${!fold}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="card-img">${actImage(a,opts)}</div>
     <div class="card-head">
-      ${a.morning?`<span class="tag-morning">${esc(LBL.morning)}</span>`:''}
+      ${a.morning?`<span class="tag-morning">${esc(LBL.morning)}</span>`:''}${a.nightAct?`<span class="tag-night"><svg class="moon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="currentColor"/></svg>${esc(LBL.nightAct||'nocturne')}</span>`:''}
       ${pj&&(opts.dateLine||opts.date)&&!untilHr?`<span class="pj-from">${opts.dateLine||(untilUne?'jusqu\'au '+DT(a.endDate)+', '+fmtT((a.timing||{}).end):spanOf(a)==='until'&&a.endDate?'jusqu\'au '+DT(a.endDate):'à partir du '+DT(opts.date))}</span>`:''}
       <h3>${esc(cap(a.title||'activité'))}</h3>
       ${(stay||a.cat==='projet')&&(a.place||a.full)?`<div class="sj-where"><span>${a.place?esc(a.place):''}</span>${false?`<span class="full-tag">${esc(LBL.full)}</span>`:''}</div>`:''}
@@ -3362,7 +3369,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.6';
+const APP_VERSION='v261129.7';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -3535,7 +3542,9 @@ function renderCalendar(main){ensureKitDefs();
       <button class="btn go" id="pubmonth" ${draftsInMonth.length?'':'disabled'} title="Mettre en ligne les brouillons du mois">${draftsInMonth.length?'Publier '+MONTHS[m-1]+'<small>'+draftsInMonth.length+' jour'+(draftsInMonth.length>1?'s':'')+'</small>':'Rien à publier'}</button></div>
     </div>
     <div class="cal">${DAYS.map(d=>`<div class="cal-h">${d}</div>`).join('')}${cells}</div>`;
-  main.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.mv;if(!n)UI.month=TODAY.slice(0,7);else{const d=new Date(y,m-1+n,1);UI.month=iso(d).slice(0,7)}render()});
+  main.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.mv;if(!n)UI.month=TODAY.slice(0,7);else{const d=new Date(y,m-1+n,1);UI.month=iso(d).slice(0,7)}render();
+    // « Auj. » : on arrive directement sur la journée d'aujourd'hui
+    if(!n)requestAnimationFrame(()=>{const t=document.querySelector('.cell.today');if(t){t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1300)}})});
   main.querySelector('#filt').onclick=e=>{
     if(document.querySelector('.fpop')){document.querySelectorAll('.pvpop').forEach(x=>x.remove());return}
     document.querySelectorAll('.pvpop').forEach(x=>x.remove());
@@ -4021,7 +4030,8 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
           <div class="c-chips ages">${EJ.getAges().map(g=>{const on=(Array.isArray(f.ages)?f.ages:f.publics&&f.publics!=='tous'?[f.publics]:[]).includes(g.id);return `<label class="tg2 shr"><input type="checkbox" data-age="${esc(g.id)}" ${on?'checked':''}><span>${esc(g.label)}</span></label>`}).join('')}</div>
         </div>
       </div>
-      <div class="c-chips">${chip('fmorning',f.morning,'☀️ Le matin')}${chip('ffull',f.full,'Complet')}${chip('fhl',f.highlight,'En évidence')}${f.alwaysOpen?'':chip('fauto',f.autoUnfold,'↕ Déploiement automatique')}${chip('faopen',f.alwaysOpen,'▣ Toujours déployée')}${chip('fpin',f.pinned,'À la une')}${f.pinned?chip('fpinfix',f.pinFix,'📌 Figer l\'emplacement'):''}</div>
+      <div class="c-chips">${chip('fmorning',f.morning,'☀️ Le matin')}${chip('fnightact',f.nightAct,'🌙 Nocturne')}${chip('ffull',f.full,'Complet')}${chip('fhl',f.highlight,'En évidence')}${f.alwaysOpen?'':chip('fauto',f.autoUnfold,'↕ Déploiement automatique')}${chip('faopen',f.alwaysOpen,'▣ Toujours déployée')}${chip('fpin',f.pinned,'À la une')}${f.pinned?chip('fpinfix',f.pinFix,'📌 Figer l\'emplacement'):''}</div>
+      ${f.nightAct?`<input class="in" id="fnighttxt" value="${esc(f.nightText||'')}" placeholder="🌙 Information en pied de carte pour l'activité en nocturne (ex. retour accompagné à 22h)">`:''}
       <div class="c-sec"><h4>Dates et horaires</h4>
         ${DD?`<div class="g4"><span>Début</span><span class="dwrap"><button type="button" class="dx${sp==='until'?' on':''}" id="xstart" title="Pas de date de début">✕</button><input class="in${sp==='until'?' off':''}" type="date" id="fsd" value="${sp==='until'?'':DD}" ${sp==='until'?'disabled':''}></span><input class="in t" type="time" id="tstart" value="${esc(t.start||'')}">
         <span>Fin</span><span class="dwrap"><button type="button" class="dx${sp==='open'?' on':''}" id="xend" title="Pas de date de fin">✕</button><input class="in${sp==='open'?' off':''}" type="date" id="fed" value="${sp==='day'?DD:sp==='open'?'':esc(f.endDate||'')}" ${sp==='open'?'disabled':''}></span><input class="in t" type="time" id="tend" value="${esc(t.end||'')}"></div>
@@ -4063,7 +4073,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     const bl=$('[data-blank]');if(bl)bl.onclick=()=>{f=blankActivity(cat);step=3;draw()};
     if(step!==3)return;
     const inp=(id,fn)=>{const e=$(id);if(e)e.oninput=()=>fn(e.value)};
-    inp('#flink',v=>f.link=v.trim());inp('#ftitle',v=>f.title=v);inp('#fabout',v=>f.about=v);inp('#fdesc',v=>f.desc=v);inp('#fplace',v=>f.place=v);inp('#fstay',v=>f.stayLabel=v);inp('#fimp',v=>f.important=v);
+    inp('#flink',v=>f.link=v.trim());inp('#ftitle',v=>f.title=v);inp('#fabout',v=>f.about=v);inp('#fdesc',v=>f.desc=v);inp('#fnighttxt',v=>f.nightText=v);inp('#fplace',v=>f.place=v);inp('#fstay',v=>f.stayLabel=v);inp('#fimp',v=>f.important=v);
     inp('#tstart',v=>f.timing.start=v);inp('#tend',v=>f.timing.end=v);inp('#fplaces',v=>f.booking.places=v);
     const pgb=$('#pgridb');if(pgb)pgb.onclick=()=>{document.querySelectorAll('.pvpop').forEach(x=>x.remove());
       const r=pgb.getBoundingClientRect(),pop=document.createElement('div');pop.className='pvpop tpop';const cur=f.price.mode==='grid'?f.price.gid:'free';
@@ -4078,7 +4088,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     $$('[data-pam]').forEach(e=>e.oninput=()=>{const i=+e.dataset.pam;f.price.rows=f.price.rows||[];while(f.price.rows.length<=i)f.price.rows.push({amount:''});f.price.rows[i].amount=e.value});
     inp('#pamount',v=>f.price.amount=v);inp('#pcc',v=>f.price.cc=v);inp('#phc',v=>f.price.hc=v);inp('#ptext',v=>f.price.text=v);
     const chk=(id,fn)=>{const e=$(id);if(e)e.onchange=()=>{fn(e.checked);draw()}};
-    chk('#fmorning',v=>f.morning=v);chk('#ffull',v=>f.full=v);chk('#fhl',v=>f.highlight=v);chk('#fauto',v=>f.autoUnfold=v);chk('#faopen',v=>{f.alwaysOpen=v;if(v)f.autoUnfold=false});chk('#fpin',v=>{f.pinned=v;if(!v)f.pinFix=false});chk('#fpinfix',v=>f.pinFix=v);chk('#fauth',v=>f.auth=v);chk('#ftransport',v=>f.transport=v);chk('#fclosed',v=>f.closedDuring=v);chk('#fbook',v=>f.booking.on=v);
+    chk('#fmorning',v=>f.morning=v);chk('#fnightact',v=>f.nightAct=v);chk('#ffull',v=>f.full=v);chk('#fhl',v=>f.highlight=v);chk('#fauto',v=>f.autoUnfold=v);chk('#faopen',v=>{f.alwaysOpen=v;if(v)f.autoUnfold=false});chk('#fpin',v=>{f.pinned=v;if(!v)f.pinFix=false});chk('#fpinfix',v=>f.pinFix=v);chk('#fauth',v=>f.auth=v);chk('#ftransport',v=>f.transport=v);chk('#fclosed',v=>f.closedDuring=v);chk('#fbook',v=>f.booking.on=v);
     $$('[data-age]').forEach(e=>e.onchange=()=>{f.ages=[...m.el.querySelectorAll('[data-age]:checked')].map(x=>x.dataset.age);f.publics='tous'});
     const at=$('#astpl');if(at)at.onchange=()=>saveAsTpl=at.checked;
     const spRecalc=()=>{const sd=($('#fsd')||{}).value, ed=($('#fed')||{}).value, D=mode==='day'&&UI.drawer?UI.drawer.date:null;if(!D)return;
