@@ -2148,7 +2148,7 @@ function frTypo(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEX
     if(t!==v)n.nodeValue=t})}
 // dernier élément « à prévoir » : « et » s'il reste sur la même ligne que le précédent, sinon une virgule
 function lastSep(p){const s=p.querySelector('.lsep'),l=p.querySelector('.lst');if(!s||!l||!p.offsetWidth)return;s.textContent=' et ';
-  const a=s.getClientRects(),b=l.getClientRects();if(!a.length||!b.length)return;if(b[0].top>a[a.length-1].top+3)s.textContent=', '}
+  const a=s.getClientRects(),b=l.getClientRects();if(!a.length||!b.length)return;if(b[0].top>a[a.length-1].top+3)s.textContent=s.dataset.nc?' ':', '}
 function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring');if(!bd||!br||!r.clientWidth)return;
   if(!r.classList.contains('nolbl')){const em=br.querySelector('.em'),b=br.querySelector('b');if(em&&b)r.dataset.lw=Math.ceil(em.getBoundingClientRect().width+7+b.getBoundingClientRect().width+5)}
   const lw=+r.dataset.lw||0,bw=[...br.querySelectorAll('.insc-btn')].reduce((t,x)=>t+x.getBoundingClientRect().width+5,0),W=r.clientWidth,bdw=bd.getBoundingClientRect().width+10;
@@ -2198,7 +2198,9 @@ function cardHTML(a,opts){
       const btn=au&&opts.date&&!opts.noAssets;
       const parts=it0.map(x=>isB(x)?BT(x):esc(x));
       if(au)parts.push(btn?`<button type="button" class="insc-btn auth-btn" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">l'autorisation parentale${CHEV_SVG}</button>`:esc(A));
-      const body=parts.length>1?parts.slice(0,-1).join(', ')+`<span class="lsep"> et </span><span class="lst">${parts[parts.length-1]}</span>`:parts[0];
+      // pas de virgule juste après un bouton lien
+      const isL=x=>/^<(a|button) class="insc-btn/.test(x),n=parts.length;
+      const body=n>1?parts.slice(0,-1).map((x,i)=>i<n-2?x+(isL(x)?' ':', '):x).join('')+`<span class="lsep"${isL(parts[n-2])?' data-nc="1"':''}> et </span><span class="lst">${parts[n-1]}</span>`:parts[0];
       return `<p class="bring${jc(it0.join(', '))}"${!au&&it0.every(isB)?' data-io="1"':''}><span class="em">${it0.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${body}</span></p>`})()])
     +(a.closedDuring||a.important?`<div class="imps">${a.closedDuring?`<p class="imp"><span class="em">💥</span><span>${esc(LBL.closed)}</span></p>`:''}${a.important?`<p class="imp${jc(a.important)}"><span class="em">💥</span><span>${esc(a.important)}</span></p>`:''}</div>`:'')
     +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${nlb(String(a.about).trim())}</p>`:'')
@@ -3425,7 +3427,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.26';
+const APP_VERSION='v261129.27';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
