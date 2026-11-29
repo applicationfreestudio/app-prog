@@ -2222,6 +2222,8 @@ function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
   <label class="ap-keep"><input type="checkbox" class="ap-kp"> Sauvegarder ces informations sur mon appareil</label>
   <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div></div>`}
 const AP_LS='ej-auth-form';
+const MAIL_RESA_DEF='La réservation est définitive quand celle-ci a été réglée sur le portail famille.';
+window.EJ_MAIL_RESA_DEF=MAIL_RESA_DEF;
 function apRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {ok:!!(p.querySelector('.ap-ok')||{}).checked,sig:v('sig'),parts:[...p.querySelectorAll('[data-k="part"]')].map(x=>x.value.trim()).filter(Boolean),mail:v('mail'),urg:v('urg')}}
 function apPartRow(v){const d=document.createElement('div');d.className='ap-pr';d.innerHTML='<input class="ap-in" data-k="part" name="ap-jeune" placeholder="Participant (prénom et nom)" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"><button type="button" class="ap-rm" aria-label="Retirer ce participant">−</button>';d.firstChild.value=v||'';return d}
 function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON.parse(localStorage.getItem(AP_LS)||'null')}catch(e){}
@@ -2778,13 +2780,10 @@ function mountPublic(root,data,opts){
           const now=new Date(),hm=now.getHours()+'h'+String(now.getMinutes()).padStart(2,'0'),dn=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
           const ville=(((I.contact||{}).address||'').match(/(?:\sà\s+|,\s*)([^,\n]+?)\s*$/)||[])[1]||'';
           const sub=T+' • Autorisation parentale'+(P?' pour '+P:'');
-          // corps du mail : même structure que le PDF
-          const tmp=document.createElement('div');tmp.innerHTML=cardHTML(a,{date:d0,noAuthBtn:true});tmp.querySelectorAll('.sep').forEach(x=>x.replaceWith(' · '));tmp.querySelectorAll('.bi').forEach(x=>x.append(' '));tmp.querySelectorAll('.pq-d,.pq-s,.ia,svg,.em').forEach(x=>x.remove());
-          const tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():'',q1=sel=>tx(tmp.querySelector(sel)),fr=t=>t.replace(/"([^"\n]+?)"/g,'« $1 »');
-          const ctx=(I.authText||AUTH_TXT).trim(),n=fd.parts.length;
-          const L=['Autorisation parentale','','Je soussigné(e), Madame / Monsieur '+fd.sig,'représentant(e) légal(e) de '+P,'Contact téléphonique : '+fd.urg,'Adresse mail : '+fd.mail,'autorise '+(n>1?'leur':'sa')+' participation à l\'activité suivante :','',
-            T.toUpperCase(),dt?cap(dt):'',a.place||'',q1('.sj-when .sjf')||q1('.card-head .when'),fr(a.desc||''),[...tmp.querySelectorAll('.badge')].map(tx).filter(Boolean).join(' · '),q1('.bring>span:last-child'),...[...tmp.querySelectorAll('.imp')].map(x=>'💥 '+tx(x)),fr((a.about||'').trim())];
-          const body=L.filter((x,k)=>x!==''||k<9).join('\n').replace(/\n{3,}/g,'\n\n')+(I.authCheck!==false&&fd.ok&&ctx?'\n\n☑ '+ctx:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+'\n'+fd.sig+'\n\n——————\n📎 Joindre le fichier PDF généré sur l\'appareil.\nℹ️ La réservation est définitive quand celle-ci a été enregistrée sur le portail famille et la participation réglée.';
+          // corps du mail : identité, titre et date de l'activité, engagement, signature, pied
+          const ctx=(I.authText||AUTH_TXT).trim(),n=fd.parts.length,RI=((I.mailResaInfo==null?MAIL_RESA_DEF:I.mailResaInfo)||'').trim();
+          const body=['Autorisation parentale','','Je soussigné(e), Madame / Monsieur '+fd.sig,'représentant(e) légal(e) de '+P,'Contact téléphonique : '+fd.urg,'Adresse mail : '+fd.mail,'autorise '+(n>1?'leur':'sa')+' participation à l\'activité suivante :','',T.toUpperCase()].concat(dt?[cap(dt)]:[]).join('\n')
+            +(I.authCheck!==false&&fd.ok&&ctx?'\n\n☑ '+ctx:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+'\n'+fd.sig+'\n\n——————\n📎 Joindre le fichier PDF généré sur l\'appareil.'+(RI&&RI!=='-'?'\n\nℹ️ '+RI:'');
           const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
@@ -3541,7 +3540,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.43';
+const APP_VERSION='v261129.44';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4672,7 +4671,8 @@ function renderSettings(main){
       <div class="row" style="margin-top:8px"><button class="btn sm" data-tadd="unique">＋ Tarif unique</button><button class="btn sm" data-tadd="cond">＋ Sous condition</button><button class="btn sm" data-tadd="qf">＋ Selon quotient</button></div>`,st.tarifs.length+' tarif(s)')}
     ${fold('autorisation','Génération des PDF (autorisation parentale)',`<p class="hint">Document téléchargeable depuis les cartes qui demandent une autorisation parentale.</p>
       <label class="sw"><input type="checkbox" id="authcheck" ${st.info.authCheck===false?'':'checked'}> Ajouter une case à cocher d'engagement</label>
-      <label class="fld"><span>Texte de la case à cocher</span><textarea class="in" data-if="authText" style="min-height:90px" placeholder="J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.">${esc((st.info.authText||'').trim()||"J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.")}</textarea></label>`)}
+      <label class="fld"><span>Texte de la case à cocher</span><textarea class="in" data-if="authText" style="min-height:90px" placeholder="J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.">${esc((st.info.authText||'').trim()||"J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.")}</textarea></label>
+      <label class="fld"><span>Information en fin de mail (un tiret « - » seul pour ne rien afficher)</span><textarea class="in" data-if="mailResaInfo" style="min-height:60px">${esc(st.info.mailResaInfo==null?window.EJ_MAIL_RESA_DEF:st.info.mailResaInfo)}</textarea></label>`)}
     ${fold('ages','Catégories de participants',`<p class="hint">Affichées en ruban bleu sur les cartes concernées. Aucune cochée sur une carte = tout public.</p>
       ${(st.info.ages||[]).map((g,i)=>`<div class="row" data-agi="${i}"><input class="in" data-agf="${i}" value="${esc(g.label)}" placeholder="ex. pré-ados, 11-14 ans…"><button class="ico" data-agdel="${i}" aria-label="Supprimer">✕</button></div>`).join('')}
       <button class="btn sm" id="agadd">＋ Catégorie</button>`,(st.info.ages||[]).length+' catégorie(s)')}`)}
