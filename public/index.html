@@ -1208,13 +1208,11 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .insc-btn{display:inline-block;white-space:nowrap;line-height:1.3;margin:1px 0;padding:1.5px 6px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(20,19,23,.22);color:inherit;font-weight:inherit;text-decoration:none;cursor:default;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-tap-highlight-color:transparent}
 .card.zoomed .insc-row{font-size:16px}
 .card .bring>span:has(.insc-btn){text-align:left!important}
-.card .bbrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:8px}
+.card .bbrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:11px 10px;margin-top:8px}
 .card .bbrow>.badges{margin:0!important}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href]{cursor:pointer}
-.badge .sep{margin:0 .13em!important}
-.badge.pq .pq-d .pl .sep{margin:0 .13em 0 0!important}
 .ishome .contact{border:1px solid #d9d5dc!important}
 .insc-btn .ia{vertical-align:0;margin-left:4px;opacity:.6}
 .inscp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px;max-height:190px;overflow:auto;padding:2px}
@@ -1222,7 +1220,7 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .inscp button.on{background:var(--caln,#700000);border-color:var(--caln,#700000);color:#fff}
 /* v261129.13 : activité complète, mise en évidence couleur « complet » */
 /* v261129.15 : textes d'information des cartes justifiés (la dernière ligne et les lignes avant un saut de ligne restent à gauche) */
-.card :is(.about,.bring>span,.imp>span,.night-foot,.sj-where,.card-head>.desc){text-align:justify!important;text-align-last:left!important;-webkit-hyphens:auto!important;hyphens:auto!important}
+.card :is(.about,.bring>span,.imp>span,.night-foot,.sj-where,.card-head>.desc){text-align:justify!important;text-align-last:left!important;-webkit-hyphens:manual!important;hyphens:manual!important}
 .card.isfull.hl{background:linear-gradient(#fff,#fff) padding-box,#E0262F border-box!important;box-shadow:0 10px 26px -12px rgba(224,38,47,.45)!important}
 </style>
 
@@ -2133,13 +2131,13 @@ const AUTH_RE=/autorisation\s+parentale/i;
 function nlb(t){return esc(t).replace(/\n[ \t]*(\n[ \t]*)+/g,'<span class="pgap"></span>').replace(/\n/g,'<br>')}
 // lien externe d'une carte : http(s) uniquement, « https:// » ajouté s'il manque
 // catégories + « à prévoir » réduit au bouton inscription : si la ligne ne tient pas, on retire « 📣 à prévoir : » pour tenir sur une ligne
-// typographie des textes publics : "texte" → « texte » (espaces fines insécables), puce « · » entourée d'espaces fines
+// typographie des textes publics : "texte" → « texte » (espaces fines insécables), 
 const NNBSP='\u202F';
 function frTypo(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('input,textarea,script,style,[contenteditable]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   const L=[];while(w.nextNode())L.push(w.currentNode);
   L.forEach(n=>{const v=n.nodeValue;if(!/["“”«»·]/.test(v))return;
     const t=v.replace(/"([^"\n]+?)"/g,'«'+NNBSP+'$1'+NNBSP+'»').replace(/“([^”\n]+?)”/g,'«'+NNBSP+'$1'+NNBSP+'»')
-      .replace(/«[ \u00A0\u202F]*/g,'«'+NNBSP).replace(/[ \u00A0\u202F]*»/g,NNBSP+'»').replace(/[ \u00A0]+·[ \u00A0]+/g,NNBSP+'·'+NNBSP);
+      .replace(/«[ \u00A0\u202F]*/g,'«'+NNBSP).replace(/[ \u00A0\u202F]*»/g,NNBSP+'»');
     if(t!==v)n.nodeValue=t})}
 function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring');if(!bd||!br||!r.clientWidth)return;
   if(!r.classList.contains('nolbl')){const em=br.querySelector('.em'),b=br.querySelector('b');if(em&&b)r.dataset.lw=Math.ceil(em.getBoundingClientRect().width+7+b.getBoundingClientRect().width+5)}
@@ -3416,7 +3414,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.22';
+const APP_VERSION='v261129.23';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
