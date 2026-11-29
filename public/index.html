@@ -2212,17 +2212,17 @@ function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring
 // autorisation parentale : panneau sous « à prévoir » (imprimé vide, ou PDF pré-rempli)
 function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
   <p class="ap-t">ou pré-remplir :</p>
-  <div class="ap-box"><div class="ap-f"><input class="ap-in" data-k="sig" placeholder="Signataire (prénom et nom)" autocomplete="name">
-    <div class="ap-parts"><div class="ap-pr"><input class="ap-in" data-k="part" placeholder="Participant (prénom et nom)"><button type="button" class="ap-add" aria-label="Ajouter un participant">+</button></div></div>
-    <input class="ap-in" data-k="urg" placeholder="Contact pendant l'activité" inputmode="tel">
-    <input class="ap-in" data-k="mail" type="email" inputmode="email" placeholder="Adresse mail" required autocomplete="email"></div>
+  <div class="ap-box"><form class="ap-f" autocomplete="on" onsubmit="return false"><input class="ap-in" data-k="sig" name="name" placeholder="Signataire (prénom et nom)" autocomplete="name">
+    <div class="ap-parts"><div class="ap-pr"><input class="ap-in" data-k="part" placeholder="Participant (prénom et nom)" autocomplete="off"><button type="button" class="ap-add" aria-label="Ajouter un participant">+</button></div></div>
+    <input class="ap-in" data-k="urg" name="tel" type="tel" inputmode="tel" placeholder="Contact téléphonique" autocomplete="tel">
+    <input class="ap-in" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" required autocomplete="email"></form>
   <label class="ap-chk"><input type="checkbox" class="ap-ok"> J'ai bien pris note des conditions d'organisation</label>
   <div class="ap-btns"><button type="button" class="ap-go" data-apgen="fill" disabled><span class="ap-st apd">${AP_DOC}</span><span class="ap-lbl">Générer le PDF</span></button><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><svg class="ap-doc" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span class="ap-lbl">Envoyer par mail</span></button></div>
   <label class="ap-keep"><input type="checkbox" class="ap-kp"> Sauvegarder ces informations sur mon appareil</label>
   <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div></div>`}
 const AP_LS='ej-auth-form';
 function apRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {ok:!!(p.querySelector('.ap-ok')||{}).checked,sig:v('sig'),parts:[...p.querySelectorAll('[data-k="part"]')].map(x=>x.value.trim()).filter(Boolean),mail:v('mail'),urg:v('urg')}}
-function apPartRow(v){const d=document.createElement('div');d.className='ap-pr';d.innerHTML='<input class="ap-in" data-k="part" placeholder="Participant (prénom et nom)"><button type="button" class="ap-rm" aria-label="Retirer ce participant">−</button>';d.firstChild.value=v||'';return d}
+function apPartRow(v){const d=document.createElement('div');d.className='ap-pr';d.innerHTML='<input class="ap-in" data-k="part" placeholder="Participant (prénom et nom)" autocomplete="off"><button type="button" class="ap-rm" aria-label="Retirer ce participant">−</button>';d.firstChild.value=v||'';return d}
 function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON.parse(localStorage.getItem(AP_LS)||'null')}catch(e){}
   if(!d)return;const set=(k,v)=>{const e=p.querySelector(`[data-k="${k}"]`);if(e)e.value=v||''};set('sig',d.sig);set('mail',d.mail);set('urg',d.urg);
   const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apSaved(p,true);apLabel(p)}
@@ -2775,7 +2775,7 @@ function mountPublic(root,data,opts){
           const now=new Date(),hm=now.getHours()+'h'+String(now.getMinutes()).padStart(2,'0'),dn=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
           const ville=(((I.contact||{}).address||'').match(/(?:\sà\s+|,\s*)([^,\n]+?)\s*$/)||[])[1]||'';
           const sub=T+' • Autorisation parentale'+(P?' pour '+P:'');
-          const body='Je soussigné(e) '+(fd.sig||'…')+', autorise la participation de '+(P||'…')+' à « '+T+' »'+(dt?' ('+dt+')':'')+'.'+(fd.urg?'\nContact pendant l\'activité : '+fd.urg:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+',\n'+(fd.sig||'')+'\n\n(Pensez à joindre le PDF qui vient d\'être téléchargé.)';
+          const body='Je soussigné(e) '+(fd.sig||'…')+', autorise la participation de '+(P||'…')+' à « '+T+' »'+(dt?' ('+dt+')':'')+'.'+(fd.urg?'\nContact téléphonique : '+fd.urg:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+',\n'+(fd.sig||'')+'\n\n(Pensez à joindre le PDF qui vient d\'être téléchargé.)';
           const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
@@ -2827,7 +2827,7 @@ function mountPublic(root,data,opts){
     const ctext=(info.authText||AUTH_TXT).trim();
     box.innerHTML=`<div class="pd-head">${info.logo?`<img class="pd-logo" src="${base}${esc(info.logo)}" alt="">`:`<span class="logo">${esc((info.name||'EJ').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(info.sub||'')}</small></div></div>
       <h1 class="pd-t">Autorisation parentale</h1>
-      <div class="pd-lines"><p>Je soussigné(e), Madame / Monsieur <i>${esc(fd.sig||'')}</i></p><p>représentant(e) légal(e) de <i>${esc((fd.parts||[]).filter(Boolean).join(', '))}</i></p><p>Contact pendant l'activité : <i>${esc(fd.urg||'')}</i></p><p>Adresse mail : <i>${esc(fd.mail||'')}</i></p><p>autorise ${(fd.parts||[]).filter(Boolean).length>1?'leur':'sa'} participation à l'activité suivante :</p></div>
+      <div class="pd-lines"><p>Je soussigné(e), Madame / Monsieur <i>${esc(fd.sig||'')}</i></p><p>représentant(e) légal(e) de <i>${esc((fd.parts||[]).filter(Boolean).join(', '))}</i></p><p>Contact téléphonique : <i>${esc(fd.urg||'')}</i></p><p>Adresse mail : <i>${esc(fd.mail||'')}</i></p><p>autorise ${(fd.parts||[]).filter(Boolean).length>1?'leur':'sa'} participation à l'activité suivante :</p></div>
       <div class="pd-card">${pdCal(a,date)}<div class="pd-c">${cardHTML(a,{date,noAuthBtn:true})}</div></div>
       ${info.authCheck===false||!ctext?'':`<div class="pd-check"><span class="box">${fd.ok?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span><p>${nlb(ctext)}</p></div>`}
       <div class="pd-sign"><div>Fait le ${fd.sig?(()=>{const n=new Date();return `<i class="f">${String(n.getDate()).padStart(2,'0')}</i> / <i class="f">${String(n.getMonth()+1).padStart(2,'0')}</i> / <i class="y f">${n.getFullYear()}</i>`})():'<i></i> / <i></i> / <i class="y"></i>'}</div><div class="sig"><span>Signature du représentant légal</span>${fd.sig?(()=>{const n=new Date();return `<b class="sg-n">${esc(fd.sig)}</b><small class="sg-d">PDF généré le ${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()} à ${n.getHours()}h${String(n.getMinutes()).padStart(2,'0')}</small>`})():''}</div></div>
@@ -3532,7 +3532,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.38';
+const APP_VERSION='v261129.39';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4663,7 +4663,7 @@ function renderSettings(main){
       <div class="row" style="margin-top:8px"><button class="btn sm" data-tadd="unique">＋ Tarif unique</button><button class="btn sm" data-tadd="cond">＋ Sous condition</button><button class="btn sm" data-tadd="qf">＋ Selon quotient</button></div>`,st.tarifs.length+' tarif(s)')}
     ${fold('autorisation','Génération des PDF (autorisation parentale)',`<p class="hint">Document téléchargeable depuis les cartes qui demandent une autorisation parentale.</p>
       <label class="sw"><input type="checkbox" id="authcheck" ${st.info.authCheck===false?'':'checked'}> Ajouter une case à cocher d'engagement</label>
-      <label class="fld"><span>Texte de la case à cocher</span><textarea class="in" data-if="authText" style="min-height:90px" placeholder="J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.">${esc(st.info.authText)}</textarea></label>`)}
+      <label class="fld"><span>Texte de la case à cocher</span><textarea class="in" data-if="authText" style="min-height:90px" placeholder="J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.">${esc((st.info.authText||'').trim()||"J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.")}</textarea></label>`)}
     ${fold('ages','Catégories de participants',`<p class="hint">Affichées en ruban bleu sur les cartes concernées. Aucune cochée sur une carte = tout public.</p>
       ${(st.info.ages||[]).map((g,i)=>`<div class="row" data-agi="${i}"><input class="in" data-agf="${i}" value="${esc(g.label)}" placeholder="ex. pré-ados, 11-14 ans…"><button class="ico" data-agdel="${i}" aria-label="Supprimer">✕</button></div>`).join('')}
       <button class="btn sm" id="agadd">＋ Catégorie</button>`,(st.info.ages||[]).length+' catégorie(s)')}`)}
