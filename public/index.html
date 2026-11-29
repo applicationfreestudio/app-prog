@@ -1213,12 +1213,11 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
-.insc-btn.auth-btn.apo .ia{transform:rotate(90deg)}
 .authp{margin:10px 0 2px;padding:10px 12px 12px;border-radius:12px;background:#F7F5F2;font-size:14px;line-height:1.35;cursor:default}
 .authp[hidden]{display:none!important}
 .authp .ap-st{display:inline-flex;margin-left:4px;vertical-align:-1px}
 .authp .ap-st svg{margin:0!important}
-.authp .ap-t{margin:12px 0 6px;font-weight:600;color:var(--ink)}
+.authp .ap-t{margin:2px 0 6px;font-size:12.5px;font-weight:500;color:#5d5864}
 .authp .ap-f{display:flex;flex-direction:column;gap:6px}
 .authp .ap-pr{display:flex;gap:6px}
 .authp .ap-parts{display:flex;flex-direction:column;gap:6px}
@@ -1227,7 +1226,14 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .authp .ap-add,.authp .ap-rm{flex:0 0 36px;height:36px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:500 18px/1 var(--pf);color:var(--caln,#700000);cursor:pointer}
 .authp .ap-go{display:inline-flex;align-items:center;margin-top:10px;padding:8px 12px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
 .authp .ap-keep{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12.5px;color:#5d5864}
-.authp .ap-keep input{width:16px;height:16px;accent-color:var(--caln,#700000);margin:0}
+.authp .ap-keep[hidden],.authp .ap-del[hidden]{display:none!important}
+.authp .ap-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;width:16px;height:16px;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.authp .ap-keep input:checked{background:var(--caln,#700000)}
+.authp .ap-keep input:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.authp .ap-del{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:0;border:0;background:none;font:500 12.5px var(--pf);color:#5d5864;cursor:pointer}
+.authp .ap-del span{font-size:16px;line-height:1;color:var(--caln,#700000)}
+.pub.fview .days>section.day:has(.authp:not([hidden])) .acts{opacity:1!important}
+.pub.fview .days>section.day:has(.authp:not([hidden]))::before{opacity:1!important}
 .ap-spin{animation:apspin .8s linear infinite}
 @keyframes apspin{to{transform:rotate(360deg)}}
 .pdfdoc .pd-card{display:flex;align-items:flex-start;gap:14px;border:0!important;padding:0!important;border-radius:0!important}
@@ -2180,20 +2186,22 @@ function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring
   const nl=bdw+lw+bw>W&&bdw+bw<=W;if(r.classList.contains('nolbl')!==nl)r.classList.toggle('nolbl',nl)}
 // autorisation parentale : panneau sous « à prévoir » (imprimé vide, ou PDF pré-rempli)
 function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
-  <button type="button" class="insc-btn ap-blank" data-apgen="blank">l'autorisation parentale : imprimé vide<span class="ap-st">${CHEV_SVG}</span></button>
-  <p class="ap-t">Remplir le PDF :</p>
-  <div class="ap-f"><input class="ap-in" data-k="sig" placeholder="Signataire (nom et prénom)" autocomplete="name">
-    <div class="ap-parts"><div class="ap-pr"><input class="ap-in" data-k="part" placeholder="Participant (nom et prénom)"><button type="button" class="ap-add" aria-label="Ajouter un participant">+</button></div></div>
+  <p class="ap-t">ou remplir le PDF :</p>
+  <div class="ap-f"><input class="ap-in" data-k="sig" placeholder="Signataire (prénom et nom)" autocomplete="name">
+    <div class="ap-parts"><div class="ap-pr"><input class="ap-in" data-k="part" placeholder="Participant (prénom et nom)"><button type="button" class="ap-add" aria-label="Ajouter un participant">+</button></div></div>
     <input class="ap-in" data-k="mail" type="email" inputmode="email" placeholder="Adresse mail (facultatif)" autocomplete="email">
-    <input class="ap-in" data-k="urg" placeholder="Contact d'urgence (nom et téléphone)"></div>
+    <input class="ap-in" data-k="urg" placeholder="Contact pendant l'activité" inputmode="tel"></div>
   <button type="button" class="ap-go" data-apgen="fill"><span class="ap-lbl">Imprimer le PDF pré-rempli</span><span class="ap-st">${CHEV_SVG}</span></button>
-  <label class="ap-keep"><input type="checkbox" class="ap-kp"> Garder ces informations pour plus tard sur mon appareil</label></div>`}
+  <label class="ap-keep"><input type="checkbox" class="ap-kp"> Garder ces informations pour plus tard sur mon appareil</label>
+  <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div>`}
 const AP_LS='ej-auth-form';
 function apRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {sig:v('sig'),parts:[...p.querySelectorAll('[data-k="part"]')].map(x=>x.value.trim()).filter(Boolean),mail:v('mail'),urg:v('urg')}}
-function apPartRow(v){const d=document.createElement('div');d.className='ap-pr';d.innerHTML='<input class="ap-in" data-k="part" placeholder="Participant (nom et prénom)"><button type="button" class="ap-rm" aria-label="Retirer ce participant">−</button>';d.firstChild.value=v||'';return d}
+function apPartRow(v){const d=document.createElement('div');d.className='ap-pr';d.innerHTML='<input class="ap-in" data-k="part" placeholder="Participant (prénom et nom)"><button type="button" class="ap-rm" aria-label="Retirer ce participant">−</button>';d.firstChild.value=v||'';return d}
 function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON.parse(localStorage.getItem(AP_LS)||'null')}catch(e){}
   if(!d)return;const set=(k,v)=>{const e=p.querySelector(`[data-k="${k}"]`);if(e)e.value=v||''};set('sig',d.sig);set('mail',d.mail);set('urg',d.urg);
-  const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apLabel(p)}
+  const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apSaved(p,true);apLabel(p)}
+function apSaved(p,on){p.querySelector('.ap-keep').hidden=on;p.querySelector('.ap-del').hidden=!on}
+function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;apSaved(p,false);apLabel(p)}
 function apLabel(p){const m=((p.querySelector('[data-k="mail"]')||{}).value||'').trim();p.querySelector('.ap-go .ap-lbl').textContent=m?'Générer le PDF et envoyer par mail':'Imprimer le PDF pré-rempli'}
 function extUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');return /^https?:\/\/[^\s]+$/i.test(v)?v:''}
 function needsAuth(a){return !!(a.auth||(a.bring||[]).some(x=>AUTH_RE.test(x)))}
@@ -2239,7 +2247,7 @@ function cardHTML(a,opts){
       if(!it0.length&&!au)return '';
       const btn=au&&opts.date&&!opts.noAssets;
       const parts=it0.map(x=>isB(x)?BT(x):esc(x));
-      if(au)parts.push(btn?`<button type="button" class="insc-btn auth-btn" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">l'autorisation parentale${CHEV_SVG}</button>`:esc(A));
+      if(au)parts.push(btn?`<button type="button" class="insc-btn auth-btn" data-auth="${esc(a.id||'')}" title="Autorisation parentale"><span class="ap-l">l'autorisation parentale</span><span class="ap-st">${CHEV_SVG}</span></button>`:esc(A));
       // pas de virgule juste après un bouton lien
       const isL=x=>/^<(a|button) class="insc-btn/.test(x),n=parts.length;
       const body=n>1?parts.slice(0,-1).map((x,i)=>i<n-2?x+(isL(x)?' ':', '):x).join('')+`<span class="lsep"${isL(parts[n-2])?' data-nc="1"':''}> et </span><span class="lst">${parts[n-1]}</span>`:parts[0];
@@ -2731,18 +2739,21 @@ function mountPublic(root,data,opts){
     const apn=e.target.closest('.authp');if(apn){e.stopPropagation();
       if(e.target.closest('.ap-add')){const r=apPartRow('');apn.querySelector('.ap-parts').appendChild(r);r.firstChild.focus();return}
       const rm=e.target.closest('.ap-rm');if(rm){rm.parentElement.remove();return}
+      if(e.target.closest('.ap-del')){apReset(apn);return}
       const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')){const id=apn.dataset.ap;
-        if(g.dataset.apgen==='blank'){authPDF(id,g);return}
-        const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked)localStorage.setItem(AP_LS,JSON.stringify(fd));else localStorage.removeItem(AP_LS)}catch(_){}
+        const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked||!apn.querySelector('.ap-del').hidden){localStorage.setItem(AP_LS,JSON.stringify(fd));apSaved(apn,true)}else localStorage.removeItem(AP_LS)}catch(_){}
         authPDF(id,g,fd).then(ok=>{if(!ok||!fd.mail)return;const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.contact||{}).email||'').trim();
-          const dt=reg.date?cap(fmtLong(reg.date))+' '+parse(reg.date).getFullYear():'';
-          const sub='Autorisation parentale – '+noEmo(a.title||'activité').trim()+(dt?' – '+dt:'');
-          const body='Bonjour,\n\nVeuillez trouver ci-joint l\'autorisation parentale pour « '+noEmo(a.title||'').trim()+' »'+(dt?' ('+dt+')':'')+(fd.parts.length?', pour '+fd.parts.join(', '):'')+'.\n\n(Le fichier PDF vient d\'être téléchargé : pensez à le joindre à ce message.)\n\n'+(fd.sig||'');
+          const dt=reg.date?fmtLong(reg.date)+' '+parse(reg.date).getFullYear():'',T=noEmo(a.title||'activité').trim(),P=fd.parts.join(', ');
+          const now=new Date(),hm=now.getHours()+'h'+String(now.getMinutes()).padStart(2,'0'),dn=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
+          const ville=(((I.contact||{}).address||'').match(/(?:\sà\s+|,\s*)([^,\n]+?)\s*$/)||[])[1]||'';
+          const sub=T+' • autorisation parentale'+(P?' pour '+P:'');
+          const body='Je soussigné(e) '+(fd.sig||'…')+', autorise la participation de '+(P||'…')+' à « '+T+' »'+(dt?' ('+dt+')':'')+'.'+(fd.urg?'\nContact pendant l\'activité : '+fd.urg:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+',\n'+(fd.sig||'')+'\n\n(Pensez à joindre le PDF qui vient d\'être téléchargé.)';
           const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)})}
       return}
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
-      if(pn){pn.hidden=!pn.hidden;ab.classList.toggle('apo',!pn.hidden);if(!pn.hidden)apFill(pn)}else authPDF(ab.dataset.auth,ab);return}
+      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="l'autorisation parentale : imprimé vide";apFill(pn);return}
+      if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
     const t=e.target.closest('[data-info],[data-close],[data-past]');
     if(!t){const c=e.target.closest('.card');if(!c||c.closest('.zoom-bg'))return;
       const fa=e.target.closest('.fold-ar');
@@ -2788,7 +2799,7 @@ function mountPublic(root,data,opts){
     const ctext=(info.authText||AUTH_TXT).trim();
     box.innerHTML=`<div class="pd-head">${info.logo?`<img class="pd-logo" src="${base}${esc(info.logo)}" alt="">`:`<span class="logo">${esc((info.name||'EJ').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(info.sub||'')}</small></div></div>
       <h1 class="pd-t">Autorisation parentale</h1>
-      <div class="pd-lines"><p>Je soussigné(e), Madame / Monsieur <i>${esc(fd.sig||'')}</i></p><p>représentant(e) légal(e) de <i>${esc((fd.parts||[]).filter(Boolean).join(', '))}</i></p><p>Adresse mail : <i>${esc(fd.mail||'')}</i></p><p>Contact en cas d'urgence : <i>${esc(fd.urg||'')}</i></p><p>autorise ${(fd.parts||[]).filter(Boolean).length>1?'leur':'sa'} participation à l'activité suivante :</p></div>
+      <div class="pd-lines"><p>Je soussigné(e), Madame / Monsieur <i>${esc(fd.sig||'')}</i></p><p>représentant(e) légal(e) de <i>${esc((fd.parts||[]).filter(Boolean).join(', '))}</i></p><p>Adresse mail : <i>${esc(fd.mail||'')}</i></p><p>Contact pendant l'activité : <i>${esc(fd.urg||'')}</i></p><p>autorise ${(fd.parts||[]).filter(Boolean).length>1?'leur':'sa'} participation à l'activité suivante :</p></div>
       <div class="pd-card">${pdCal(a,date)}<div class="pd-c">${cardHTML(a,{date,noAuthBtn:true})}</div></div>
       ${info.authCheck===false||!ctext?'':`<div class="pd-check"><span class="box"></span><p>${nlb(ctext)}</p></div>`}
       <div class="pd-sign"><div>Fait le <i></i> / <i></i> / <i class="y"></i></div><div class="sig"><span>Signature du représentant légal</span></div></div>
@@ -3491,7 +3502,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.29';
+const APP_VERSION='v261129.30';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
