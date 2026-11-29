@@ -1235,7 +1235,7 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .ap-st svg{margin:0!important;display:block}
 .insc-btn.auth-btn{padding-right:9px}
 .authp .ap-go:disabled{background:#CFCAD2;color:#fff;cursor:default}
-.authp .ap-t{margin:0 0 4px;padding-left:25.7px;font-size:13px;font-weight:500;color:#5d5864}
+.authp .ap-t{margin:0 0 4px;padding-left:0;font-size:13px;font-weight:500;color:#5d5864}
 .authp .ap-f{display:flex;flex-direction:column;gap:4px}
 .authp .ap-pr{display:flex;gap:4px}
 .authp .ap-parts{display:flex;flex-direction:column;gap:4px}
@@ -2770,13 +2770,15 @@ function mountPublic(root,data,opts){
       if(e.target.closest('.ap-del')){apReset(apn);return}
       const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')&&!g.disabled){const id=apn.dataset.ap;
         const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked||!apn.querySelector('.ap-del').hidden){localStorage.setItem(AP_LS,JSON.stringify(fd));apSaved(apn,true)}else localStorage.removeItem(AP_LS)}catch(_){}
-        authPDF(id,g,fd).then(ok=>{if(ok){apn.dataset.gen=JSON.stringify(fd);const l=g.querySelector('.ap-lbl');if(l)l.textContent='re-Générer le PDF';apLabel(apn)}})}
+        authPDF(id,g,fd).then(ok=>{if(ok){apn.dataset.gen=JSON.stringify(fd);const l=g.querySelector('.ap-lbl');if(l)l.textContent='re-générer le PDF';apLabel(apn)}})}
       const mb=e.target.closest('[data-apmail]');if(mb&&!mb.disabled){const id=apn.dataset.ap,fd=apRead(apn);{const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.contact||{}).email||'').trim();
-          const dt=reg.date?fmtLong(reg.date)+' '+parse(reg.date).getFullYear():'',T=noEmo(a.title||'activité').trim(),P=fd.parts.join(', ');
+          const lo=x=>fmtLong(x).toLowerCase(),yr=x=>parse(x).getFullYear(),d0=reg.date,d1=d0&&spanOf(a)==='multi'&&a.endDate&&a.endDate>d0?a.endDate:d0;
+          const per=!d0?'':d1===d0?'le '+lo(d0)+' '+yr(d0):(d0.slice(0,7)===d1.slice(0,7)?'du '+lo(d0).replace(/\s+\S+$/,''):'du '+lo(d0)+(yr(d0)!==yr(d1)?' '+yr(d0):''))+' au '+lo(d1)+' '+yr(d1);
+          const dt=per,T=noEmo(a.title||'activité').trim(),P=fd.parts.join(', ');
           const now=new Date(),hm=now.getHours()+'h'+String(now.getMinutes()).padStart(2,'0'),dn=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
           const ville=(((I.contact||{}).address||'').match(/(?:\sà\s+|,\s*)([^,\n]+?)\s*$/)||[])[1]||'';
           const sub=T+' • Autorisation parentale'+(P?' pour '+P:'');
-          const body='Je soussigné(e) '+(fd.sig||'…')+', autorise la participation de '+(P||'…')+' à « '+T+' »'+(dt?' ('+dt+')':'')+'.'+(fd.urg?'\nContact téléphonique : '+fd.urg:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+',\n'+(fd.sig||'')+'\n\n(Pensez à joindre le PDF qui vient d\'être téléchargé.)';
+          const body='Je soussigné(e) '+(fd.sig||'…')+', autorise la participation de '+(P||'…')+' à « '+T+' »'+(dt?', '+dt:'')+'.'+(fd.urg?'\nContact téléphonique : '+fd.urg:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+',\n'+(fd.sig||'')+'\n\n(Pensez à joindre le PDF qui vient d\'être téléchargé.)';
           const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
@@ -3533,7 +3535,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.40';
+const APP_VERSION='v261129.41';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
