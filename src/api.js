@@ -66,6 +66,23 @@ export async function handleApi(request, env) {
     const lib = ((d.library || {}).items || []).filter(x => used.has('"templateId":"' + x.id + '"'));
     return json({ library: lib, days: d.public, settings: { info: s.info || {}, periods: s.periods || [], tarifs: s.tarifs || [] } }, 200, { 'cache-control': 'public, max-age=30' });
   }
+  // ----- Application installable : manifeste et icônes (générées depuis le logo par l'éditeur, sinon icônes par défaut) -----
+  if ((route === 'manifest' || route === 'appicon') && m === 'GET') {
+    const sr = await env.DB.prepare("SELECT data FROM docs WHERE path = 'config/settings'").first();const info = ((sr ? JSON.parse(sr.data) : {}) || {}).info || {};const ai = info.appIcons || {};
+    if (route === 'appicon') {
+      const size = ['180', '192', '512'].includes(seg[1]) ? seg[1] : '192';
+      if (ai[size] && ai.src === info.logo) {
+        const r = await env.DB.prepare('SELECT type, data FROM images WHERE id = ?1').bind(ai[size]).first();
+        if (r) return new Response(Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), { headers: { 'content-type': r.type, 'cache-control': 'public, max-age=3600' } });
+      }
+      return env.ASSETS.fetch(new Request(new URL('/icons/icon-' + size + '.png', request.url)));
+    }
+    const name = (info.name || 'Espace jeunes').trim(), th = ((info.theme || {}).color) || '#700000';
+    const man = { name: name + ' — le Programme', short_name: (info.appShort || 'le Programme').trim(), lang: 'fr', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
+      background_color: '#F5F4F1', theme_color: '#F5F4F1', description: 'Programme des activités : ' + name,
+      icons: [{ src: '/api/appicon/192', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/api/appicon/512', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/api/appicon/512', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+    return new Response(JSON.stringify(man), { headers: { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-cache' } });
+  }
   if (route === 'img' && m === 'GET' && seg[1]) {
     const r = await env.DB.prepare('SELECT type, data FROM images WHERE id = ?1').bind(seg[1]).first();
     if (!r) return new Response('Introuvable', { status: 404 });

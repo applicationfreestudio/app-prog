@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Espace jeunes de Selles-sur-Cher — le Programme</title>
+<link rel="manifest" href="/api/manifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/api/appicon/192">
+<link rel="apple-touch-icon" href="/api/appicon/180">
+<meta name="theme-color" content="#F5F4F1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="le Programme">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2230,7 +2239,10 @@ function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON
   if(!d)return;const set=(k,v)=>{const e=p.querySelector(`[data-k="${k}"]`);if(e)e.value=v||''};set('sig',d.sig);set('mail',d.mail);set('urg',d.urg);
   const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apSaved(p,true);apLabel(p)}
 function apSaved(p,on){p.querySelector('.ap-keep').hidden=on;p.querySelector('.ap-del').hidden=!on}
-function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;p.querySelector('.ap-ok').checked=false;delete p.dataset.gen;{const l=p.querySelector('.ap-go[data-apgen] .ap-lbl');if(l)l.textContent='générer le PDF'}apSaved(p,false);apLabel(p)}
+function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;p.querySelector('.ap-ok').checked=false;delete p.dataset.gen;{const l=p.querySelector('.ap-go[data-apgen] .ap-lbl');if(l)l.textContent='générer le PDF'}apSaved(p,false);apLabel(p);
+  // retour à la situation initiale : formulaire replié, bouton « l'autorisation parentale › »
+  p.hidden=true;const c=p.closest('.card'),ab=c&&c.querySelector('.auth-btn[data-auth="'+CSS.escape(p.dataset.ap)+'"]');
+  if(ab){ab.classList.remove('apo','done','busy');const l=ab.querySelector('.ap-l'),st=ab.querySelector('.ap-st');if(l)l.textContent="l'autorisation parentale";if(st){st.classList.remove('apd');st.innerHTML=CHEV_SVG;ab.appendChild(st)}}}
 function apLabel(p){const d=apRead(p),ok=!!(d.sig&&d.parts.length&&d.urg&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail)&&d.ok),k=JSON.stringify(d);
   p.querySelector('.ap-go[data-apgen]').disabled=!ok;p.querySelector('.ap-mail').disabled=!(ok&&p.dataset.gen===k)}
 function extUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');return /^https?:\/\/[^\s]+$/i.test(v)?v:''}
@@ -3541,7 +3553,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.45';
+const APP_VERSION='v261129.46';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4555,7 +4567,16 @@ function renderLibrary(main){
 const PARA_ICO={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',aff:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',theme:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.2-1.8-.5-1 .2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10.5" cy="7.2" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/>',save:'<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-6h10v6"/>',part:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.2 14.6c2.8.2 4.8 2 4.8 4.9"/>',ext:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>'};
 const para=(key,icon,title,inner)=>`<details class="para" data-fold="p-${key}" ${UI.open['p-'+key]?'open':''}><summary><svg class="pi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PARA_ICO[key]||''}</svg><h2>${title}</h2></summary><div class="pbody">${inner}</div></details>`;
 const fold=(key,title,inner,sub)=>`<details class="panel fold" data-fold="${key}" ${UI.open[key]?'open':''}><summary><h2>${title}</h2>${sub?`<span class="fsub">${sub}</span>`:''}</summary><div class="fbody">${inner}</div></details>`;
-function renderSettings(main){
+// icônes de l'application installée : générées depuis le logo (fond blanc, marge de sécurité)
+let APPICON_BUSY=false;
+async function ensureAppIcons(){const i=(settings()||{}).info||{};if(APPICON_BUSY||!S.canEdit||!S.assets||!i.logo||(i.appIcons&&i.appIcons.src===i.logo))return;APPICON_BUSY=true;
+  try{const im=new Image();im.src=(window.EJ_ASSET_BASE||'/_blob/')+i.logo;await im.decode();const out={src:i.logo};
+    for(const n of [180,192,512]){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);
+      const k=Math.min(n*.72/im.naturalWidth,n*.72/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(n-w)/2,(n-h)/2,w,h);
+      const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'icon-'+n+'.png',{type:'image/png'});out[n]=(await S.assets.upload(f,{logo:true})).id}
+    const base=clone(settings());base.info=Object.assign({},base.info,{appIcons:out});base.updatedAt=new Date().toISOString();await docSet('config/settings',base);S.settings=base;if(UI.setDraft&&UI.setDraft.info)UI.setDraft.info.appIcons=out}
+  catch(e){console.warn('icônes',e)}finally{APPICON_BUSY=false}}
+function renderSettings(main){ensureAppIcons();
   if(!S.ready.settings){main.innerHTML='<div class="loading">Chargement des paramètres…</div>';return}
   if(!UI.setDraft)UI.setDraft=clone(settings());
   const st=UI.setDraft;
