@@ -1213,6 +1213,12 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
+.pdfdoc .pd-card{display:flex;align-items:flex-start;gap:14px}
+.pdfdoc .pd-cal{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:84px}
+.pdfdoc .pd-cal .cal-ico{width:84px}
+.pdfdoc .pd-y{font-size:12px;font-weight:600;color:#77737d;letter-spacing:.04em}
+.pdfdoc .pd-c{flex:1 1 auto;min-width:0}
+.pdfdoc .pd-cal .stay-tag{margin:0;text-align:center}
 button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0}
 .brlist{display:flex;flex-direction:column;max-height:320px;overflow:auto;border:1.5px solid #E3DED6;border-radius:10px;background:#fff;padding:3px;margin:6px 0 4px}
 .bri{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 8px;border-radius:8px}
@@ -2713,6 +2719,12 @@ function mountPublic(root,data,opts){
     return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=rej;document.head.appendChild(sc)});
   }
   const AUTH_TXT='J\'ai bien pris note des conditions d\'organisation de l\'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s\'il n\'a pas le matériel prévu ci-dessus.';
+  // autorisation parentale : cartouche calendrier (dates) à gauche de la carte
+  function pdCal(a,date){const multi=spanOf(a)==='multi',end=multi&&a.endDate&&a.endDate>date?a.endDate:date,d1=parse(date),d2=parse(end),M=d=>MONTHS_S[d.getMonth()].replace('.','');
+    const tag=(a.stayLabel||'').trim()?`<span class="stay-tag">${esc(cap(a.stayLabel.trim()))}</span>`:'';
+    if(end===date)return `<aside class="pd-cal"><div class="cal-ico"><div class="m">${M(d1)}</div><div class="d">${d1.getDate()}</div><div class="w">${DAYS_S[dow(date)]}</div></div><span class="pd-y">${d1.getFullYear()}</span>${tag}</aside>`;
+    const sameM=d1.getMonth()===d2.getMonth();
+    return `<aside class="pd-cal"><div class="cal-ico sj"><div class="m">${M(d1)}${sameM?'':' – '+M(d2)}</div><div class="rng2 rngc"><b>${sameM?DAYS_S[dow(date)]+' '+d1.getDate():d1.getDate()+' '+M(d1)}</b><span>à</span><b>${sameM?DAYS_S[dow(end)]+' '+d2.getDate():d2.getDate()+' '+M(d2)}</b></div></div><span class="pd-y">${d2.getFullYear()}</span>${tag}</aside>`}
   async function authPDF(id,btn){
     const reg=ACTS_REG[id];if(!reg)return;
     const {a,date}=reg, info=(st.settings&&st.settings.info)||{};
@@ -2726,11 +2738,11 @@ function mountPublic(root,data,opts){
     box.innerHTML=`<div class="pd-head">${info.logo?`<img class="pd-logo" src="${base}${esc(info.logo)}" alt="">`:`<span class="logo">${esc((info.name||'EJ').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(info.sub||'')}</small></div></div>
       <h1 class="pd-t">Autorisation parentale</h1>
       <div class="pd-lines"><p>Je soussigné(e), Madame / Monsieur <i></i></p><p>représentant(e) légal(e) de <i></i></p><p>autorise sa participation à l'activité suivante :</p></div>
-      <div class="pd-card">${spanOf(a)==='multi'?`${(a.stayLabel||'').trim()?`<span class="stay-tag">${esc(cap(a.stayLabel.trim()))}</span>`:''}`:`<div class="pd-date">${esc(cap(fmtLong(date)))} ${parse(date).getFullYear()}</div>`}${cardHTML(a,{date,noAuthBtn:true})}</div>
+      <div class="pd-card">${pdCal(a,date)}<div class="pd-c">${cardHTML(a,{date,noAuthBtn:true})}</div></div>
       ${info.authCheck===false||!ctext?'':`<div class="pd-check"><span class="box"></span><p>${nlb(ctext)}</p></div>`}
       <div class="pd-sign"><div>Fait le <i></i> / <i></i> / <i class="y"></i></div><div class="sig"><span>Signature du représentant légal</span></div></div>
       ${pl.length?`<div class="partners-box"><div class="partners">${pl.map(x=>`<img src="${base}${esc(x)}" alt="">`).join('')}</div>${info.partnersText?`<p>${esc(info.partnersText)}</p>`:''}</div>`:''}`;
-    document.body.appendChild(box);
+    document.body.appendChild(box);frTypo(box);
     try{
       const [{jsPDF},h2c]=await Promise.all([loadJsPDF(),loadH2C()]);
       await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
@@ -3427,7 +3439,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.27';
+const APP_VERSION='v261129.28';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
