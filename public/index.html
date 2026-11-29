@@ -1213,6 +1213,8 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href]{cursor:pointer}
+.chipx .cxt{cursor:text}
+.chipx .cxin{border:0;outline:0;background:#fff;border-radius:6px;padding:1px 5px;font:inherit;color:inherit;min-width:4em;max-width:62vw;box-shadow:inset 0 0 0 1.5px var(--caln,#D62976)}
 .ishome .contact{border:1px solid #d9d5dc!important}
 .insc-btn .ia{vertical-align:0;margin-left:4px;opacity:.6}
 .inscp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px;max-height:190px;overflow:auto;padding:2px}
@@ -3414,7 +3416,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.23';
+const APP_VERSION='v261129.24';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4095,7 +4097,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
         <div style="display:none">${seg('pmode',p.mode,[['free','Gratuit']])}</div>
       </div>
       <div class="c-sec"><h4>À prévoir</h4>
-        ${f.bring.length?`<div class="chips">${f.bring.map((x,i)=>`<span class="chipx">${esc(x)}<button type="button" data-rmb="${i}" aria-label="Retirer">✕</button></span>`).join('')}</div>`:''}
+        ${f.bring.length?`<div class="chips">${f.bring.map((x,i)=>`<span class="chipx"><span class="cxt" data-edb="${i}" title="Toucher pour modifier l'intitulé">${esc(x)}</span><button type="button" data-rmb="${i}" aria-label="Retirer">✕</button></span>`).join('')}</div>`:''}
         <button type="button" class="pick-dd" id="bopen">Choisir les éléments à prévoir<i>▾</i></button>
         ${chip('fauth',f.auth,'✍️ Autorisation parentale à faire signer')}
       </div>
@@ -4159,6 +4161,10 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     const rc=$('#recrop');if(rc)rc.onclick=async()=>{const res=await cropImage((window.EJ_ASSET_BASE||'/_blob/')+f.asset,{reuse:true});if(!res||res==='same')return;
       try{const r=await S.assets.upload(res);f.asset=r.id;rememberImage(r.id);draw();toast('Image recadrée ✓')}catch(e){toast('Recadrage impossible',true)}};
     $$('[data-rmb]').forEach(b=>b.onclick=()=>{f.bring.splice(+b.dataset.rmb,1);draw()});
+    // modifier l'intitulé d'un élément à prévoir (pour cette carte)
+    $$('[data-edb]').forEach(sp=>sp.onclick=()=>{const i=+sp.dataset.edb,inp=document.createElement('input');inp.className='cxin';inp.value=f.bring[i];inp.size=Math.max(6,f.bring[i].length+3);sp.replaceWith(inp);inp.focus();inp.select();
+      let done=false;const ok=keep=>{if(done)return;done=true;const v=inp.value.trim().replace(/[.,;]+$/,'');if(keep&&v)f.bring[i]=v;draw()};
+      inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok(true)}else if(e.key==='Escape')ok(false)};inp.onblur=()=>ok(true);inp.oninput=()=>{inp.size=Math.max(6,inp.value.length+3)}});
     $('#pickvis').onclick=()=>openImagePicker(f,()=>draw());
     $$('[data-rmg]').forEach(b=>b.onclick=()=>{f.gallery.splice(+b.dataset.rmg,1);draw()});
     const gu=$('#galup');if(gu)gu.onchange=async()=>{const fs=[...gu.files];gu.value='';if(!fs.length)return;toast('Envoi…');
