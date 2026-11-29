@@ -308,7 +308,7 @@ sup{font-size:.62em;vertical-align:.55em;line-height:0;margin-left:.5px}
 .wm-fondu{opacity:.28;-webkit-mask-image:radial-gradient(circle at 70% 30%,#000 25%,transparent 70%);mask-image:radial-gradient(circle at 70% 30%,#000 25%,transparent 70%)}
 .when .wt{display:inline-flex;align-items:baseline;white-space:normal}
 .when .wtx{display:inline}
-.wm{z-index:11;width:200px;height:200px;top:-40px;right:-56px}
+.wm{z-index:11;width:220px;height:220px;top:-40px;right:-56px}
 .days{position:relative;z-index:9}
 
 /* filigrane : sous les cartes, visible dans le bandeau */
@@ -628,7 +628,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .closed-box .warn{flex:0 0 20px;width:20px;height:20px}
 .closed-box p{margin:6px 0 0;font-size:13.5px;color:var(--ink2);text-align:center}
 .pub-foot>div{font-size:11.5px}
-.pub-head .wm-in{display:block;position:absolute;z-index:0;top:-40px;right:-56px;width:200px;height:200px}
+.pub-head .wm-in{display:block;position:absolute;z-index:0;top:-40px;right:-56px;width:220px;height:220px}
 .pub>.wm{clip-path:polygon(144px 0,100% 0,100% 100%,0 100%,0 calc(40px + var(--hh)),144px calc(40px + var(--hh)))}
 .pdf-chip{display:inline-block;vertical-align:1px;margin-left:7px;border:0;cursor:pointer;font:600 10.5px var(--pf);letter-spacing:.02em;line-height:1;padding:3px 6px;border-radius:5px;background:var(--ig);color:#fff;box-shadow:0 3px 8px -3px rgba(98,40,215,.55)}
 .card.zoomed .pdf-chip{font-size:12.5px;padding:4px 8px}
@@ -1020,7 +1020,7 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;background:#EDEBE8!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;margin-top:env(safe-area-inset-top,0px)!important;top:calc(var(--top,0px) + env(safe-area-inset-top,0px))!important;padding-top:0!important;padding-bottom:0!important;height:var(--hh)!important;box-sizing:border-box;align-items:center!important}
 /* zone de sécurité du haut (plein écran) : transparente, la page défile derrière ; le filigrane y reste visible par-dessus */
 .pub>.wm{top:calc(var(--top,0px) + env(safe-area-inset-top,0px) - 40px)!important}
-.pub>.wm-safe{position:fixed!important;z-index:8!important;pointer-events:none;top:calc(var(--top,0px) + env(safe-area-inset-top,0px) - 40px)!important;right:calc(max(0px,(100vw - 680px) / 2) - 56px)!important;width:200px;height:200px;object-fit:contain;clip-path:inset(0 0 calc(100% - 40px) 0)!important}
+.pub>.wm-safe{position:fixed!important;z-index:8!important;pointer-events:none;top:calc(var(--top,0px) + env(safe-area-inset-top,0px) - 40px)!important;right:calc(max(0px,(100vw - 680px) / 2) - 56px)!important;width:220px;height:220px;object-fit:contain;clip-path:inset(0 0 calc(100% - 40px) 0)!important}
 /* logo et calendrier du bandeau : même taille (marges égales en haut et en bas), même arrondi */
 .pub-head .logo{width:72px!important;height:72px!important;border-radius:12px!important}
 .pub-head .dvdate>.cal-ico{border-radius:12.7px!important}
@@ -1088,7 +1088,7 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .fvb{all:unset;box-sizing:border-box;height:30px;border-radius:8px!important;--fvc:color-mix(in srgb,var(--caln,#141317) 82%,#fff);padding:0 14px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--pf);font-size:14.5px;font-weight:600;color:color-mix(in srgb,var(--caln,#141317) 90%,#fff);white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:#fff;border:1.5px solid color-mix(in srgb,var(--caln,#141317) 45%,#fff);transition:opacity .15s,background-color .15s}
 .fvsc{position:relative;z-index:1;display:flex;align-items:center;gap:6px;padding-left:26px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
 .fvsc::-webkit-scrollbar{display:none}
-.fvbar>.wm-pf{position:absolute;z-index:0;width:200px;height:200px;object-fit:contain;pointer-events:none;margin:0;max-width:none}
+.fvbar>.wm-pf{position:absolute;z-index:0;width:220px;height:220px;object-fit:contain;pointer-events:none;margin:0;max-width:none}
 /* le dernier bouton s'arrête sur la marge de droite */
 .fvsc::after{content:'';flex:0 0 20px;height:1px}
 .fvb{flex:0 0 auto}.fvb::after{content:'';position:absolute;inset:-4px -3px}.fvb{position:relative}
@@ -1149,7 +1149,7 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .slot.free .fh{display:block;font-size:14px;color:#3E3B44}
 .slot.free .sh-hint{text-align:left;margin:2px 0 0}
 /* copie du filigrane dans la bande des cartes à la une figées */
-.pinned.pinfix>.wm-pf{position:absolute;z-index:-1;width:200px;height:200px;object-fit:contain;pointer-events:none;margin:0;max-width:none}
+.pinned.pinfix>.wm-pf{position:absolute;z-index:-1;width:220px;height:220px;object-fit:contain;pointer-events:none;margin:0;max-width:none}
 /* pied de page : même écriture que l'adresse du contact, en noir */
 .pub-foot>div{font-family:var(--pf)!important;font-size:14.5px!important;font-weight:400!important;line-height:1.35!important;letter-spacing:normal;color:#000!important}
 .ishome .pub-foot>div{font-size:clamp(12.5px,1.9vh,14.5px)!important}
@@ -3356,7 +3356,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.2';
+const APP_VERSION='v261129.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
