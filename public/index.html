@@ -1216,14 +1216,17 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .authp{margin:6px 0 0;padding:6px 8px 8px;border-radius:12px;background:#F7F5F2;font-size:14px;line-height:1.35;cursor:default}
 .authp[hidden]{display:none!important}
 .card .bbrow>.authp{flex:0 0 100%;margin-top:-5px}
-.authp .ap-st{display:inline-flex;margin-left:4px;vertical-align:-1px}
-.authp .ap-st svg{margin:0!important}
+.ap-st{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:7px;vertical-align:middle;position:relative;top:-1px}
+.ap-st svg{margin:0!important;display:block}
+.insc-btn.auth-btn{padding-right:9px}
+.authp .ap-go{padding-right:14px!important}
+.authp .ap-go:disabled{background:#CFCAD2;color:#fff;cursor:default}
 .authp .ap-t{margin:0 0 3px 2px;font-size:12.5px;font-weight:500;color:#5d5864}
 .authp .ap-f{display:flex;flex-direction:column;gap:4px}
 .authp .ap-pr{display:flex;gap:4px}
 .authp .ap-parts{display:flex;flex-direction:column;gap:4px}
 .authp .ap-in{flex:1 1 auto;min-width:0;height:32px;padding:0 10px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:400 14px var(--pf);color:var(--ink);outline:none}
-.authp .ap-in:focus{border-color:var(--caln,#700000)}
+.authp .ap-in:focus{border-color:#BDB6C2}
 .authp .ap-add,.authp .ap-rm{flex:0 0 32px;height:32px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:500 18px/1 var(--pf);color:var(--caln,#700000);cursor:pointer}
 .authp .ap-go{display:inline-flex;align-items:center;margin-top:6px;padding:7px 12px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
 .authp .ap-keep{display:flex;align-items:center;gap:7px;margin:6px 0 0 2px;line-height:1.25;font-size:12.5px;color:#5d5864}
@@ -2191,8 +2194,8 @@ function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
   <div class="ap-f"><input class="ap-in" data-k="sig" placeholder="Signataire (prénom et nom)" autocomplete="name">
     <div class="ap-parts"><div class="ap-pr"><input class="ap-in" data-k="part" placeholder="Participant (prénom et nom)"><button type="button" class="ap-add" aria-label="Ajouter un participant">+</button></div></div>
     <input class="ap-in" data-k="urg" placeholder="Contact pendant l'activité" inputmode="tel">
-    <input class="ap-in" data-k="mail" type="email" inputmode="email" placeholder="Adresse mail (facultatif)" autocomplete="email"></div>
-  <button type="button" class="ap-go" data-apgen="fill"><span class="ap-lbl">Imprimer le PDF pré-rempli</span><span class="ap-st">${CHEV_SVG}</span></button>
+    <input class="ap-in" data-k="mail" type="email" inputmode="email" placeholder="Adresse mail" autocomplete="email"></div>
+  <button type="button" class="ap-go" data-apgen="fill" disabled><span class="ap-lbl">Générer le PDF et imprimer</span><span class="ap-st">${CHEV_SVG}</span></button>
   <label class="ap-keep"><input type="checkbox" class="ap-kp"> Garder ces informations pour plus tard sur mon appareil</label>
   <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div>`}
 const AP_LS='ej-auth-form';
@@ -2203,7 +2206,7 @@ function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON
   const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apSaved(p,true);apLabel(p)}
 function apSaved(p,on){p.querySelector('.ap-keep').hidden=on;p.querySelector('.ap-del').hidden=!on}
 function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;apSaved(p,false);apLabel(p)}
-function apLabel(p){const m=((p.querySelector('[data-k="mail"]')||{}).value||'').trim();p.querySelector('.ap-go .ap-lbl').textContent=m?'Générer le PDF et envoyer par mail':'Imprimer le PDF pré-rempli'}
+function apLabel(p){const m=((p.querySelector('[data-k="mail"]')||{}).value||'').trim();p.querySelector('.ap-go .ap-lbl').textContent=m?'Générer le PDF et envoyer par mail':'Générer le PDF et imprimer';const d=apRead(p);p.querySelector('.ap-go').disabled=!(d.sig&&d.parts.length&&d.urg)}
 function extUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');return /^https?:\/\/[^\s]+$/i.test(v)?v:''}
 function needsAuth(a){return !!(a.auth||(a.bring||[]).some(x=>AUTH_RE.test(x)))}
 // date adaptative : niveau 0 « mercredi 23 décembre 2026 », 1 sans l'année, 2 « mercredi 23.12 », 3 « mer. 23.12 »
@@ -2741,7 +2744,7 @@ function mountPublic(root,data,opts){
       if(e.target.closest('.ap-add')){const r=apPartRow('');apn.querySelector('.ap-parts').appendChild(r);r.firstChild.focus();return}
       const rm=e.target.closest('.ap-rm');if(rm){rm.parentElement.remove();return}
       if(e.target.closest('.ap-del')){apReset(apn);return}
-      const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')){const id=apn.dataset.ap;
+      const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')&&!g.disabled){const id=apn.dataset.ap;
         const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked||!apn.querySelector('.ap-del').hidden){localStorage.setItem(AP_LS,JSON.stringify(fd));apSaved(apn,true)}else localStorage.removeItem(AP_LS)}catch(_){}
         authPDF(id,g,fd).then(ok=>{if(!ok||!fd.mail)return;const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.contact||{}).email||'').trim();
           const dt=reg.date?fmtLong(reg.date)+' '+parse(reg.date).getFullYear():'',T=noEmo(a.title||'activité').trim(),P=fd.parts.join(', ');
@@ -2753,7 +2756,7 @@ function mountPublic(root,data,opts){
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)})}
       return}
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
-      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="l'autorisation parentale : imprimé vide";apFill(pn);return}
+      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="l'autorisation parentale : imprimé vide";apFill(pn);apLabel(pn);return}
       if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
     const t=e.target.closest('[data-info],[data-close],[data-past]');
     if(!t){const c=e.target.closest('.card');if(!c||c.closest('.zoom-bg'))return;
@@ -3503,7 +3506,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.31';
+const APP_VERSION='v261129.32';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
