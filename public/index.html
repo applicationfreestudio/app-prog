@@ -1211,6 +1211,9 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:8px}
 .card .bbrow>.badges{margin:0!important}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
+.card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
+.insc-btn[href]{cursor:pointer}
+.ishome .contact{border:1px solid #d9d5dc!important}
 .insc-btn .ia{vertical-align:0;margin-left:4px;opacity:.6}
 .inscp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px;max-height:190px;overflow:auto;padding:2px}
 .inscp button{border:1px solid #DCD6DF;background:#fff;border-radius:999px;padding:5px 11px;font:500 13px var(--pf,inherit);color:#5d5864;cursor:pointer}
@@ -2127,6 +2130,11 @@ const AUTH_RE=/autorisation\s+parentale/i;
 // texte sur plusieurs lignes : une ligne vide ne compte que pour une demi-ligne
 function nlb(t){return esc(t).replace(/\n[ \t]*(\n[ \t]*)+/g,'<span class="pgap"></span>').replace(/\n/g,'<br>')}
 // lien externe d'une carte : http(s) uniquement, « https:// » ajouté s'il manque
+// catégories + « à prévoir » réduit au bouton inscription : si la ligne ne tient pas, on retire « 📣 à prévoir : » pour tenir sur une ligne
+function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring');if(!bd||!br||!r.clientWidth)return;
+  if(!r.classList.contains('nolbl')){const em=br.querySelector('.em'),b=br.querySelector('b');if(em&&b)r.dataset.lw=Math.ceil(em.getBoundingClientRect().width+7+b.getBoundingClientRect().width+5)}
+  const lw=+r.dataset.lw||0,bw=[...br.querySelectorAll('.insc-btn')].reduce((t,x)=>t+x.getBoundingClientRect().width+5,0),W=r.clientWidth,bdw=bd.getBoundingClientRect().width+10;
+  const nl=bdw+lw+bw>W&&bdw+bw<=W;if(r.classList.contains('nolbl')!==nl)r.classList.toggle('nolbl',nl)}
 function extUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');return /^https?:\/\/[^\s]+$/i.test(v)?v:''}
 function needsAuth(a){return !!(a.auth||(a.bring||[]).some(x=>AUTH_RE.test(x)))}
 // date adaptative : niveau 0 « mercredi 23 décembre 2026 », 1 sans l'année, 2 « mercredi 23.12 », 3 « mer. 23.12 »
@@ -2144,7 +2152,7 @@ function stayWhen(a,date){
 }
 const ACTS_REG={};
 const OPEN_CARDS=new Set(),CLOSED_CARDS=new Set();
-let ONB_FORCE=false,DVH_FORCE=false;function resetVisitor(){OPEN_CARDS.clear();CLOSED_CARDS.clear();ONB_FORCE=true;DVH_FORCE=true}let INSC_ITEMS=new Set(),UNFOLD_ALL=false,CARD_MODE='petite'; // cartes dépliées par le visiteur (clé : id|date)
+let ONB_FORCE=false,DVH_FORCE=false;function resetVisitor(){OPEN_CARDS.clear();CLOSED_CARDS.clear();ONB_FORCE=true;DVH_FORCE=true}let INSC_ITEMS=new Set(),INSC_URL='',UNFOLD_ALL=false,CARD_MODE='petite'; // cartes dépliées par le visiteur (clé : id|date)
 function cardHTML(a,opts){
   opts=opts||{};
   if(opts.date&&a.id)ACTS_REG[a.id]={a,date:opts.date};
@@ -2164,15 +2172,15 @@ function cardHTML(a,opts){
     const full=`<span class="sjf">${esc(LBL.depart)} ${DT(opts.date)}${t.start?' à '+fmtT(t.start):''},<i class="sjbr"></i> retour le ${DT(end,opts.date)}${t.end?' à '+fmtT(t.end):''}</span>`;
     const dep=t.start?`<span><i class="w">${esc(LBL.depart)} </i>${fmtT(t.start)}</span><span class="sjc">,<i class="sjbr"></i> </span>`:'';
     return `<div class="sj-when"><div class="sj1">${a.transport?BUS_SVG:''}<span class="sjm">${dep}<span><i class="w">retour le </i>${DT(end,opts.date)}${t.end?' à '+fmtT(t.end):''}</span></span>${full}</div></div>`})():'';
-  const info=(BB=>BB[0]&&BB[1]?`<div class="bbrow">${BB[0]}${BB[1]}</div>`:BB[0]+BB[1])([badgesHTML(a),(()=>{const it0=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(Boolean), au=auth&&!opts.noAuthBtn, A="l'autorisation parentale à faire signer";
+  const info=(BB=>BB[0]&&BB[1]?`<div class="bbrow${/^<p class="bring[^>]*data-io/.test(BB[1])?' ionly':''}">${BB[0]}${BB[1]}</div>`:BB[0]+BB[1])([badgesHTML(a),(()=>{const it0=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(Boolean), au=auth&&!opts.noAuthBtn, A="l'autorisation parentale à faire signer";
       // éléments choisis dans les paramètres (« Bouton inscription ») : boutons sur leur propre ligne, vers la page inscription (lien à venir)
-      const isB=x=>INSC_ITEMS.has(x.toLowerCase()),bt=it0.filter(isB),BT=x=>`<a class="insc-btn" role="button" aria-disabled="true">${esc(x)}<svg class="ia" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
+      const isB=x=>INSC_ITEMS.has(x.toLowerCase()),bt=it0.filter(isB),BT=x=>`<a class="insc-btn"${INSC_URL?` href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer"`:' role="button" aria-disabled="true"'}>${esc(x)}<svg class="ia" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
       // dans le texte : marqueur \u0001n\u0002 remplacé par le bouton après échappement
       const it=it0.map(x=>isB(x)?'\u0001'+it0.indexOf(x)+'\u0002':x),E=x=>esc(x).replace(/\u0001(\d+)\u0002/g,(m,i)=>BT(it0[+i]));
       if(!it.length&&!au)return '';
       const btn=au&&opts.date&&!opts.noAssets, A2=btn?"l'autorisation parentale":A;
       const t=it.length?it.join(', ')+(au?' et '+A2:''):A2;
-      return `<p class="bring${jc(it0.join(', '))}"><span class="em">${it.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${btn?E(t.replace(/\s+\S+$/,''))+` <span class="nw">${E(t.match(/\S+$/)[0])}<button type="button" class="pdf-chip" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">PDF</button></span>`:E(t)}</span></p>`})()])
+      return `<p class="bring${jc(it0.join(', '))}"${!au&&it0.every(isB)?' data-io="1"':''}><span class="em">${it.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${btn?E(t.replace(/\s+\S+$/,''))+` <span class="nw">${E(t.match(/\S+$/)[0])}<button type="button" class="pdf-chip" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">PDF</button></span>`:E(t)}</span></p>`})()])
     +(a.closedDuring||a.important?`<div class="imps">${a.closedDuring?`<p class="imp"><span class="em">💥</span><span>${esc(LBL.closed)}</span></p>`:''}${a.important?`<p class="imp${jc(a.important)}"><span class="em">💥</span><span>${esc(a.important)}</span></p>`:''}</div>`:'')
     +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${nlb(String(a.about).trim())}</p>`:'')
     +((a.gallery||[]).length&&!opts.noAssets&&!opts.noAuthBtn?`<div class="gal">${a.gallery.map(id=>`<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt="" loading="lazy">`).join('')}</div>`:'')
@@ -2460,7 +2468,7 @@ function mountPublic(root,data,opts){
     if(!ks.length&&past.length)ks=past.slice(-7);
     const hidden=all.length-ks.length;
     const pastBtn=!opts.allDays&&!st.past&&hidden>0?`<button class="past-btn" data-past="1">Voir les jours passés (${hidden})</button>`:'';
-    setLabels(info.labels);UNFOLD_ALL=info.unfoldAll===true;INSC_ITEMS=new Set((info.inscItems||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'').toLowerCase()));CARD_MODE=info.cardMode==='demi'?'demi':'petite';
+    setLabels(info.labels);UNFOLD_ALL=info.unfoldAll===true;INSC_URL=extUrl(info.inscUrl);INSC_ITEMS=new Set((info.inscItems||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'').toLowerCase()));CARD_MODE=info.cardMode==='demi'?'demi':'petite';
     const thv=themeVars(info.theme)+';'+themeVars(info.themeClosed,'sh');
     const font=FONTS[info.font]?info.font:'Poppins';loadFont(font);
     const wm=info.watermark&&!opts.noAssets?`<img class="wm wm-${esc(info.wmStyle||'doux')}" src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.watermark)}" alt="" aria-hidden="true">`:'';
@@ -2523,6 +2531,7 @@ function mountPublic(root,data,opts){
   function fitCard(c){if(!c.getClientRects().length)return;fitTitles(c);fitDesc(c);placeArrow(c);placeExt(c)}
   const fitFold=()=>{markFoldable();root.querySelectorAll('.card').forEach(fitCard)};
   function fitStay(){fitFold();fitPlaces();fitPrices();
+    if(window.ResizeObserver){const RO=root.__bbRO||(root.__bbRO=new ResizeObserver(es=>es.forEach(e=>bbFit(e.target))));root.querySelectorAll('.bbrow.ionly').forEach(r=>RO.observe(r))}
     requestAnimationFrame(()=>root.querySelectorAll('.sj-when,.card:not(.fold) .card-head .when,.card.fold.demi .card-head .when,.card-head .pj-from').forEach(w=>{
       w.style.fontSize='';w.classList.remove('noa','nowd','now');const base=parseFloat(getComputedStyle(w).fontSize)||14;
       const kids=w.classList.contains('sj-when')?[...w.children]:[w];
@@ -3396,7 +3405,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.20';
+const APP_VERSION='v261129.21';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4448,8 +4457,11 @@ function renderSettings(main){
       <label class="sw"><input type="checkbox" id="fixfoot" ${st.info.fixFoot?'checked':''}> Figer le pied de page et les logos (toujours visibles en bas du programme)</label>
       <label class="sw"><input type="checkbox" id="unfoldall" ${st.info.unfoldAll?'checked':''}> Déployer les cartes à l'ouverture de la page programme</label>
       <h4 class="tsh">Bouton inscription</h4>
-      <p class="hint">Les éléments « à prévoir » choisis ici s'affichent en bouton vers la page inscription.</p>
-      <div class="inscp">${(()=>{const sel=(st.info.inscItems||[]).map(x=>x.toLowerCase()),pool=[...new Set(BRING_SUGG.concat(usedBring(),st.info.inscItems||[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>(/inscription/i.test(b)-/inscription/i.test(a))||a.localeCompare(b,'fr'));return pool.map(x=>`<button type="button" data-insc="${esc(x)}" class="${sel.includes(x.toLowerCase())?'on':''}">${esc(x)}</button>`).join('')})()}</div>
+      <p class="hint">Éléments « à prévoir » affichés en bouton vers l'inscription.</p>
+      ${(()=>{const sel=(st.info.inscItems||[]),selL=sel.map(x=>x.toLowerCase()),pool=[...new Set(BRING_SUGG.concat(usedBring(),sel).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>(/inscription/i.test(b)-/inscription/i.test(a))||a.localeCompare(b,'fr'));
+        return `<div style="display:flex"><button type="button" class="pick-dd" id="inscdd"><span id="inscddl">${sel.length?esc(sel.join(', ')):'Choisir les éléments'}</span><i>▾</i></button></div>
+        <div class="clist" id="insclist" ${UI.inscOpen?'':'hidden'}>${pool.map(x=>`<button type="button" data-insc="${esc(x)}" class="${selL.includes(x.toLowerCase())?'on':''}"><span class="ck">${selL.includes(x.toLowerCase())?'✓':''}</span>${esc(x)}</button>`).join('')}</div>`})()}
+      <label class="fld" style="margin-top:10px"><span>Lien du bouton (temporaire, s'ouvre dans un nouvel onglet)</span><input class="in" data-if="inscUrl" placeholder="https://…" value="${esc(st.info.inscUrl||'')}"></label>
       <h4 class="tsh">Jauge sous le bandeau</h4>
       <label class="fld"><span>Intensité de la couleur : <b data-irv="pbCol">${st.info.pbCol==null?30:st.info.pbCol} %</b></span><input type="range" data-ir="pbCol" min="0" max="100" step="5" value="${st.info.pbCol==null?30:st.info.pbCol}"></label>
       <label class="fld"><span>Intensité de la mise en évidence de la période : <b data-irv="pbSel">${st.info.pbSel==null?40:st.info.pbSel} %</b></span><input type="range" data-ir="pbSel" min="0" max="100" step="5" value="${st.info.pbSel==null?40:st.info.pbSel}"></label>
@@ -4556,7 +4568,8 @@ function renderSettings(main){
   {const au=main.querySelector('#autounf');if(au)au.onchange=()=>saveInfo(i=>{i.autoUnfold=au.checked},au.checked?'Déploiement automatique activé ✓':'Déploiement automatique désactivé ✓')}
   {const ff=main.querySelector('#fixfoot');if(ff)ff.onchange=()=>saveInfo(i=>{i.fixFoot=ff.checked},ff.checked?'Pied de page figé ✓':'Pied de page libre ✓')}
   {const ua=main.querySelector('#unfoldall');if(ua)ua.onchange=()=>saveInfo(i=>{i.unfoldAll=ua.checked},ua.checked?'Cartes déployées à l\'ouverture ✓':'Cartes repliées à l\'ouverture ✓')}
-  main.querySelectorAll('[data-insc]').forEach(b=>b.onclick=()=>{const x=b.dataset.insc,on=!b.classList.contains('on');b.classList.toggle('on',on);saveInfo(i=>{const l=(i.inscItems||[]).filter(y=>y.toLowerCase()!==x.toLowerCase());if(on)l.push(x);i.inscItems=l},on?'Bouton inscription ✓':'Bouton inscription retiré')});
+  {const dd=main.querySelector('#inscdd'),cl=main.querySelector('#insclist');if(dd&&cl)dd.onclick=()=>{cl.hidden=!cl.hidden;UI.inscOpen=!cl.hidden}}
+  main.querySelectorAll('[data-insc]').forEach(b=>b.onclick=()=>{const x=b.dataset.insc,on=!b.classList.contains('on');b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':'';{const l=[...main.querySelectorAll('[data-insc].on')].map(e=>e.dataset.insc),t=main.querySelector('#inscddl');if(t)t.textContent=l.length?l.join(', '):'Choisir les éléments'}saveInfo(i=>{const l=(i.inscItems||[]).filter(y=>y.toLowerCase()!==x.toLowerCase());if(on)l.push(x);i.inscItems=l},on?'Bouton inscription ✓':'Bouton inscription retiré')});
   main.querySelectorAll('[data-cmode]').forEach(b=>b.onclick=()=>saveInfo(i=>{i.cardMode=b.dataset.cmode},b.dataset.cmode==='demi'?'Format demi-carte ✓':'Format petite carte ✓'));
   main.querySelectorAll('[data-tile]').forEach(e=>e.oninput=()=>{st.info.homeTiles=Object.assign({},st.info.homeTiles,{[e.dataset.tile]:e.value});changedBtn()});
   {const a=main.querySelector('#plh'),b=main.querySelector('#plf');
