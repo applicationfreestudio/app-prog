@@ -2909,7 +2909,7 @@ function mountPublic(root,data,opts){
     root.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
     root.addEventListener('contextmenu',e=>{const c=e.target.closest('.days .card');if(!c)return;e.preventDefault();if(e.pointerType==='touch'||lpC||lpP)return;if(Date.now()-lpAt>800)share(c)})}
   // ---------- vue filtrée : défilement vertical, date dans le bandeau, cartes sur toute la largeur, menu de filtres ----------
-  let fv=false,fvCur=null,fvKey=null,fvForceK=null,fvF={une:true,scol:false,star:false};
+  let fv=false,fvCur=null,fvKey=null,fvForceK=null,fvCS=null,fvF={une:true,scol:false,star:false};
   const FV_TODAY=`<svg viewBox="0 0 24 24" width="0" height="0" aria-hidden="true"></svg>`;
   // types d'une journée (ou d'un groupe de journées) : vacances, mercredi/samedi/dimanche, jour d'école
   function fvTypes(k,until){const out=new Set();let d=k;for(let n=0;n<62;n++){const p=periodOf(d,(st.settings||{}).periods);const w=dow(d);out.add(p&&p.type==='vacances'?'vac':(w===2||w===5||w===6)?'ws':'sch');if(!until||d>=until)break;d=addDays(d,1)}return [...out].join(' ')}
@@ -2950,9 +2950,16 @@ function mountPublic(root,data,opts){
     // journées et séjours (cartes sur plusieurs jours) ; les fermetures ne sont jamais la journée courante
     const ss=[...root.querySelectorAll('.days>section.day')].filter(x=>x.offsetParent&&(x.id||x.classList.contains('stay')));let cur=null;
     for(const x of ss.filter(x=>!x.classList.contains('fvoff'))){const it=[...x.querySelectorAll('.acts .card,.acts>:not(.cards)')].filter(e=>e.offsetParent);const last=it[it.length-1]||x;if(last.getBoundingClientRect().top>=base){cur=x;break}}
-    {const sc=ss[0]&&scrollerOf(ss[0]);if(!cur||(sc&&sc.scrollTop>0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2))cur=ss.filter(x=>!x.classList.contains('fvoff')).pop()||cur||null}const isSt=!!(cur&&!cur.id),k=cur?(isSt?cur.dataset.d:cur.id.slice(2)):null,key=cur?(isSt?'s':'j')+k:null;
+    {const sc=ss[0]&&scrollerOf(ss[0]);if(!cur||(sc&&sc.scrollTop>0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2))cur=ss.filter(x=>!x.classList.contains('fvoff')).pop()||cur||null}
+    // aujourd'hui fermé : à l'arrivée (ou de retour à cette position), le bandeau montre la fermeture et la journée ouverte suivante reste nette ;
+    // dès que l'on fait défiler, on passe à la journée ouverte suivante
+    let shut=null;{const td=fvTodayAny(),sc=td&&scrollerOf(td);if(fvCS&&td&&td.classList.contains('fvoff')&&td.offsetParent&&sc&&sc.scrollTop<=fvCS.top+2){shut=td;let e=td.nextElementSibling;while(e&&!(e.matches('section.day')&&e.offsetParent&&!e.classList.contains('fvoff')))e=e.nextElementSibling;if(e)cur=e}}
+    const isSt=!!(cur&&!cur.id),k=cur?(isSt?cur.dataset.d:cur.id.slice(2)):null;let key=cur?(isSt?'s':'j')+k:null;
     root.querySelectorAll('.days>section.day').forEach(x=>x.classList.toggle('fcur',!!cur&&(x===cur||(!isSt&&x.classList.contains('stay')&&x.dataset.d>=k&&x.dataset.d<=(cur.dataset.until||k)))));
+    if(shut){key='c'+shut.id;if(key!==fvKey){fvKey=key;fvCur=shut.id.slice(2);fvHead(shut);pbUpdate()}fvSync();return}
     if(key!==fvKey){fvKey=key;fvCur=k;fvHead(cur);pbUpdate()}else if(cur&&!root.querySelector('.pub-head .dvdate'))fvHead(cur);fvSync()}
+  // position de référence « aujourd'hui fermé » : celle de l'arrivée ou du bouton « ce jour »
+  function fvShutMark(top){const td=fvTodayAny();fvCS=td&&td.classList.contains('fvoff')?{top}:null}
   // état des boutons : grisé (inutilisable), normal, sélectionné
   function fvSync(){const bar=root.querySelector('.days>.fvbar');if(!bar)return;const ts=fvTodayAny(),atT=!ts||(fvCur&&ts.id==='j-'+fvCur);
     const b=n=>bar.querySelector(`[data-fv="${n}"]`);
@@ -2976,7 +2983,7 @@ function mountPublic(root,data,opts){
       {let e=x.previousElementSibling;while(e&&!e.classList.contains('psep'))e=e.previousElementSibling;if(e&&e.classList.contains('vac')&&e.offsetParent)x=e}b.classList.remove('mark');void b.offsetWidth;b.classList.add('mark');b.addEventListener('animationend',()=>b.classList.remove('mark'),{once:true});fvGoSec(x,true);return}
     if(n==='today'){if(b.classList.contains('dim'))return;b.classList.remove('mark');void b.offsetWidth;b.classList.add('mark');b.addEventListener('animationend',()=>b.classList.remove('mark'),{once:true});
       // aujourd'hui masqué par les options d'affichage : affiché quand même
-      const ta=fvTodayAny();if(ta&&!ta.offsetParent){fvForceK=ta.id.slice(2);fvApply()}fvGoSec(ta&&ta.offsetParent?ta:fvTodaySec(),true);return}
+      const ta=fvTodayAny();if(ta&&!ta.offsetParent){fvForceK=ta.id.slice(2);fvApply()}const tg=ta&&ta.offsetParent?ta:fvTodaySec();if(tg){const sc=scrollerOf(tg);fvShutMark(Math.max(0,sc.scrollTop+tg.getBoundingClientRect().top-(refBase()||0)-6))}fvGoSec(tg,true);return}
     const keep=fvCur&&root.querySelector('#j-'+fvCur);
     // en mode étoile, « À la une » ou « Scolaire » quitte l'étoile et se sélectionne
     fvForceK=null;
@@ -2990,14 +2997,15 @@ function mountPublic(root,data,opts){
   // date dans le bandeau (même présentation que la vue jour par jour), horaires en sous-titre
   function fvHead(sec){const pb=root.querySelector('.pub'),br=root.querySelector('.pub-head .brand');if(!pb||!br)return;let dd=br.querySelector('.dvdate');const sm2=br.querySelector(':scope>div:not(.dvdate) small');
     if(!sec){if(dd&&dd.dataset.fv){dd.remove();if(sm2&&sm2.dataset.orig!=null){sm2.textContent=sm2.dataset.orig;delete sm2.dataset.orig}}pb.classList.remove('fvdate');return}
-    const isSt=!sec.id,k=isSt?sec.dataset.d:sec.id.slice(2),d=isSt?{date:k}:(st.days[k]||{date:k});let ci=sec.querySelector('.cal-ico');const multi=!isSt&&!!(ci&&ci.classList.contains('multi'));
+    const isSt=!sec.id,k=isSt?sec.dataset.d:sec.id.slice(2),d=isSt?{date:k}:(st.days[k]||{date:k});let ci=sec.querySelector('.cal-ico');const isOff=!isSt&&sec.classList.contains('fvoff'),multi=!isSt&&!isOff&&!!(ci&&ci.classList.contains('multi'));
     // séjour : son propre calendrier (« du … au … »), intitulé du séjour en sous-titre
-    let stR='';if(isSt){const lb=sec.querySelector('.stay-tag'),h=sec.querySelector('.card h3');stR=(lb&&lb.textContent.trim())||(h&&h.textContent.trim())||'';const e=sec.dataset.e||k,d0=parse(k),d1=parse(e),t=document.createElement('div');t.className='cal-ico';t.innerHTML=`<div class="m">${MONTHS_S[d0.getMonth()].replace('.','')}${d1.getMonth()!==d0.getMonth()?'–'+MONTHS_S[d1.getMonth()].replace('.',''):''}</div><div class="d" style="font-size:20px!important;letter-spacing:-.02em">${d0.getDate()}${e!==k?'–'+d1.getDate():''}</div><div class="w" style="font-size:12.5px!important">${DAYS_S[dow(k)]}.${e!==k?' – '+DAYS_S[dow(e)]+'.':''}</div>`;ci=t}
+    let stR='';if(isOff){const e=sec.dataset.until||k,d0=parse(k),d1=parse(e),t=document.createElement('div');t.className=(ci?ci.className:'cal-ico')+' fvoffc';t.innerHTML=`<div class="m">${MONTHS_S[d0.getMonth()].replace('.','')}${d1.getMonth()!==d0.getMonth()?'–'+MONTHS_S[d1.getMonth()].replace('.',''):''}</div><div class="d" style="font-size:${e!==k?20:30}px!important;letter-spacing:-.02em">${d0.getDate()}${e!==k?'–'+d1.getDate():''}</div><div class="w" style="font-size:12.5px!important">${DAYS_S[dow(k)]}.${e!==k?' – '+DAYS_S[dow(e)]+'.':''}</div>`;ci=t}
+    if(isSt){const lb=sec.querySelector('.stay-tag'),h=sec.querySelector('.card h3');stR=(lb&&lb.textContent.trim())||(h&&h.textContent.trim())||'';const e=sec.dataset.e||k,d0=parse(k),d1=parse(e),t=document.createElement('div');t.className='cal-ico';t.innerHTML=`<div class="m">${MONTHS_S[d0.getMonth()].replace('.','')}${d1.getMonth()!==d0.getMonth()?'–'+MONTHS_S[d1.getMonth()].replace('.',''):''}</div><div class="d" style="font-size:20px!important;letter-spacing:-.02em">${d0.getDate()}${e!==k?'–'+d1.getDate():''}</div><div class="w" style="font-size:12.5px!important">${DAYS_S[dow(k)]}.${e!==k?' – '+DAYS_S[dow(e)]+'.':''}</div>`;ci=t}
     let fresh=false;if(!dd){fresh=true;dd=document.createElement('div');const lg=br.querySelector('.logo');br.insertBefore(dd,lg?lg.nextSibling:br.firstChild)}
     dd.className='dvdate';dd.dataset.fv='1';dd.innerHTML='';let rng='';
     if(ci){const cl=ci.cloneNode(true);const r2=cl.querySelector('.rng2');if(multi&&r2){rng=[...r2.querySelectorAll('span')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).join(' ');const rr=dayRanges(d)[0]||[];cl.querySelectorAll('.h').forEach(x=>x.remove());r2.outerHTML=`<div class="dvhh">${rr[0]?`<b>${fmtTH(rr[0])}</b>`:''}${rr[1]?`<small>${rr[0]?'à ':'jusqu\'à '}${fmtTH(rr[1])}</small>`:''}</div>`}else cl.querySelectorAll('.h').forEach(x=>x.remove());
       cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);cl.style.transform='scale('+(72/76)+')';dd.style.width='72px';dd.style.height='72px'}
-    if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.textContent=isSt?stR:multi&&rng?rng:hoursText(d)||''}
+    if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.textContent=isOff?'Fermé'+((d.closedReason||'').trim()?' · '+d.closedReason.trim():''):isSt?stR:multi&&rng?rng:hoursText(d)||''}
     pb.classList.add('fvdate');if(fresh){dd.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});requestAnimationFrame(fvLayout)}}
   {let raf=0;window.addEventListener('scroll',()=>{if(!fv||dv||raf)return;raf=requestAnimationFrame(()=>{raf=0;if(root.isConnected)fvCalc()})},{capture:true,passive:true});window.addEventListener('resize',()=>{if(fv&&!dv)fvLayout()})}
 
@@ -3007,6 +3015,7 @@ function mountPublic(root,data,opts){
     if(m==='filter'){vOrigin='filter';fv=true;fvForceK=null;fvApply();
       // à l'arrivée, les cartes du jour s'affichent même si le filtre les masque
       const ta=fvTodayAny();if(ta&&!ta.offsetParent){fvForceK=ta.id.slice(2);fvApply()}
+      if(!DDATE)setTimeout(()=>{const sc=ta&&scrollerOf(ta);if(sc){fvShutMark(sc.scrollTop);fvCurReset();fvCalc()}},120);
       // lien vers une journée : on arrive sur cette journée (affichée même si un filtre la masque)
       if(DDATE&&!startDay.done){startDay.done=true;if(opts.hashNav)history.replaceState(null,'','#programme');
         if(DDATE<iso(new Date())&&!st.past){st.past=true;render()}
@@ -3338,7 +3347,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261128.13';
+const APP_VERSION='v261129.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
