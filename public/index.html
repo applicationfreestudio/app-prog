@@ -2212,7 +2212,7 @@ function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
     <input class="ap-in" data-k="mail" type="email" inputmode="email" placeholder="Adresse mail" required autocomplete="email"></div>
   <label class="ap-chk"><input type="checkbox" class="ap-ok"> J'ai bien pris note des conditions d'organisation</label>
   <div class="ap-btns"><button type="button" class="ap-go" data-apgen="fill" disabled><span class="ap-st apd">${AP_DOC}</span><span class="ap-lbl">Générer le PDF</span></button><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><svg class="ap-doc" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span class="ap-lbl">Envoyer par mail</span></button></div>
-  <label class="ap-keep"><input type="checkbox" class="ap-kp"> Garder ces informations pour plus tard sur mon appareil</label>
+  <label class="ap-keep"><input type="checkbox" class="ap-kp"> Sauvegarder ces informations sur mon appareil</label>
   <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div>`}
 const AP_LS='ej-auth-form';
 function apRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {ok:!!(p.querySelector('.ap-ok')||{}).checked,sig:v('sig'),parts:[...p.querySelectorAll('[data-k="part"]')].map(x=>x.value.trim()).filter(Boolean),mail:v('mail'),urg:v('urg')}}
@@ -3524,7 +3524,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.34';
+const APP_VERSION='v261129.35';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
