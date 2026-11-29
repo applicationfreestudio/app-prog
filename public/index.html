@@ -1258,6 +1258,7 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .authp .ap-parts{display:flex;flex-direction:column;gap:4px}
 .authp .ap-in{flex:1 1 auto;min-width:0;height:32px;padding:0 10px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:400 14px var(--pf);color:var(--ink);outline:none}
 .authp .ap-in:focus{border-color:#BDB6C2}
+.authp .ap-in[data-k="part"]{padding-left:32px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20.5c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6'/%3E%3C/svg%3E") no-repeat 10px 50%/15px 15px}
 .authp .ap-add,.authp .ap-rm{flex:0 0 32px;height:32px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:500 18px/1 var(--pf);color:var(--caln,#700000);cursor:pointer}
 .authp .ap-btns{display:flex;gap:5px;margin:11px 0 5px}
 .authp .ap-doc{flex:0 0 auto;margin-right:6px}
@@ -3575,7 +3576,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.48';
+const APP_VERSION='v261129.49';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
