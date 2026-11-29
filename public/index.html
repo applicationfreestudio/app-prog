@@ -2103,8 +2103,8 @@ const AP_DOC='<svg class="ap-dc" viewBox="0 0 24 24" width="15" height="15" fill
 const CHEV_SVG='<svg class="ia" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const INSC_ICO='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M8 13h8M8 16h5"/></svg>';
 window.EJ_INSC_ICO=INSC_ICO;
-const LBL_DEF={nightAct:'nocturne',nightInfo:'Activité en soirée : pense à organiser ton retour.',resa:'sur réservation',places:'pl.',hc:'hors CC',free:'gratuit',bring:'à prévoir',morning:'le matin',full:'complet',closed:'l\'établissement est fermé pendant l\'activité',night:'nocturne',depart:'départ'};
-const LBL_NAMES={nightAct:'Activité en nocturne (étiquette de la carte)',nightInfo:'Information en pied des cartes en nocturne (un tiret « - » seul pour ne rien afficher)',resa:'Réservation',places:'Places (abréviation)',hc:'Tarif hors communauté',free:'Gratuit',bring:'À prévoir',morning:'Activité du matin',full:'Complet',closed:'Établissement fermé pendant l\'activité',night:'Soirée (étiquette du calendrier)',depart:'Départ'};
+const LBL_DEF={authShort:'J\'ai bien pris note des conditions d\'organisation',nightAct:'nocturne',nightInfo:'Activité en soirée : pense à organiser ton retour.',resa:'sur réservation',places:'pl.',hc:'hors CC',free:'gratuit',bring:'à prévoir',morning:'le matin',full:'complet',closed:'l\'établissement est fermé pendant l\'activité',night:'nocturne',depart:'départ'};
+const LBL_NAMES={authShort:'Autorisation : intitulé de la case du formulaire',nightAct:'Activité en nocturne (étiquette de la carte)',nightInfo:'Information en pied des cartes en nocturne (un tiret « - » seul pour ne rien afficher)',resa:'Réservation',places:'Places (abréviation)',hc:'Tarif hors communauté',free:'Gratuit',bring:'À prévoir',morning:'Activité du matin',full:'Complet',closed:'Établissement fermé pendant l\'activité',night:'Soirée (étiquette du calendrier)',depart:'Départ'};
 let LBL=Object.assign({},LBL_DEF);
 function setLabels(l){LBL=Object.assign({},LBL_DEF);Object.keys(l||{}).forEach(k=>{if(k in LBL_DEF&&String(l[k]).trim())LBL[k]=String(l[k]).trim()})}
 // type déduit des dates : day (journée), multi (plusieurs jours), open (à partir du), until (jusqu'au)
@@ -2217,7 +2217,7 @@ function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
     <div class="ap-parts"><div class="ap-pr"><input class="ap-in" data-k="part" name="ap-jeune" placeholder="Participant (prénom et nom)" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"><button type="button" class="ap-add" aria-label="Ajouter un participant">+</button></div></div>
     <form class="ap-f" autocomplete="on" onsubmit="return false"><input class="ap-in" data-k="urg" name="tel" type="tel" inputmode="tel" placeholder="Contact téléphonique" autocomplete="tel">
     <input class="ap-in" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" required autocomplete="email"></form></div>
-  <label class="ap-chk"><input type="checkbox" class="ap-ok"> J'ai bien pris note des conditions d'organisation</label>
+  <label class="ap-chk"><input type="checkbox" class="ap-ok"> ${esc((LBL.authShort||'').trim()||"J'ai bien pris note des conditions d'organisation")}</label>
   <div class="ap-btns"><button type="button" class="ap-go" data-apgen="fill" disabled><span class="ap-st apd">${AP_DOC}</span><span class="ap-lbl">générer le PDF</span></button><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><svg class="ap-doc" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span class="ap-lbl">envoyer par mail</span></button></div>
   <label class="ap-keep"><input type="checkbox" class="ap-kp"> Sauvegarder ces informations sur mon appareil</label>
   <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div></div>`}
@@ -2773,7 +2773,7 @@ function mountPublic(root,data,opts){
       const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')&&!g.disabled){const id=apn.dataset.ap;
         const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked||!apn.querySelector('.ap-del').hidden){localStorage.setItem(AP_LS,JSON.stringify(fd));apSaved(apn,true)}else localStorage.removeItem(AP_LS)}catch(_){}
         authPDF(id,g,fd).then(ok=>{if(ok){apn.dataset.gen=JSON.stringify(fd);const l=g.querySelector('.ap-lbl');if(l)l.textContent='re-générer le PDF';apLabel(apn)}})}
-      const mb=e.target.closest('[data-apmail]');if(mb&&!mb.disabled){const id=apn.dataset.ap,fd=apRead(apn);{const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.contact||{}).email||'').trim();
+      const mb=e.target.closest('[data-apmail]');if(mb&&!mb.disabled){const id=apn.dataset.ap,fd=apRead(apn);{const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.authMailTo||'').trim()||((I.contact||{}).email||'')).trim();
           const lo=x=>fmtLong(x).toLowerCase(),yr=x=>parse(x).getFullYear(),d0=reg.date,d1=d0&&spanOf(a)==='multi'&&a.endDate&&a.endDate>d0?a.endDate:d0;
           const per=!d0?'':d1===d0?'le '+lo(d0)+' '+yr(d0):(d0.slice(0,7)===d1.slice(0,7)?'du '+lo(d0).replace(/\s+\S+$/,''):'du '+lo(d0)+(yr(d0)!==yr(d1)?' '+yr(d0):''))+' au '+lo(d1)+' '+yr(d1);
           const dt=per,T=noEmo(a.title||'activité').trim(),P=fd.parts.join(', ');
@@ -2782,8 +2782,9 @@ function mountPublic(root,data,opts){
           const sub=T+' • Autorisation parentale'+(P?' pour '+P:'');
           // corps du mail : identité, titre et date de l'activité, engagement, signature, pied
           const ctx=(I.authText||AUTH_TXT).trim(),n=fd.parts.length,RI=((I.mailResaInfo==null?MAIL_RESA_DEF:I.mailResaInfo)||'').trim();
-          const body=['Autorisation parentale','','Je soussigné(e), Madame / Monsieur '+fd.sig,'représentant(e) légal(e) de '+P,'Contact téléphonique : '+fd.urg,'Adresse mail : '+fd.mail,'autorise '+(n>1?'leur':'sa')+' participation à l\'activité suivante :','',T.toUpperCase()].concat(dt?[cap(dt)]:[]).join('\n')
-            +(I.authCheck!==false&&fd.ok&&ctx?'\n\n☑ '+ctx:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+'\n'+fd.sig+'\n\n——————\n📎 Joindre le fichier PDF généré sur l\'appareil.'+(RI&&RI!=='-'?'\n\nℹ️ '+RI:'');
+          const PL=n>1?fd.parts.slice(0,-1).join(', ')+' et '+fd.parts[n-1]:P;
+          const body=['Je soussigné(e) '+fd.sig+',','','Contact téléphonique : '+fd.urg,'Adresse mail : '+fd.mail,'','autorise la participation de '+PL+', à l\'activité :','',T.toUpperCase()].concat(dt?[cap(dt)]:[]).join('\n')
+            +(I.authCheck!==false&&fd.ok&&ctx?'\n\n☑ '+ctx:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+'\n'+fd.sig+'\n\n📎 Joindre le fichier PDF généré sur l\'appareil.'+(RI&&RI!=='-'?'\n\nℹ️ '+RI:'');
           const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
@@ -3540,7 +3541,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.44';
+const APP_VERSION='v261129.45';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4607,7 +4608,6 @@ function renderSettings(main){
       <p class="hint">Touchez un intitulé pour le modifier dans toutes les cartes. Cochez « inscription » pour en faire un bouton vers l'inscription.</p>
       <div class="brlist">${(()=>{const selL=(st.info.inscItems||[]).map(x=>x.toLowerCase()),pool=[...new Map(usedBring().concat(st.info.inscItems||[]).map(x=>String(x).trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()].sort((a,b)=>(selL.includes(b.toLowerCase())-selL.includes(a.toLowerCase()))||(/inscription/i.test(b)-/inscription/i.test(a))||a.localeCompare(b,'fr'));
         return pool.length?pool.map(x=>{const on=selL.includes(x.toLowerCase());return `<div class="bri"><span class="brt" data-brn="${esc(x)}" title="Modifier l'intitulé">${esc(x)}</span><button type="button" class="bib${on?' on':''}" data-insc="${esc(x)}" aria-pressed="${on}"><span class="ck">${on?'✓':''}</span>inscription</button></div>`}).join(''):'<p class="kbd" style="margin:8px">Aucun élément utilisé pour l\'instant.</p>'})()}</div>
-      <label class="fld" style="margin-top:10px"><span>Lien du bouton (temporaire, s'ouvre dans un nouvel onglet)</span><input class="in" data-if="inscUrl" placeholder="https://…" value="${esc(st.info.inscUrl||'')}"></label>
       <h4 class="tsh">Jauge sous le bandeau</h4>
       <label class="fld"><span>Intensité de la couleur : <b data-irv="pbCol">${st.info.pbCol==null?30:st.info.pbCol} %</b></span><input type="range" data-ir="pbCol" min="0" max="100" step="5" value="${st.info.pbCol==null?30:st.info.pbCol}"></label>
       <label class="fld"><span>Intensité de la mise en évidence de la période : <b data-irv="pbSel">${st.info.pbSel==null?40:st.info.pbSel} %</b></span><input type="range" data-ir="pbSel" min="0" max="100" step="5" value="${st.info.pbSel==null?40:st.info.pbSel}"></label>
@@ -4653,7 +4653,7 @@ function renderSettings(main){
       <h3 class="thh">Cartouches « nocturne »</h3>
       <label class="sw"><input type="checkbox" id="thnight" ${st.info.showNight===false?'':'checked'}> Afficher les cartouches nocturnes (couleur du thème, en uni)</label></div></details>
       <details class="tsub" data-fold="th-intitules" ${UI.open['th-intitules']?'open':''}><summary>Intitulés des cartes</summary><div class="tsb"><p class="hint">Mots affichés sur les cartes. Laisser vide pour revenir au texte par défaut.</p>
-      ${Object.keys(EJ.LBL_DEF).map(k=>`<label class="fld"><span>${esc(EJ.LBL_NAMES[k])}</span><input class="in" data-lbl="${k}" value="${esc((st.info.labels||{})[k]||'')}" placeholder="${esc(EJ.LBL_DEF[k])}"></label>`).join('')}</div></details>
+      ${Object.keys(EJ.LBL_DEF).filter(k=>k!=='authShort').map(k=>`<label class="fld"><span>${esc(EJ.LBL_NAMES[k])}</span><input class="in" data-lbl="${k}" value="${esc((st.info.labels||{})[k]||'')}" placeholder="${esc(EJ.LBL_DEF[k])}"></label>`).join('')}</div></details>
       <details class="tsub" data-fold="th-icones" ${UI.open['th-icones']?'open':''}><summary>Kit d'icônes</summary><div class="tsb"><p class="hint">Icônes du calendrier de l'éditeur : semaines (vacances, scolaire), types (carte, séjour/nuitée, projet / info), à la une et nocturne. L'épingle (à la une) et la lune (nocturne) suivent le même style.</p>
       <div class="kits">${[['emoji','Emojis (actuel)'],['a','A · Trait noir'],['b','B · Pastille couleur'],['c','C · Trait dégradé']].map(([k,l])=>`<button class="btn kitopt${(st.info.iconKit||'emoji')===k?' on':''}" data-kit="${k}"><span class="kprev">${['vacances','scolaire','sejour','projet','epingle','nocturne'].map(c=>kitIcon(c,18,k)).join('')}</span><b>${l}</b></button>`).join('')}</div></div></details>
       <details class="tsub" data-fold="th-police" ${UI.open['th-police']?'open':''}><summary>Police</summary><div class="tsb"><div class="fld"><span>Police de la page publique</span><div class="fontpick">${Object.keys(EJ.FONTS).map(f=>{EJ.loadFont(f);const on=(st.info.font||'Poppins')===f;return `<button type="button" class="fp${on?' on':''}" data-font="${esc(f)}" style="font-family:'${f}',system-ui"><b>${esc(f)}</b><span>Piscine de 14h à 17h · Soirée ciné</span><small>${esc(EJ.FONTS[f].hint)}</small></button>`}).join('')}</div></div></div></details>`)}
@@ -4661,7 +4661,7 @@ function renderSettings(main){
     ${window.EJ_CF?`<p class="hint">Copie complète (paramètres, cartes types, brouillons, journées en ligne) à garder sur ton ordinateur. La restauration remplace tout le contenu actuel.</p>
       <div class="row"><button class="btn" id="bkdl">Télécharger une sauvegarde</button><label class="btn warn"><input type="file" accept="application/json,.json" id="bkup" hidden>Restaurer…</label></div>`:''}
     ${window.EJ_CF?fold('token','Sauvegarde en ligne','<div id="tokenpanel"></div>','Accès administrateur sur cet appareil'):''}`)}
-  ${para('part','🧑‍🤝‍🧑','Fonctionnalités participant',`
+  ${para('part','🧑‍🤝‍🧑','Gestion des utilisateurs',`
     ${fold('tarifs','Tarifs',`<p class="hint">Crée ici les modèles de tarif (intitulé, conditions ou tranches de quotient). Les montants se saisissent dans chaque carte.</p>
       ${st.tarifs.map((g,i)=>`<div class="tgrid" data-ti="${i}">
         <div class="row"><input class="in" data-tf="name" value="${esc(g.name||'')}" placeholder="Intitulé du tarif (ex. Sortie piscine)"><span class="pill">${g.type==='unique'?'Unique':g.type==='cond'?'Sous condition':'Quotient'}</span><button class="btn sm warn" data-tdel="${i}">Supprimer</button></div>
@@ -4669,13 +4669,21 @@ function renderSettings(main){
         ${g.type!=='unique'?`<button class="btn sm" data-radd="${i}">＋ ${g.type==='cond'?'condition':'tranche de quotient'}</button>`:''}
       </div>`).join('')}
       <div class="row" style="margin-top:8px"><button class="btn sm" data-tadd="unique">＋ Tarif unique</button><button class="btn sm" data-tadd="cond">＋ Sous condition</button><button class="btn sm" data-tadd="qf">＋ Selon quotient</button></div>`,st.tarifs.length+' tarif(s)')}
-    ${fold('autorisation','Génération des PDF (autorisation parentale)',`<p class="hint">Document téléchargeable depuis les cartes qui demandent une autorisation parentale.</p>
-      <label class="sw"><input type="checkbox" id="authcheck" ${st.info.authCheck===false?'':'checked'}> Ajouter une case à cocher d'engagement</label>
-      <label class="fld"><span>Texte de la case à cocher</span><textarea class="in" data-if="authText" style="min-height:90px" placeholder="J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.">${esc((st.info.authText||'').trim()||"J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.")}</textarea></label>
-      <label class="fld"><span>Information en fin de mail (un tiret « - » seul pour ne rien afficher)</span><textarea class="in" data-if="mailResaInfo" style="min-height:60px">${esc(st.info.mailResaInfo==null?window.EJ_MAIL_RESA_DEF:st.info.mailResaInfo)}</textarea></label>`)}
     ${fold('ages','Catégories de participants',`<p class="hint">Affichées en ruban bleu sur les cartes concernées. Aucune cochée sur une carte = tout public.</p>
       ${(st.info.ages||[]).map((g,i)=>`<div class="row" data-agi="${i}"><input class="in" data-agf="${i}" value="${esc(g.label)}" placeholder="ex. pré-ados, 11-14 ans…"><button class="ico" data-agdel="${i}" aria-label="Supprimer">✕</button></div>`).join('')}
-      <button class="btn sm" id="agadd">＋ Catégorie</button>`,(st.info.ages||[]).length+' catégorie(s)')}`)}
+      <button class="btn sm" id="agadd">＋ Catégorie</button>`,(st.info.ages||[]).length+' catégorie(s)')}
+    ${fold('inscription','Inscription',`<p class="hint">Les éléments « à prévoir » affichés en bouton se choisissent dans Paramétrage de l'affichage → Paramétrage du calendrier → Éléments à prévoir.</p>
+      <label class="fld" ><span>Lien du bouton (temporaire, s'ouvre dans un nouvel onglet)</span><input class="in" data-if="inscUrl" placeholder="https://…" value="${esc(st.info.inscUrl||'')}"></label>
+`)}
+    ${fold('autorisation','Autorisation parentale',`<p class="hint">Document à télécharger ou à pré-remplir depuis les cartes qui demandent une autorisation parentale.</p>
+      <h4 class="tsh">Document PDF</h4>
+      <label class="sw"><input type="checkbox" id="authcheck" ${st.info.authCheck===false?'':'checked'}> Ajouter une case à cocher d'engagement</label>
+      <label class="fld"><span>Texte de la case à cocher</span><textarea class="in" data-if="authText" style="min-height:90px" placeholder="J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.">${esc((st.info.authText||'').trim()||"J'ai bien pris note des conditions d'organisation de l'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s'il n'a pas le matériel prévu ci-dessus.")}</textarea></label>
+      <h4 class="tsh">Formulaire de pré-remplissage</h4>
+      <label class="fld"><span>Intitulé de la case à cocher</span><input class="in" data-auths value="${esc((st.info.labels||{}).authShort||"J'ai bien pris note des conditions d'organisation")}"></label>
+      <h4 class="tsh">Mail</h4>
+      <label class="fld"><span>Adresse de réception (vide = adresse du contact de la structure)</span><input class="in" type="email" data-if="authMailTo" placeholder="${esc(((st.info.contact||{}).email)||'adresse@exemple.fr')}" value="${esc(st.info.authMailTo||'')}"></label>
+      <label class="fld"><span>Information en fin de mail (un tiret « - » seul pour ne rien afficher)</span><textarea class="in" data-if="mailResaInfo" style="min-height:60px">${esc(st.info.mailResaInfo==null?window.EJ_MAIL_RESA_DEF:st.info.mailResaInfo)}</textarea></label>`)}`)}
   ${window.EJ_CF?para('ext','🌐','Fonctionnalités extérieures',fold('acces','Accès des utilisateurs','<div id="accespanel"><p class="hint">Chargement…</p></div>')):''}
   </div>
   <div class="sticky-save">${changed?'<button class="btn" id="sreset">Annuler</button>':''}<button class="btn pri" id="ssave" ${changed?'':'disabled'}>${changed?'Enregistrer les paramètres':'Paramètres enregistrés'}</button></div>`;
@@ -4770,6 +4778,7 @@ function bindSettings(main,st){
   main.querySelectorAll('[data-hi]').forEach(r=>{const h=st.holidays[+r.dataset.hi];r.querySelectorAll('[data-hf]').forEach(e=>e.oninput=()=>{h[e.dataset.hf]=e.value;changedBtn()})});
   main.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{st.holidays.splice(+b.dataset.hdel,1);rerender()});
   main.querySelector('#hadd').onclick=()=>{st.holidays.push({date:'',label:'Jour férié'});rerender()};
+  main.querySelectorAll('[data-auths]').forEach(e=>e.oninput=()=>{st.info.labels=Object.assign({},st.info.labels,{authShort:e.value});changedBtn()});
   main.querySelectorAll('[data-if]').forEach(e=>e.oninput=()=>{st.info[e.dataset.if]=e.value;if(e.dataset.if==='name')st.info.contact=Object.assign({},st.info.contact,{name:e.value});changedBtn()});
   main.querySelectorAll('[data-ic]').forEach(e=>e.oninput=()=>{st.info.contact=Object.assign({},st.info.contact,{[e.dataset.ic]:e.value});changedBtn()});
   main.querySelectorAll('[data-agf]').forEach(e=>e.oninput=()=>{st.info.ages[+e.dataset.agf].label=e.value;changedBtn()});
