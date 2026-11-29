@@ -1212,7 +1212,8 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.badges{margin:0!important}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
-.insc-btn[href]{cursor:pointer}
+.insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
+button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0}
 .brlist{display:flex;flex-direction:column;max-height:320px;overflow:auto;border:1.5px solid #E3DED6;border-radius:10px;background:#fff;padding:3px;margin:6px 0 4px}
 .bri{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 8px;border-radius:8px}
 .bri+.bri{border-top:1px solid #F0ECE6}
@@ -2042,6 +2043,7 @@ function actImage(a,opts){
   if(a&&a.asset&&!(opts&&opts.noAssets))return `<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(a.asset)}" alt="" loading="lazy">`;
   return visualSVG((a&&a.visual)||(CATS[a&&a.cat]||{}).visual||'etoile');
 }
+const CHEV_SVG='<svg class="ia" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const INSC_ICO='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h9A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M8 13h8M8 16h5"/></svg>';
 window.EJ_INSC_ICO=INSC_ICO;
 const LBL_DEF={nightAct:'nocturne',nightInfo:'Activité en soirée : pense à organiser ton retour.',resa:'sur réservation',places:'pl.',hc:'hors CC',free:'gratuit',bring:'à prévoir',morning:'le matin',full:'complet',closed:'l\'établissement est fermé pendant l\'activité',night:'nocturne',depart:'départ'};
@@ -2144,6 +2146,9 @@ function frTypo(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEX
     const t=v.replace(/"([^"\n]+?)"/g,'«'+NNBSP+'$1'+NNBSP+'»').replace(/“([^”\n]+?)”/g,'«'+NNBSP+'$1'+NNBSP+'»')
       .replace(/«[ \u00A0\u202F]*/g,'«'+NNBSP).replace(/[ \u00A0\u202F]*»/g,NNBSP+'»');
     if(t!==v)n.nodeValue=t})}
+// dernier élément « à prévoir » : « et » s'il reste sur la même ligne que le précédent, sinon une virgule
+function lastSep(p){const s=p.querySelector('.lsep'),l=p.querySelector('.lst');if(!s||!l||!p.offsetWidth)return;s.textContent=' et ';
+  const a=s.getClientRects(),b=l.getClientRects();if(!a.length||!b.length)return;if(b[0].top>a[a.length-1].top+3)s.textContent=', '}
 function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring');if(!bd||!br||!r.clientWidth)return;
   if(!r.classList.contains('nolbl')){const em=br.querySelector('.em'),b=br.querySelector('b');if(em&&b)r.dataset.lw=Math.ceil(em.getBoundingClientRect().width+7+b.getBoundingClientRect().width+5)}
   const lw=+r.dataset.lw||0,bw=[...br.querySelectorAll('.insc-btn')].reduce((t,x)=>t+x.getBoundingClientRect().width+5,0),W=r.clientWidth,bdw=bd.getBoundingClientRect().width+10;
@@ -2187,13 +2192,14 @@ function cardHTML(a,opts){
     return `<div class="sj-when"><div class="sj1">${a.transport?BUS_SVG:''}<span class="sjm">${dep}<span><i class="w">retour le </i>${DT(end,opts.date)}${t.end?' à '+fmtT(t.end):''}</span></span>${full}</div></div>`})():'';
   const info=(BB=>BB[0]&&BB[1]?`<div class="bbrow${/^<p class="bring[^>]*data-io/.test(BB[1])?' ionly':''}">${BB[0]}${BB[1]}</div>`:BB[0]+BB[1])([badgesHTML(a),(()=>{const it0=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(Boolean), au=auth&&!opts.noAuthBtn, A="l'autorisation parentale à faire signer";
       // éléments choisis dans les paramètres (« Bouton inscription ») : boutons sur leur propre ligne, vers la page inscription (lien à venir)
-      const isB=x=>INSC_ITEMS.has(x.toLowerCase()),bt=it0.filter(isB),BT=x=>`<a class="insc-btn"${INSC_URL?` href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer"`:' role="button" aria-disabled="true"'}>${esc(x)}<svg class="ia" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
-      // dans le texte : marqueur \u0001n\u0002 remplacé par le bouton après échappement
-      const it=it0.map(x=>isB(x)?'\u0001'+it0.indexOf(x)+'\u0002':x),E=x=>esc(x).replace(/\u0001(\d+)\u0002/g,(m,i)=>BT(it0[+i]));
-      if(!it.length&&!au)return '';
-      const btn=au&&opts.date&&!opts.noAssets, A2=btn?"l'autorisation parentale":A;
-      const t=it.length?it.join(', ')+(au?' et '+A2:''):A2;
-      return `<p class="bring${jc(it0.join(', '))}"${!au&&it0.every(isB)?' data-io="1"':''}><span class="em">${it.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${btn?E(t.replace(/\s+\S+$/,''))+` <span class="nw">${E(t.match(/\S+$/)[0])}<button type="button" class="pdf-chip" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">PDF</button></span>`:E(t)}</span></p>`})()])
+      const isB=x=>INSC_ITEMS.has(x.toLowerCase()),bt=it0.filter(isB),BT=x=>`<a class="insc-btn"${INSC_URL?` href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer"`:' role="button" aria-disabled="true"'}>${esc(x)}${CHEV_SVG}</a>`;
+      // éléments séparés par des virgules ; « et » devant le dernier (remplacé par une virgule s'il passe à la ligne, voir lastSep)
+      if(!it0.length&&!au)return '';
+      const btn=au&&opts.date&&!opts.noAssets;
+      const parts=it0.map(x=>isB(x)?BT(x):esc(x));
+      if(au)parts.push(btn?`<button type="button" class="insc-btn auth-btn" data-auth="${esc(a.id||'')}" title="Télécharger l'autorisation parentale">l'autorisation parentale${CHEV_SVG}</button>`:esc(A));
+      const body=parts.length>1?parts.slice(0,-1).join(', ')+`<span class="lsep"> et </span><span class="lst">${parts[parts.length-1]}</span>`:parts[0];
+      return `<p class="bring${jc(it0.join(', '))}"${!au&&it0.every(isB)?' data-io="1"':''}><span class="em">${it0.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${body}</span></p>`})()])
     +(a.closedDuring||a.important?`<div class="imps">${a.closedDuring?`<p class="imp"><span class="em">💥</span><span>${esc(LBL.closed)}</span></p>`:''}${a.important?`<p class="imp${jc(a.important)}"><span class="em">💥</span><span>${esc(a.important)}</span></p>`:''}</div>`:'')
     +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${nlb(String(a.about).trim())}</p>`:'')
     +((a.gallery||[]).length&&!opts.noAssets&&!opts.noAuthBtn?`<div class="gal">${a.gallery.map(id=>`<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt="" loading="lazy">`).join('')}</div>`:'')
@@ -2545,7 +2551,7 @@ function mountPublic(root,data,opts){
   const fitFold=()=>{markFoldable();root.querySelectorAll('.card').forEach(fitCard)};
   function fitStay(){fitFold();fitPlaces();fitPrices();
     frTypo(root);
-    if(window.ResizeObserver){const RO=root.__bbRO||(root.__bbRO=new ResizeObserver(es=>es.forEach(e=>bbFit(e.target))));root.querySelectorAll('.bbrow.ionly').forEach(r=>RO.observe(r))}
+    if(window.ResizeObserver){const RO=root.__bbRO||(root.__bbRO=new ResizeObserver(es=>es.forEach(e=>bbFit(e.target))));root.querySelectorAll('.bbrow.ionly').forEach(r=>RO.observe(r));const RL=root.__lsRO||(root.__lsRO=new ResizeObserver(es=>es.forEach(e=>lastSep(e.target))));root.querySelectorAll('.bring .lsep').forEach(x=>RL.observe(x.closest('.bring')))}
     requestAnimationFrame(()=>root.querySelectorAll('.sj-when,.card:not(.fold) .card-head .when,.card.fold.demi .card-head .when,.card-head .pj-from').forEach(w=>{
       w.style.fontSize='';w.classList.remove('noa','nowd','now');const base=parseFloat(getComputedStyle(w).fontSize)||14;
       const kids=w.classList.contains('sj-when')?[...w.children]:[w];
@@ -2708,7 +2714,7 @@ function mountPublic(root,data,opts){
   async function authPDF(id,btn){
     const reg=ACTS_REG[id];if(!reg)return;
     const {a,date}=reg, info=(st.settings&&st.settings.info)||{};
-    const old=btn.textContent;btn.textContent='…';
+    const old=btn.innerHTML;btn.textContent='…';
     const base=window.EJ_ASSET_BASE||'/_blob/';
     const font=FONTS[info.font]?info.font:'Poppins';
     const box=document.createElement('div');
@@ -2734,7 +2740,7 @@ function mountPublic(root,data,opts){
       const fn='autorisation-'+noEmo(a.title||'activite').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+date+'.pdf';
       doc.save(fn);
     }catch(e){console.error('PDF',e&&e.message,e&&e.stack);alert('Création du PDF impossible pour le moment.')}
-    finally{box.remove();btn.textContent=old}
+    finally{box.remove();btn.innerHTML=old}
   }
   // carte à la une figée : demi-carte en haut de page, petite carte dès qu'on fait défiler
   let pinMini=false,pinForce=null;
@@ -3419,7 +3425,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.25';
+const APP_VERSION='v261129.26';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
