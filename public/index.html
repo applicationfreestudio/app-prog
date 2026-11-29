@@ -396,7 +396,7 @@ sup{font-size:.62em;vertical-align:.55em;line-height:0;margin-left:.5px}
 .pdfdoc .pd-check .box{display:grid;place-items:center;line-height:0;box-sizing:border-box;flex:0 0 22px!important;width:22px!important;height:22px!important;padding:0!important}
 .pdfdoc .pd-check .box svg{display:block}
 .pdfdoc .sig{flex:0 0 300px;height:130px;border-radius:14px;border:1.5px solid #D9D5CF;position:relative}
-.pdfdoc .sig .sg-n{position:absolute;left:12px;right:12px;top:46px;text-align:center;font-size:17px;font-weight:600}
+.pdfdoc .sig .sg-n{position:absolute;left:12px;right:12px;top:28px;text-align:center;font-size:17px;font-weight:600}
 .pdfdoc .sig .sg-d{position:absolute;left:12px;right:12px;bottom:9px;text-align:center;font-size:11.5px;color:var(--ink2)}
 .pdfdoc .sig span{position:absolute;top:8px;left:12px;font-size:12.5px;color:var(--ink2)}
 .pdfdoc .partners-box{box-shadow:none;margin:0}
@@ -1225,6 +1225,7 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .bring+.authp{margin-top:8px}
 .ap-st{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:7px;vertical-align:middle;position:relative;top:-1px}
 .ap-st.apd{width:15px;height:15px;perspective:60px}
+.insc-btn.auth-btn.apo{color:var(--caln,#700000);box-shadow:inset 0 0 0 1px var(--caln,#700000)}
 .ap-st.apd svg{opacity:.5;transition:opacity .2s}
 .busy .ap-st.apd svg{opacity:.75;animation:apflip .9s linear infinite}
 .done .ap-st.apd svg{opacity:1}
@@ -2226,7 +2227,7 @@ function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON
   if(!d)return;const set=(k,v)=>{const e=p.querySelector(`[data-k="${k}"]`);if(e)e.value=v||''};set('sig',d.sig);set('mail',d.mail);set('urg',d.urg);
   const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apSaved(p,true);apLabel(p)}
 function apSaved(p,on){p.querySelector('.ap-keep').hidden=on;p.querySelector('.ap-del').hidden=!on}
-function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;p.querySelector('.ap-ok').checked=false;delete p.dataset.gen;apSaved(p,false);apLabel(p)}
+function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;p.querySelector('.ap-ok').checked=false;delete p.dataset.gen;{const l=p.querySelector('.ap-go[data-apgen] .ap-lbl');if(l)l.textContent='Générer le PDF'}apSaved(p,false);apLabel(p)}
 function apLabel(p){const d=apRead(p),ok=!!(d.sig&&d.parts.length&&d.urg&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail)&&d.ok),k=JSON.stringify(d);
   p.querySelector('.ap-go[data-apgen]').disabled=!ok;p.querySelector('.ap-mail').disabled=!(ok&&p.dataset.gen===k)}
 function extUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');return /^https?:\/\/[^\s]+$/i.test(v)?v:''}
@@ -2768,7 +2769,7 @@ function mountPublic(root,data,opts){
       if(e.target.closest('.ap-del')){apReset(apn);return}
       const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')&&!g.disabled){const id=apn.dataset.ap;
         const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked||!apn.querySelector('.ap-del').hidden){localStorage.setItem(AP_LS,JSON.stringify(fd));apSaved(apn,true)}else localStorage.removeItem(AP_LS)}catch(_){}
-        authPDF(id,g,fd).then(ok=>{if(ok){apn.dataset.gen=JSON.stringify(fd);apLabel(apn)}})}
+        authPDF(id,g,fd).then(ok=>{if(ok){apn.dataset.gen=JSON.stringify(fd);const l=g.querySelector('.ap-lbl');if(l)l.textContent='re-Générer le PDF';apLabel(apn)}})}
       const mb=e.target.closest('[data-apmail]');if(mb&&!mb.disabled){const id=apn.dataset.ap,fd=apRead(apn);{const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.contact||{}).email||'').trim();
           const dt=reg.date?fmtLong(reg.date)+' '+parse(reg.date).getFullYear():'',T=noEmo(a.title||'activité').trim(),P=fd.parts.join(', ');
           const now=new Date(),hm=now.getHours()+'h'+String(now.getMinutes()).padStart(2,'0'),dn=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
@@ -3531,7 +3532,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.37';
+const APP_VERSION='v261129.38';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
