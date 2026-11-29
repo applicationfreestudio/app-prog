@@ -78,7 +78,7 @@ export async function handleApi(request, env) {
       return env.ASSETS.fetch(new Request(new URL('/icons/icon-' + size + '.png', request.url)));
     }
     const name = (info.name || 'Espace jeunes').trim(), th = ((info.theme || {}).color) || '#700000';
-    const man = { name: name + ' — le Programme', short_name: (info.appShort || 'le Programme').trim(), lang: 'fr', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
+    const man = { name, short_name: name, lang: 'fr', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
       background_color: '#F5F4F1', theme_color: '#F5F4F1', description: 'Programme des activités : ' + name,
       icons: [{ src: '/api/appicon/192', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/api/appicon/512', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/api/appicon/512', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
     return new Response(JSON.stringify(man), { headers: { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-cache' } });

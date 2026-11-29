@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="le Programme">
+<meta name="apple-mobile-web-app-title" content="Espace jeunes de Selles/Cher">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2581,7 +2581,7 @@ function mountPublic(root,data,opts){
     if(!ks.length&&past.length)ks=past.slice(-7);
     const hidden=all.length-ks.length;
     const pastBtn=!opts.allDays&&!st.past&&hidden>0?`<button class="past-btn" data-past="1">Voir les jours passés (${hidden})</button>`:'';
-    setLabels(info.labels);UNFOLD_ALL=info.unfoldAll===true;INSC_URL=extUrl(info.inscUrl);INSC_ITEMS=new Set((info.inscItems||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'').toLowerCase()));CARD_MODE=info.cardMode==='demi'?'demi':'petite';
+    setLabels(info.labels);UNFOLD_ALL=info.unfoldAll===true;{const nm=(info.name||'').trim();if(nm){const mt=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(mt)mt.content=nm}}INSC_URL=extUrl(info.inscUrl);INSC_ITEMS=new Set((info.inscItems||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'').toLowerCase()));CARD_MODE=info.cardMode==='demi'?'demi':'petite';
     const thv=themeVars(info.theme)+';'+themeVars(info.themeClosed,'sh');
     const font=FONTS[info.font]?info.font:'Poppins';loadFont(font);
     const wm=info.watermark&&!opts.noAssets?`<img class="wm wm-${esc(info.wmStyle||'doux')}" src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.watermark)}" alt="" aria-hidden="true">`:'';
@@ -3553,7 +3553,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.46';
+const APP_VERSION='v261129.47';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
