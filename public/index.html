@@ -1225,7 +1225,8 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .bring+.authp{margin-top:8px}
 .ap-st{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:7px;vertical-align:middle;position:relative;top:-1px}
 .ap-st.apd{width:15px;height:15px;perspective:60px}
-.insc-btn.auth-btn.apo{color:var(--caln,#700000);box-shadow:inset 0 0 0 1px var(--caln,#700000)}
+.insc-btn.auth-btn.apo{color:var(--caln,#700000);box-shadow:inset 0 0 0 1px var(--caln,#700000);padding-left:8px;padding-right:9px}
+.insc-btn.auth-btn.apo .ap-st.apd{margin:0 6px 0 0}
 .ap-st.apd svg{opacity:.5;transition:opacity .2s}
 .busy .ap-st.apd svg{opacity:.75;animation:apflip .9s linear infinite}
 .done .ap-st.apd svg{opacity:1}
@@ -2780,7 +2781,7 @@ function mountPublic(root,data,opts){
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
-      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="l'autorisation parentale : imprimer vide";const sti=ab.querySelector('.ap-st');if(sti){sti.innerHTML=AP_DOC;sti.classList.add('apd')}apFill(pn);apLabel(pn);return}
+      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="l'autorisation parentale : imprimer vide";const sti=ab.querySelector('.ap-st');if(sti){sti.innerHTML=AP_DOC;sti.classList.add('apd');ab.insertBefore(sti,ab.firstChild)}apFill(pn);apLabel(pn);return}
       if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
     const t=e.target.closest('[data-info],[data-close],[data-past]');
     if(!t){const c=e.target.closest('.card');if(!c||c.closest('.zoom-bg'))return;
@@ -3532,7 +3533,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.39';
+const APP_VERSION='v261129.40';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
