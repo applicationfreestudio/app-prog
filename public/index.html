@@ -1215,9 +1215,11 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
-.authp{margin:6px 0 0;padding:6px 8px 8px;border-radius:12px;background:#F7F5F2;font-size:14px;line-height:1.35;cursor:default}
+.authp{margin:0;font-size:14px;line-height:1.35;cursor:default}
+.authp .ap-box{padding:8px 8px 8px;border-radius:12px;background:#F7F5F2}
 .authp[hidden]{display:none!important}
-.card .bbrow>.authp{flex:0 0 100%;margin-top:-5px}
+.card .bbrow>.authp{flex:0 0 100%;margin-top:-3px}
+.bring+.authp{margin-top:8px}
 .ap-st{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:7px;vertical-align:middle;position:relative;top:-1px}
 .ap-st.apd{width:15px;height:15px;perspective:60px}
 .ap-st.apd svg{opacity:.5;transition:opacity .2s}
@@ -1228,14 +1230,14 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .ap-st svg{margin:0!important;display:block}
 .insc-btn.auth-btn{padding-right:9px}
 .authp .ap-go:disabled{background:#CFCAD2;color:#fff;cursor:default}
-.authp .ap-t{margin:0 0 3px 2px;font-size:12.5px;font-weight:500;color:#5d5864}
+.authp .ap-t{margin:0 0 4px;padding-left:25.7px;font-size:12.5px;font-weight:500;color:#5d5864}
 .authp .ap-f{display:flex;flex-direction:column;gap:4px}
 .authp .ap-pr{display:flex;gap:4px}
 .authp .ap-parts{display:flex;flex-direction:column;gap:4px}
 .authp .ap-in{flex:1 1 auto;min-width:0;height:32px;padding:0 10px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:400 14px var(--pf);color:var(--ink);outline:none}
 .authp .ap-in:focus{border-color:#BDB6C2}
 .authp .ap-add,.authp .ap-rm{flex:0 0 32px;height:32px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:500 18px/1 var(--pf);color:var(--caln,#700000);cursor:pointer}
-.authp .ap-btns{display:flex;gap:5px;margin-top:6px}
+.authp .ap-btns{display:flex;gap:5px;margin:11px 0 5px}
 .authp .ap-doc{flex:0 0 auto;margin-right:6px}
 .authp .ap-go{font-size:13.5px!important}
 .authp .ap-chk{display:flex;align-items:flex-start;gap:7px;margin:7px 0 0 2px;font-size:13px;line-height:1.3;color:var(--ink)}
@@ -2205,15 +2207,15 @@ function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring
   const nl=bdw+lw+bw>W&&bdw+bw<=W;if(r.classList.contains('nolbl')!==nl)r.classList.toggle('nolbl',nl)}
 // autorisation parentale : panneau sous « à prévoir » (imprimé vide, ou PDF pré-rempli)
 function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
-  <p class="ap-t">ou remplir le PDF :</p>
-  <div class="ap-f"><input class="ap-in" data-k="sig" placeholder="Signataire (prénom et nom)" autocomplete="name">
+  <p class="ap-t">ou pré-remplir :</p>
+  <div class="ap-box"><div class="ap-f"><input class="ap-in" data-k="sig" placeholder="Signataire (prénom et nom)" autocomplete="name">
     <div class="ap-parts"><div class="ap-pr"><input class="ap-in" data-k="part" placeholder="Participant (prénom et nom)"><button type="button" class="ap-add" aria-label="Ajouter un participant">+</button></div></div>
     <input class="ap-in" data-k="urg" placeholder="Contact pendant l'activité" inputmode="tel">
     <input class="ap-in" data-k="mail" type="email" inputmode="email" placeholder="Adresse mail" required autocomplete="email"></div>
   <label class="ap-chk"><input type="checkbox" class="ap-ok"> J'ai bien pris note des conditions d'organisation</label>
   <div class="ap-btns"><button type="button" class="ap-go" data-apgen="fill" disabled><span class="ap-st apd">${AP_DOC}</span><span class="ap-lbl">Générer le PDF</span></button><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><svg class="ap-doc" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span class="ap-lbl">Envoyer par mail</span></button></div>
   <label class="ap-keep"><input type="checkbox" class="ap-kp"> Sauvegarder ces informations sur mon appareil</label>
-  <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div>`}
+  <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div></div>`}
 const AP_LS='ej-auth-form';
 function apRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {ok:!!(p.querySelector('.ap-ok')||{}).checked,sig:v('sig'),parts:[...p.querySelectorAll('[data-k="part"]')].map(x=>x.value.trim()).filter(Boolean),mail:v('mail'),urg:v('urg')}}
 function apPartRow(v){const d=document.createElement('div');d.className='ap-pr';d.innerHTML='<input class="ap-in" data-k="part" placeholder="Participant (prénom et nom)"><button type="button" class="ap-rm" aria-label="Retirer ce participant">−</button>';d.firstChild.value=v||'';return d}
@@ -2835,7 +2837,8 @@ function mountPublic(root,data,opts){
       const doc=new jsPDF({unit:'mm',format:'a4'});
       const W=210,H=297, r=cv.height/cv.width;let w=W,h=W*r;if(h>H){h=H;w=H/r}
       doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',(W-w)/2,0,w,h);
-      const fn=(fd.sig||fd.parts&&fd.parts[0]?'autorisation-remplie-':'autorisation-')+noEmo(a.title||'activite').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+date+'.pdf';
+      const fx=t=>noEmo(t).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim(),pp=(fd.parts||[]).filter(Boolean);
+      const fn='Autorisation pour '+fx(a.title||'activité')+(pp.length?' - '+fx(pp.join(', ')):'')+'.pdf';
       doc.save(fn);okDone=true;
     }catch(e){console.error('PDF',e&&e.message,e&&e.stack);alert('Création du PDF impossible pour le moment.')}
     finally{box.remove();if(stI){btn.classList.remove('busy');if(okDone)btn.classList.add('done')}else btn.innerHTML=old}
@@ -3524,7 +3527,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.35';
+const APP_VERSION='v261129.36';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
