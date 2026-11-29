@@ -1050,6 +1050,9 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .ejtoast.on{opacity:1;transform:translate(-50%,0)}
 .cal-ico .rngc{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:3px 0 0;white-space:nowrap}
 .cal-ico .rngc b{font-size:13.5px;font-weight:700}
+.cal-ico .rngg{display:grid;grid-template-columns:auto auto auto;align-items:center;justify-content:center;column-gap:3px;flex:1;padding-top:2px}
+.cal-ico .rngg>div{display:flex;flex-direction:column;align-items:center;line-height:1}.cal-ico .rngg b{font-size:22px;font-weight:700;letter-spacing:-.02em}.cal-ico .rngg span{font-size:12px;font-weight:600;margin-top:2px}
+.cal-ico .rngg>i{font-style:normal;font-size:11px;font-weight:700;opacity:.8}
 .cal-ico .rnga{display:flex;align-items:center;justify-content:center;white-space:nowrap}.pub .cal-ico .d.rnga.rnga{font-size:22px!important;letter-spacing:-.02em}.cal-ico .w.rnga{font-size:12px!important}
 .cal-ico .rnga span{font-size:16px!important;font-weight:800;margin:0 3px;line-height:1}.cal-ico .w.rnga span{font-size:13px!important;margin:0 3px}.cal-ico .rngc span{font-size:9px;opacity:.7;margin:1px 0}
 /* vue défilée : cartouches de vacances dans la couleur du thème, fermetures légèrement teintées de la couleur de fermeture */
@@ -2249,8 +2252,8 @@ function dayHTML(day,settings,opts){
   const d=parse(day.date);
   const sl=day.closed?[]:perSort((day.slots||[]).filter(x=>x.start||x.end));
   const U=opts&&opts.until, d2=U?parse(U):null, sameM=!U||(d.getMonth()===d2.getMonth());
-  const head=U?`<div class="m">${MONTHS_S[d.getMonth()].replace('.','')}${sameM?'':' – '+MONTHS_S[d2.getMonth()].replace('.','')}</div><div class="rng2"><span><small>du</small> ${sameM?DAYS_S[dow(day.date)]+'. '+d.getDate():d.getDate()+' '+MONTHS_S[d.getMonth()]}</span><span><small>au</small> ${sameM?DAYS_S[dow(U)]+'. '+d2.getDate():d2.getDate()+' '+MONTHS_S[d2.getMonth()]}</span></div>`
-    :`<div class="m">${MONTHS_S[d.getMonth()].replace('.','')}</div><div class="d">${d.getDate()}</div><div class="w">${DAYS_S[dow(day.date)]}.</div>`;
+  const head=U?`<div class="m">${MONTHS_S[d.getMonth()].replace('.','')}${sameM?'':' – '+MONTHS_S[d2.getMonth()].replace('.','')}</div><div class="rng2"><span><small>du</small> ${sameM?DAYS_S[dow(day.date)]+' '+d.getDate():d.getDate()+' '+MONTHS_S[d.getMonth()]}</span><span><small>au</small> ${sameM?DAYS_S[dow(U)]+' '+d2.getDate():d2.getDate()+' '+MONTHS_S[d2.getMonth()]}</span></div>`
+    :`<div class="m">${MONTHS_S[d.getMonth()].replace('.','')}</div><div class="d">${d.getDate()}</div><div class="w">${DAYS_S[dow(day.date)]}</div>`;
   const left=`<aside class="dcol"><div class="cal-ico${day.closed?' shut':''}${U?' multi':''}"${day.closed&&day.closedReason?` title="${esc(day.closedReason)}"`:''}>${head}
     <div class="h">${day.closed?'<span class="off">Fermé</span>':(()=>{
       const hasActs=(day.slots||[]).some(x=>(x.acts||[]).length);
@@ -2379,8 +2382,8 @@ function mountPublic(root,data,opts){
     const end=a.endDate&&a.endDate>date?a.endDate:date, d1=parse(date), d2=parse(end);
     const sameM=d1.getMonth()===d2.getMonth()&&d1.getFullYear()===d2.getFullYear();
     const m=sameM?MONTHS_S[d1.getMonth()].replace('.',''):MONTHS_S[d1.getMonth()].replace('.','')+' – '+MONTHS_S[d2.getMonth()].replace('.','');
-    const f1=sameM?DAYS_S[dow(date)]+'. '+d1.getDate():d1.getDate()+' '+MONTHS_S[d1.getMonth()];
-    const f2=sameM?DAYS_S[dow(end)]+'. '+d2.getDate():d2.getDate()+' '+MONTHS_S[d2.getMonth()];
+    const f1=sameM?DAYS_S[dow(date)]+' '+d1.getDate():d1.getDate()+' '+MONTHS_S[d1.getMonth()];
+    const f2=sameM?DAYS_S[dow(end)]+' '+d2.getDate():d2.getDate()+' '+MONTHS_S[d2.getMonth()];
     return `<section class="day stay" data-d="${date}" data-e="${end}"><div class="dgrid"><aside class="dcol"><div class="cal-ico sj"><div class="m">${esc(m)}</div><div class="rng2"><span><small>du</small> ${esc(f1)}</span><span><small>au</small> ${esc(f2)}</span></div></div>${(a.stayLabel||'').trim()?`<span class="stay-tag">${esc(cap(a.stayLabel.trim()))}</span>`:''}</aside><div class="acts"><div class="cards">${cardHTML(a,Object.assign({},opts,{date}))}</div></div></div></section>`;
   }
   // signature d'une journée : deux jours consécutifs identiques sont regroupés « du … au … »
@@ -3003,10 +3006,10 @@ function mountPublic(root,data,opts){
   function fvCurReset(){fvCur=null;fvKey=null}
   // cartouche d'une période : « dim. 29 », petit « à », « lun. 30 » (un seul jour : présentation habituelle)
   function fvRangeCal(k,e,closed){const d0=parse(k),d1=parse(e),M=d=>MONTHS_S[d.getMonth()].replace('.',''),m=`<div class="m">${M(d0)}${d1.getMonth()!==d0.getMonth()?'–'+M(d1):''}</div>`;
-    if(e===k)return m+`<div class="d">${d0.getDate()}</div><div class="w">${DAYS_S[dow(k)]}.</div>`;
+    if(e===k)return m+`<div class="d">${d0.getDate()}</div><div class="w">${DAYS_S[dow(k)]}</div>`;
     // fermeture : numéros sur la ligne du haut, jours en dessous, « à » centré entre les deux
-    if(closed)return m+`<div class="d rnga">${d0.getDate()}<span>à</span>${d1.getDate()}</div><div class="w rnga">${DAYS_S[dow(k)]}.<span>à</span>${DAYS_S[dow(e)]}.</div>`;
-    return m+`<div class="rngc"><b>${DAYS_S[dow(k)]}. ${d0.getDate()}</b><span>à</span><b>${DAYS_S[dow(e)]}. ${d1.getDate()}</b></div>`}
+    if(closed)return m+`<div class="rngg"><div><b>${d0.getDate()}</b><span>${DAYS_S[dow(k)]}</span></div><i>à</i><div><b>${d1.getDate()}</b><span>${DAYS_S[dow(e)]}</span></div></div>`;
+    return m+`<div class="rngc"><b>${DAYS_S[dow(k)]} ${d0.getDate()}</b><span>à</span><b>${DAYS_S[dow(e)]} ${d1.getDate()}</b></div>`}
   // date dans le bandeau (même présentation que la vue jour par jour), horaires en sous-titre
   function fvHead(sec){const pb=root.querySelector('.pub'),br=root.querySelector('.pub-head .brand');if(!pb||!br)return;let dd=br.querySelector('.dvdate');const sm2=br.querySelector(':scope>div:not(.dvdate) small');
     if(!sec){if(dd&&dd.dataset.fv){dd.remove();if(sm2&&sm2.dataset.orig!=null){sm2.textContent=sm2.dataset.orig;delete sm2.dataset.orig}}pb.classList.remove('fvdate');return}
@@ -3360,7 +3363,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.4';
+const APP_VERSION='v261129.5';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -3593,7 +3596,7 @@ function cellHTML(d,out){
   const hrs=day.closed?'Fermé':(day.slots||[]).map(x=>EJ.rng(x.start,x.end)).join(' · ');
   const dd=parse(d);
   return `<button class="${cls}" data-date="${d}">
-    <span class="mside"><span class="mcal${day.closed?' shut':''}"><b>${EJ.MONTHS_S[dd.getMonth()].replace('.','')}</b><i>${dd.getDate()}</i><small>${EJ.DAYS_S[dow(d)]}.</small></span>
+    <span class="mside"><span class="mcal${day.closed?' shut':''}"><b>${EJ.MONTHS_S[dd.getMonth()].replace('.','')}</b><i>${dd.getDate()}</i><small>${EJ.DAYS_S[dow(d)]}</small></span>
     ${(()=>{const n=!day.closed&&EJ.isNight(day),pn=acts.some(a=>a.pinned);return n||pn?`<span class="mflags">${n?`<i title="Nocturne">${kitIcon('nocturne',14)}</i>`:''}${pn?`<i title="Épinglée à la une">${kitIcon('epingle',14)}</i>`:''}</span>`:''})()}</span>
     <div class="top"><span class="dt">${EJ.fmtShortDate(d)}</span>${hrs?`<span class="hr">${esc(hrs)}</span>`:''}</div>
     <i class="dot stdot st-${s}" title="${ST_LABEL[s]}"></i>
