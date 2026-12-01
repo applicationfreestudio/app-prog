@@ -2807,7 +2807,7 @@ function mountPublic(root,data,opts){
     const thv=themeVars(info.theme)+';'+themeVars(info.themeClosed,'sh');
     const font=FONTS[info.font]?info.font:'Poppins';loadFont(font);
     const wm=info.watermark&&!opts.noAssets?`<img class="wm wm-${esc(info.wmStyle||'doux')}" src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.watermark)}" alt="" aria-hidden="true">`:'';
-    INAPP=!!(opts.home&&opts.hashNav&&!DIRECT);
+    INAPP=!!(opts.home&&!DIRECT);
     if(opts.home&&(st.view==='home'||st.view==='envies'||st.view==='insc'||st.view==='resa')){requestAnimationFrame(()=>{const c=root.querySelector('.ishome .contact'),pb=root.querySelector('.ishome .partners-box');if(c&&pb)pb.style.setProperty('--ov',Math.round(c.offsetHeight/2)+'px')});const TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),hop=Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100;
     const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
@@ -3835,7 +3835,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.28';
+const APP_VERSION='v261201.29';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
