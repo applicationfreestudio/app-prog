@@ -1251,10 +1251,10 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .env-pv{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 2px}
 .env-cals{display:flex;gap:12px}
 .env-cal{width:64px!important;position:static!important;margin:0!important}
-.env-sq{position:relative;width:56px;align-self:stretch;flex:0 0 56px;border-radius:12px;touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px rgba(20,19,23,.08);
+.env-sq{position:relative;flex:1 1 0;min-width:0;aspect-ratio:1/1;align-self:center;border-radius:12px;touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px rgba(20,19,23,.08);
   background:linear-gradient(to bottom,#fff 0%,rgba(255,255,255,0) 50%,rgba(0,0,0,0) 50%,#000 100%),linear-gradient(to right,#f00 0%,#ff0 16.6%,#0f0 33.3%,#0ff 50%,#00f 66.6%,#f0f 83.3%,#f00 100%)}
 .env-sq i{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:none}
-.env-pv{gap:8px!important;align-items:stretch!important}
+.env-pv{gap:8px!important;align-items:center!important}
 .env-cals{gap:8px!important}
 .env-cal{width:58px!important}
 .env-bal span{display:flex;justify-content:space-between}
@@ -1267,6 +1267,11 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .env-pk{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 11.5px var(--pf);color:#77737d;cursor:pointer}
 .env-pk input{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .env-pk input::-webkit-color-swatch-wrapper{padding:0}.env-pk input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #DCD6DF}
+.env-reset.hid{visibility:hidden}
+.env-hr{border:0;border-top:1px solid #F1EEEA;margin:12px 0 4px}
+.env-tgs{display:flex;flex-direction:column;gap:6px}
+.env-reps{display:flex;align-items:center;justify-content:center;gap:12px}
+.env-del{width:22px;height:22px;border:0;border-radius:50%;background:#EDEAE5;color:#5d5864;font:600 15px/1 var(--pf);cursor:pointer;padding:0}
 .env-reset{display:block;margin:8px auto 0;padding:4px 10px;border:0;background:none;font:500 12.5px var(--pf);color:#77737d;text-decoration:underline;cursor:pointer}
 .env-duos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .env-o{position:relative;display:grid;place-items:center;padding:8px 0;border:1.5px solid #ECE8E2;border-radius:12px;background:#fff;cursor:pointer}
@@ -1275,7 +1280,8 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .env-sw{display:block;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 47%,#fff 47% 53%,var(--b) 53% 100%);box-shadow:0 0 0 1px rgba(20,19,23,.06)}
 .env-row{display:flex;align-items:flex-end;gap:12px;margin-top:12px}
 .env-row .env-rg{flex:1 1 auto;margin:0 2px 0}
-.env-row .env-tg{margin:0 0 -2px;flex:0 0 auto}
+.env-row .env-tg{margin:0;flex:0 0 auto}
+.env-row .env-tgs{flex:0 0 auto}
 .env-sep{border:0;border-top:1px solid #E3DED6;margin:18px 0 14px}
 .env-bw{display:flex;flex-direction:column;gap:5px}
 .env-rep{font:500 11.5px var(--pf);color:#77737d;text-align:center;text-decoration:underline;cursor:pointer}
@@ -2640,8 +2646,8 @@ function mountPublic(root,data,opts){
   function balDuo(d,b){b=+b||0;if(!b)return d;const i=Math.min(BAL.length,Math.abs(b))-1,L=b<0?0:1,F=1-L,f=hex2hsl(d[F]),x=hex2hsl(d[L]);
     // couleur accordée : teinte tournée autour de la couleur fixe ; jamais identique à elle (luminosité écartée si trop proche)
     let l=x[2];if(Math.abs(l-f[2])<14)l=f[2]>50?f[2]-24:f[2]+24;const c=hsl2hex(f[0]+BAL[i],Math.max(50,x[1],f[1]),l),o=d.slice();o[L]=c.toLowerCase()===String(d[F]).toLowerCase()?hsl2hex(f[0]+BAL[i],60,f[2]>50?30:70):c;return o}
-  function myInfo(info){const m=myTh(),tO=!info.forceTheme&&(m.duo||m.bal||m.grad!=null),bO=!info.forceHomeBg&&(m.bg!=null||m.bgOp!=null);if(!tO&&!bO)return info;const o=Object.assign({},info);
-    if(tO){const d=balDuo(m.duo||[(info.theme||{}).color||'#E1306C',(info.themeClosed||{}).color||'#141317'],m.bal),it=100,sty=(t,g)=>g==null?((t||{}).style||'gr'):(g?'gr':'fr');
+  function myInfo(info){const m=myTh(),tO=!info.forceTheme&&(m.duo||m.bal||m.grad!=null||m.rel!=null),bO=!info.forceHomeBg&&(m.bg!=null||m.bgOp!=null);if(!tO&&!bO)return info;const o=Object.assign({},info);
+    if(tO){const d=balDuo(m.duo||[(info.theme||{}).color||'#E1306C',(info.themeClosed||{}).color||'#141317'],m.bal),it=100,sty=(t,g)=>{const b=(t||{}).style||'gr',G=g==null?b[0]==='g':!!g,Rl=m.rel==null?/r$/.test(b):!!m.rel;return (G?'g':'f')+(Rl?'r':'')};
       o.theme={color:tone(d[0],it),style:sty(info.theme,m.grad)};o.themeClosed={color:tone(d[1],it),style:sty(info.themeClosed,m.grad)}}
     if(bO){if(m.bg==='none')o.homeBg='';else if(m.bg==='local'){const v=myBg();if(v)o.homeBg=v}if(m.bgOp!=null)o.homeBgOp=+m.bgOp}return o}
   // logo de « mon thème » : palette de peintre aux couleurs choisies
@@ -2653,23 +2659,23 @@ function mountPublic(root,data,opts){
   function envSq(i,c){const h=hex2hsl(c);return `<div class="env-sq" data-sq="${i}" role="slider" aria-label="${i?'couleur des jours fermés':'couleur des jours ouverts'}"><i style="left:${(h[0]/360*100).toFixed(1)}%;top:${(100-h[2]).toFixed(1)}%;background:${c}"></i></div>`}
   function enviesHTML(info,base){const m=myTh(),sw=(a,b)=>`<span class="env-sw" style="--a:${a};--b:${b}"></span>`,d0=[(base.theme||{}).color||'#E1306C',(base.themeClosed||{}).color||'#141317'],lb=myBg();
     const duos=[`<button class="env-o adm${m.duo?'':' on'}" data-duo="" title="couleurs de l'espace jeunes">${sw(d0[0],d0[1])}</button>`].concat(DUOS.map(([a,b],i)=>{const on=m.duo&&m.duo[0]===a&&m.duo[1]===b;return `<button class="env-o${on?' on':''}" data-duo="${on?'':i}">${sw(a,b)}</button>`})).join('');
-    root.__d0=d0;const cur0=m.duo||d0,cur=balDuo(cur0,m.bal),bal=+m.bal||0,it=100,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
+    root.__d0=d0;const rl=m.rel==null?/r$/.test((base.theme||{}).style||'gr'):!!m.rel,cur0=m.duo||d0,cur=balDuo(cur0,m.bal),bal=+m.bal||0,it=100,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
     const bgs=`<button class="env-b${m.bg==null?' on':''}" data-hbg="">${base.homeBg?`<img src="${hbgSrc(base.homeBg)}" alt="">`:''}<small>celle de l'espace jeunes</small></button>`
       +`<button class="env-b nobg${m.bg==='none'?' on':''}" data-hbg="none"><small>sans image</small></button>`
-      +(lb?`<div class="env-bw"><button class="env-b${m.bg==='local'?' on':''}" data-hbg="local"><img src="${lb}" alt=""><small>ma photo</small></button><label class="env-rep"><input type="file" accept="image/*" class="env-file" hidden>remplacer la photo</label></div>`
+      +(lb?`<div class="env-bw"><button class="env-b${m.bg==='local'?' on':''}" data-hbg="local"><img src="${lb}" alt=""><small>ma photo</small></button><div class="env-reps"><label class="env-rep"><input type="file" accept="image/*" class="env-file" hidden>remplacer</label><button type="button" class="env-del" data-mydel aria-label="supprimer ma photo">×</button></div></div>`
         :`<label class="env-b add"><input type="file" accept="image/*" class="env-file" hidden><b>+</b><small>choisir une photo</small></label>`);
     const closed=sessionStorage.getItem('ej-envc')!=='0';
-    return `<main class="home envies"><section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><span class="env-img">${envIco(tone(cur[0],it),tone(cur[1],it))}</span><span class="env-ht"><h2>mon thème</h2><small>Ça ne change que sur ton appareil.</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="env-bd">
+    return `<main class="home envies"><section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><span class="env-img">${envIco(tone(cur[0],it),tone(cur[1],it))}</span><span class="env-ht"><h2>Mon thème</h2><small>Ça ne change que sur ton appareil.</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="env-bd"><hr class="env-hr">
       ${base.forceTheme?'<p class="env-lock">En ce moment, l\'espace jeunes impose ses couleurs à tout le monde.</p>':''}
       <div class="${base.forceTheme?'lock':''}"><div class="env-pv">
         ${envSq(0,cur[0])}
-        <div class="env-cals"><div class="cal-ico env-cal" data-pv="0" style="${themeVars({color:tone(cur[0],it),style:gr?'gr':'fr'})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()}</div><div class="w">${DAYS_S[dow(iso(new Date()))]}</div></div>
-          <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:tone(cur[1],it),style:gr?'gr':'fr'})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">${DAYS_S[(dow(iso(new Date()))+1)%7]}</div></div></div>
+        <div class="env-cals"><div class="cal-ico env-cal" data-pv="0" style="${themeVars({color:cur[0],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()}</div><div class="w">${DAYS_S[dow(iso(new Date()))]}</div></div>
+          <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:cur[1],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">${DAYS_S[(dow(iso(new Date()))+1)%7]}</div></div></div>
         ${envSq(1,cur[1])}</div>
-        ${m.duo?'<button type="button" class="env-reset" data-duo="">revenir aux couleurs de l\'espace jeunes</button>':''}
+        <button type="button" class="env-reset${m.duo||m.bal?'':' hid'}" data-duo=""${m.duo||m.bal?'':' tabindex="-1" aria-hidden="true"'}>revenir aux couleurs de l'espace jeunes</button>
       <div class="env-row"><label class="env-rg env-bal"><span><em>accorder à gauche</em><em>accorder à droite</em></span><input type="range" min="-10" max="10" step="1" value="${bal}" data-mybal style="${balBg(bal)}"></label>
-      <button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button></div></div>
+      <div class="env-tgs"><button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button><button type="button" class="env-tg${rl?' on':''}" data-myrel aria-pressed="${rl}"><span class="env-sw2"></span>relief</button></div></div></div>
       <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
       <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs">${bgs}</div>
       <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label>
@@ -2677,15 +2683,16 @@ function mountPublic(root,data,opts){
   function envBind(){const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
       c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=window.scrollY;mySet('duo',a);render();window.scrollTo(0,y)}});
-    const pvAll=()=>{const m=myTh(),g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on')),b=root.querySelector('[data-mybal]'),d=balDuo(m.duo||root.__d0,b?+b.value:0);
-      [0,1].forEach(i=>{const el=root.querySelector(`[data-pv="${i}"]`);if(el)el.setAttribute('style',themeVars({color:d[i],style:gr?'gr':'fr'}))})};
+    const sty=()=>{const g=root.querySelector('[data-mygrad]'),r=root.querySelector('[data-myrel]');return (g&&g.classList.contains('on')?'g':'f')+(r&&r.classList.contains('on')?'r':'')};
+    const pvAll=()=>{const m=myTh(),b=root.querySelector('[data-mybal]'),d=balDuo(m.duo||root.__d0,b?+b.value:0);
+      [0,1].forEach(i=>{const el=root.querySelector(`[data-pv="${i}"]`);if(el)el.setAttribute('style',themeVars({color:d[i],style:sty()}))})};
     root.querySelectorAll('[data-sq]').forEach(q=>{const i=+q.dataset.sq,dot=q.querySelector('i');let on=false;
       const pick=e=>{const r=q.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),c=hsl2hex(x*360,88,Math.max(8,Math.min(92,(1-y)*100)));
-        dot.style.left=x*100+'%';dot.style.top=y*100+'%';dot.style.background=c;const m=myTh(),d=balDuo(m.duo||root.__d0,m.bal).slice();d[i]=c;root.__nd=d;const g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${i}"]`);if(el)el.setAttribute('style',themeVars({color:c,style:gr?'gr':'fr'}))};
+        dot.style.left=x*100+'%';dot.style.top=y*100+'%';dot.style.background=c;const m=myTh(),d=balDuo(m.duo||root.__d0,m.bal).slice();d[i]=c;root.__nd=d;const el=root.querySelector(`[data-pv="${i}"]`);if(el)el.setAttribute('style',themeVars({color:c,style:sty()}))};
       q.addEventListener('pointerdown',e=>{on=true;try{q.setPointerCapture(e.pointerId)}catch(_){}pick(e);e.preventDefault()});q.addEventListener('pointermove',e=>{if(on)pick(e)});
       const end=()=>{if(!on)return;on=false;if(root.__nd){const y=window.scrollY;mySet('duo',root.__nd);mySet('bal',null);root.__nd=null;render();window.scrollTo(0,y)}};q.addEventListener('pointerup',end);q.addEventListener('pointercancel',end)});
     {const b=root.querySelector('[data-mybal]');if(b){b.oninput=()=>{b.setAttribute('style',balBg(b.value));pvAll()};b.onchange=()=>{const y=window.scrollY;mySet('bal',+b.value||null);render();window.scrollTo(0,y)}}}
-    root.querySelectorAll('[data-mybgop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %'};r.onchange=()=>{const y=window.scrollY;mySet(r.dataset.myint!=null?'int':'bgOp',+r.value);render();window.scrollTo(0,y)}})}
+    root.querySelectorAll('[data-mybgop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const v=+r.value,img=root.querySelector('.pub>.hbg'),pb=root.querySelector('.pub.ishome');if(img)img.style.opacity=v/100;if(pb){const k=pb.style.getPropertyValue('--kbg');if(k)pb.style.setProperty('--kbg',k.replace(/(var\(--cream\)\s*)\d+(\.\d+)?%/g,'$1'+Math.round(100-v)+'%'))}};r.onchange=()=>{const y=window.scrollY;mySet(r.dataset.myint!=null?'int':'bgOp',+r.value);render();window.scrollTo(0,y)}})}
   // photo locale réduite (pour tenir dans la mémoire du navigateur)
   async function envPhoto(f){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}localStorage.setItem(MYBG_LS,d);mySet('bg','local');render()}catch(e){alert("Impossible d'enregistrer cette photo sur l'appareil.")}}
@@ -2697,7 +2704,7 @@ function mountPublic(root,data,opts){
     return `<span class="logo">${esc(ini)}</span>`;
   }
   function headHTML(info,wm){
-    return `<header class="pub-head">${wm?wm.replace('class="wm ','class="wm wm-in '):''}<div class="brand">${opts.home&&st.view!=='home'&&!DIRECT?'<button class="back-btn'+(performance.now()-st.animT<950?' anim" style="animation-delay:'+((250-(performance.now()-st.animT))/1000).toFixed(3)+'s':'')+'" data-home="1" aria-label="Retour au menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}${logoHTML(info)}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(opts.home&&st.view==='envies'?'mes envies':opts.home&&st.view==='insc'?'l\'inscription':opts.home&&st.view==='home'?(info.homeSub||'par la communauté de communes Val de Cher Controis'):(info.sub||'le Programme des animations'))}</small></div></div>${opts.home&&st.view==='home'?`<div class="hb">${opts.noFs?'':fsBtn()}</div>`:`<div class="hb">${opts.noFs?'':fsBtn()}</div>`}</header>`;
+    return `<header class="pub-head">${wm?wm.replace('class="wm ','class="wm wm-in '):''}<div class="brand">${opts.home&&st.view!=='home'&&!DIRECT?'<button class="back-btn'+(performance.now()-st.animT<950?' anim" style="animation-delay:'+((250-(performance.now()-st.animT))/1000).toFixed(3)+'s':'')+'" data-home="1" aria-label="Retour au menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}${logoHTML(info)}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(opts.home&&st.view==='envies'?'Mes envies':opts.home&&st.view==='insc'?'l\'inscription':opts.home&&st.view==='home'?(info.homeSub||'par la communauté de communes Val de Cher Controis'):(info.sub||'le Programme des animations'))}</small></div></div>${opts.home&&st.view==='home'?`<div class="hb">${opts.noFs?'':fsBtn()}</div>`:`<div class="hb">${opts.noFs?'':fsBtn()}</div>`}</header>`;
   }
   function footHTML(info){
     const pl=(info.partners||[]).filter(Boolean);
@@ -2781,7 +2788,7 @@ function mountPublic(root,data,opts){
     const font=FONTS[info.font]?info.font:'Poppins';loadFont(font);
     const wm=info.watermark&&!opts.noAssets?`<img class="wm wm-${esc(info.wmStyle||'doux')}" src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.watermark)}" alt="" aria-hidden="true">`:'';
     if(opts.home&&(st.view==='home'||st.view==='envies'||st.view==='insc')){requestAnimationFrame(()=>{const c=root.querySelector('.ishome .contact'),pb=root.querySelector('.ishome .partners-box');if(c&&pb)pb.style.setProperty('--ov',Math.round(c.offsetHeight/2)+'px')});const TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),hop=Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100;
-    const TC=/^#[0-9a-f]{6}$/i.test((info0.theme||{}).color||'')?info0.theme.color:'#C13584',tcol=a=>`color-mix(in srgb,color-mix(in srgb,${TC} ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
+    const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
     root.innerHTML=`<div class="pub ishome${st.view==='envies'?' isenv':''}${st.view==='insc'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='envies'?enviesHTML(info,info0):homeHTML(info)}${st.view==='insc'?'':footHTML(info)}</div>`;envBind();return}
@@ -2969,6 +2976,8 @@ function mountPublic(root,data,opts){
     if(e.target.closest('[data-dvback]')||(dv&&e.target.closest('.pub-head .dvdate,.pub-head .logo'))){const sec=dv&&root.querySelector('#j-'+dv);if(sec)dvToggle(sec);return}
     {const du=e.target.closest('[data-duo]');if(du){const i=du.dataset.duo;mySet('duo',i===''?null:DUOS[+i]);render();return}
      const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);render();return}
+     if(e.target.closest('[data-mydel]')){try{localStorage.removeItem(MYBG_LS)}catch(_){}if(myTh().bg==='local')mySet('bg',null);render();return}
+     if(e.target.closest('[data-myrel]')){const b=e.target.closest('[data-myrel]');mySet('rel',!b.classList.contains('on'));render();return}
      if(e.target.closest('[data-mygrad]')){const b=e.target.closest('[data-mygrad]');mySet('grad',!b.classList.contains('on'));render();return}
      const eh=e.target.closest('.env-hd');if(eh){const c=eh.closest('.env-card'),o=c.classList.toggle('shut');eh.setAttribute('aria-expanded',String(!o));try{sessionStorage.setItem('ej-envc',o?'1':'0')}catch(_){}return}}
     const go=e.target.closest('[data-go],[data-home]');
@@ -3801,7 +3810,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.20';
+const APP_VERSION='v261201.21';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
