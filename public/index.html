@@ -3157,8 +3157,10 @@ function mountPublic(root,data,opts){
     root.addEventListener('contextmenu',e=>{const c=e.target.closest('.days .card');if(!c)return;e.preventDefault();if(e.pointerType==='touch'||lpC||lpP)return;if(Date.now()-lpAt>800)share(c)})}
   // ---------- calendrier du mois (appui sur le cartouche calendrier du bandeau) ----------
   function fvGoDate(k){if(k<iso(new Date())&&!st.past){st.past=true;render()}
-    const ss=dvSecs(),x=ss.find(y=>y.id.slice(2)<=k&&(y.dataset.until||y.id.slice(2))>=k)||ss.find(y=>y.id.slice(2)>=k);
-    if(x){if(!x.offsetParent){fvForceK=x.id.slice(2);fvApply()}setTimeout(()=>{fvGoSec(x,false);fvCurReset();fvCalc()},80)}}
+    // priorité : séjour couvrant ce jour, puis journée ouverte, puis fermeture, sinon la suivante
+    const ss=dvSecs(),stays=[...root.querySelectorAll('.days>section.stay[data-d]')],sk=y=>y.id?y.id.slice(2):y.dataset.d,se=y=>y.id?(y.dataset.until||y.id.slice(2)):(y.dataset.e||y.dataset.d),cov=y=>sk(y)<=k&&se(y)>=k;
+    const x=stays.find(cov)||ss.find(y=>y.id&&cov(y)&&!y.classList.contains('fvoff'))||ss.find(y=>y.id&&cov(y))||ss.find(y=>y.id&&sk(y)>=k);
+    if(x){if(!x.offsetParent&&x.id){fvForceK=x.id.slice(2);fvApply()}setTimeout(()=>{fvGoSec(x,false);fvCurReset();fvCalc()},80)}}
   let mcY=0,mcM=0;
   function mcClose(){const m=root.querySelector('.ejmc');if(m){m.classList.remove('on');setTimeout(()=>m.remove(),160)}}
   function mcHTML(){const t=iso(new Date()),first=new Date(mcY,mcM,1),off=(first.getDay()+6)%7,nd=new Date(mcY,mcM+1,0).getDate(),P=((st.settings||{}).periods||[]).filter(q=>q.type==='vacances'&&q.start&&q.end);
@@ -3646,7 +3648,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.5';
+const APP_VERSION='v261201.6';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
