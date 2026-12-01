@@ -963,11 +963,11 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .dvnav .l{left:1px}.dvnav .r{right:1px}
 .dvnav button.off{opacity:.15;pointer-events:none}
 /* chevron de retour : même place sur toutes les pages hors menu (logo décalé), animation logo à droite / à gauche */
-.pub:not(.ishome) .pub-head{padding-left:28px}
-.pub:not(.ishome) .pub-head .brand{position:static}
-.pub:not(.ishome) .pub-head .back-btn{position:relative!important;left:auto;top:auto;flex:0 0 auto;width:24px!important;height:40px;margin:0 -10px 0 -26px!important;transform:none;overflow:visible!important}
-.pub:not(.ishome) .pub-head .back-btn.anim{animation:bkin .55s cubic-bezier(.45,0,.2,1) both}
-.pub:not(.ishome) .pub-head .back-btn.out{animation:bkout .4s cubic-bezier(.45,0,.2,1) both}
+.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head{padding-left:28px}
+.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .brand{position:static}
+.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .back-btn{position:relative!important;left:auto;top:auto;flex:0 0 auto;width:24px!important;height:40px;margin:0 -10px 0 -26px!important;transform:none;overflow:visible!important}
+.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .back-btn.anim{animation:bkin .55s cubic-bezier(.45,0,.2,1) both}
+.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .back-btn.out{animation:bkout .4s cubic-bezier(.45,0,.2,1) both}
 .pub-head .brand:has(>.back-btn.anim)>:not(.back-btn){animation:brin .55s cubic-bezier(.45,0,.2,1) both;animation-delay:inherit}
 .pub-head .brand:has(>.back-btn.out)>:not(.back-btn){animation:brout .4s cubic-bezier(.45,0,.2,1) both}
 @keyframes bkin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
@@ -3820,7 +3820,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.22';
+const APP_VERSION='v261201.23';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
