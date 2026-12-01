@@ -1227,6 +1227,36 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
+.pub.fview .pub-head .dvdate{cursor:pointer}
+.ejmc{position:fixed;inset:0;z-index:60;background:rgba(20,19,23,0);transition:background .16s}
+.ejmc.on{background:rgba(20,19,23,.18)}
+.ejmc .mc-p{position:absolute;top:inherit;left:12px;width:min(340px,calc(100vw - 24px));background:#fff;border-radius:16px;box-shadow:0 18px 40px -14px rgba(20,19,23,.45),0 0 0 1px rgba(20,19,23,.06);padding:12px 12px 10px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:20px 0;transition:opacity .16s,transform .16s;touch-action:pan-y;overflow:hidden}
+.ejmc{top:0!important}.ejmc .mc-p{top:var(--mct,96px)}
+.ejmc.on .mc-p{opacity:1;transform:none}
+.mc-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.mc-h b{font:600 16px var(--pf);color:var(--ink);text-transform:none}
+.mc-nav{width:34px;height:34px;border:0;border-radius:10px;background:#F4F2EE;font:500 22px/1 var(--pf);color:var(--caln,#700000);cursor:pointer}
+.mc-w,.mc-g{display:grid;grid-template-columns:repeat(7,1fr)}
+.mc-w span{text-align:center;font:600 11.5px var(--pf);color:#9a95a0;padding:2px 0 6px}
+.mc-g{row-gap:4px}
+.mc-d,.mc-e{height:38px;border:0;background:none;padding:0;font:500 14.5px var(--pf);color:#C9C4CC;position:relative;cursor:pointer}
+.mc-d.has{color:var(--ink)}
+.mc-d.past{opacity:.55}
+.mc-d.vac{background:color-mix(in srgb,var(--caln,#700000) 13%,#fff);color:var(--caln,#700000)}
+.mc-d.vac.vs{border-top-left-radius:19px;border-bottom-left-radius:19px}
+.mc-d.vac.ve{border-top-right-radius:19px;border-bottom-right-radius:19px}
+.mc-d.shut{box-shadow:inset 0 1.5px 0 var(--shn,#065e00),inset 0 -1.5px 0 var(--shn,#065e00);color:var(--shn,#065e00)}
+.mc-d.shut.cs{box-shadow:inset 1.5px 1.5px 0 var(--shn,#065e00),inset 0 -1.5px 0 var(--shn,#065e00);border-top-left-radius:19px;border-bottom-left-radius:19px}
+.mc-d.shut.ce{box-shadow:inset -1.5px 1.5px 0 var(--shn,#065e00),inset 0 -1.5px 0 var(--shn,#065e00);border-top-right-radius:19px;border-bottom-right-radius:19px}
+.mc-d.shut.cs.ce{box-shadow:inset 0 0 0 1.5px var(--shn,#065e00)}
+.mc-d.today span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--caln,#700000);color:#fff;font-weight:700}
+.mc-l{display:flex;align-items:center;gap:6px;margin-top:10px;font:500 11.5px var(--pf);color:#77737d}
+.mc-l .lg-v,.mc-l .lg-c{display:inline-block;width:18px;height:10px;border-radius:5px}
+.mc-l .lg-v{background:color-mix(in srgb,var(--caln,#700000) 13%,#fff)}
+.mc-l .lg-c{margin-left:10px;box-shadow:inset 0 0 0 1.5px var(--shn,#065e00)}
+/* bandeau en vue défilée : le cartouche calendrier ne bouge pas, intitulé sur deux lignes en plus petit */
+.pub.fvdate .pub-head .brand{height:72px}
+.pub.fvdate .pub-head .brand small.sm2l{font-size:12px!important;line-height:1.15!important;margin-top:3px!important}
 .pinned .card{touch-action:pan-y}
 .pinned .card.undis,.pinned .ctop:has(+.card.undis){display:none!important}
 .pinned:not(:has(.card:not(.undis))){display:none!important}
@@ -2811,7 +2841,7 @@ function mountPublic(root,data,opts){
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
-      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="l'autorisation parentale : imprimer vide";const sti=ab.querySelector('.ap-st');if(sti){sti.innerHTML=AP_DOC;sti.classList.add('apd');ab.insertBefore(sti,ab.firstChild)}apFill(pn);apLabel(pn);return}
+      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer vide l'autorisation";const sti=ab.querySelector('.ap-st');if(sti){sti.innerHTML=AP_DOC;sti.classList.add('apd');ab.insertBefore(sti,ab.firstChild)}apFill(pn);apLabel(pn);return}
       if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
     const t=e.target.closest('[data-info],[data-close],[data-past]');
     if(!t){const c=e.target.closest('.card');if(!c||c.closest('.zoom-bg'))return;
@@ -3116,6 +3146,32 @@ function mountPublic(root,data,opts){
     root.addEventListener('pointercancel',()=>{clearTimeout(lpT);lpT=null;lpP=null;if(lpC){const c=lpC;lpOff();bubble(c)}},true);
     root.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
     root.addEventListener('contextmenu',e=>{const c=e.target.closest('.days .card');if(!c)return;e.preventDefault();if(e.pointerType==='touch'||lpC||lpP)return;if(Date.now()-lpAt>800)share(c)})}
+  // ---------- calendrier du mois (appui sur le cartouche calendrier du bandeau) ----------
+  function fvGoDate(k){if(k<iso(new Date())&&!st.past){st.past=true;render()}
+    const ss=dvSecs(),x=ss.find(y=>y.id.slice(2)<=k&&(y.dataset.until||y.id.slice(2))>=k)||ss.find(y=>y.id.slice(2)>=k);
+    if(x){if(!x.offsetParent){fvForceK=x.id.slice(2);fvApply()}setTimeout(()=>{fvGoSec(x,false);fvCurReset();fvCalc()},80)}}
+  let mcY=0,mcM=0;
+  function mcClose(){const m=root.querySelector('.ejmc');if(m){m.classList.remove('on');setTimeout(()=>m.remove(),160)}}
+  function mcHTML(){const t=iso(new Date()),first=new Date(mcY,mcM,1),off=(first.getDay()+6)%7,nd=new Date(mcY,mcM+1,0).getDate(),P=((st.settings||{}).periods||[]).filter(q=>q.type==='vacances'&&q.start&&q.end);
+    const kOf=d=>mcY+'-'+String(mcM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),isV=k=>P.some(q=>k>=q.start&&k<=q.end),isC=k=>{const d=st.days[k];return !!(d&&d.closed)};
+    let h='';for(let i=0;i<off;i++)h+='<span class="mc-e"></span>';
+    for(let d=1;d<=nd;d++){const k=kOf(d),c=(off+d-1)%7,v=isV(k),cl=isC(k),pv=d>1&&isV(kOf(d-1))&&c>0,nv=d<nd&&isV(kOf(d+1))&&c<6,pc=d>1&&isC(kOf(d-1))&&c>0,nc=d<nd&&isC(kOf(d+1))&&c<6;
+      const cls=['mc-d',k===t?'today':'',st.days[k]&&!cl?'has':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
+      h+=`<button type="button" class="${cls}" data-mck="${k}"><span>${d}</span></button>`}
+    return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent">‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant">›</button></div>
+      <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>
+      <div class="mc-l"><span class="lg-v"></span>vacances scolaires<span class="lg-c"></span>fermé</div>`}
+  function mcOpen(){let m=root.querySelector('.ejmc');if(m){mcClose();return}const ref=fvCur||iso(new Date()),d=parse(ref);mcY=d.getFullYear();mcM=d.getMonth();
+    m=document.createElement('div');m.className='ejmc';m.innerHTML=`<div class="mc-p">${mcHTML()}</div>`;(root.querySelector('.pub')||root).appendChild(m);
+    const hd=root.querySelector('.pub-head');if(hd)m.style.setProperty('--mct',Math.round(hd.getBoundingClientRect().bottom+6)+'px');requestAnimationFrame(()=>m.classList.add('on'))}
+  function mcGo(n){const m=root.querySelector('.ejmc .mc-p');if(!m)return;mcM+=n;if(mcM<0){mcM=11;mcY--}if(mcM>11){mcM=0;mcY++}m.innerHTML=mcHTML();const g=m.querySelector('.mc-g');g.animate([{transform:`translateX(${n*40}px)`,opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})}
+  root.addEventListener('click',e=>{const dc=e.target.closest('.pub.fview .pub-head .dvdate');if(dc){e.stopPropagation();e.preventDefault();mcOpen();return}
+    const m=e.target.closest('.ejmc');if(!m){if(root.querySelector('.ejmc.on'))mcClose();return}
+    e.stopPropagation();const nv=e.target.closest('[data-mcn]');if(nv){mcGo(+nv.dataset.mcn);return}
+    const dk=e.target.closest('[data-mck]');if(dk){mcClose();fvGoDate(dk.dataset.mck);return}
+    if(!e.target.closest('.mc-p'))mcClose()},true);
+  {let x0=null,y0=0;root.addEventListener('pointerdown',e=>{if(e.target.closest('.ejmc .mc-p')){x0=e.clientX;y0=e.clientY}else x0=null},true);
+    root.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){mcGo(dx<0?1:-1);const sw=performance.now();root.addEventListener('click',ev=>{if(performance.now()-sw<350){ev.stopPropagation();ev.preventDefault()}},{capture:true,once:true})}},true)}
   // cartes à la une : glisser vers la droite pour les masquer (le bouton « à la une » les fait réapparaître)
   {let swC=null,swX=0,swY=0,swOn=false,swAt=0;
     root.addEventListener('pointerdown',e=>{const c=e.target.closest('.pinned .card');swC=null;if(!c||e.button>0||e.target.closest('button,a,input,textarea,.authp'))return;swC=c;swX=e.clientX;swY=e.clientY;swOn=false},true);
@@ -3234,7 +3290,7 @@ function mountPublic(root,data,opts){
     dd.className='dvdate';dd.dataset.fv='1';dd.innerHTML='';let rng='';
     if(ci){const cl=ci.cloneNode(true);const r2=cl.querySelector('.rng2');if(multi&&r2){rng=(b=>b.length===2?'du '+b[0].textContent.trim()+' au '+b[1].textContent.trim():r2.textContent.replace(/\s+/g,' ').trim())([...r2.querySelectorAll('b')]);const rr=dayRanges(d)[0]||[];cl.querySelectorAll('.h').forEach(x=>x.remove());r2.outerHTML=`<div class="dvhh">${rr[0]?`<b>${fmtTH(rr[0])}</b>`:''}${rr[1]?`<small>${rr[0]?'à ':'jusqu\'à '}${fmtTH(rr[1])}</small>`:''}</div>`}else cl.querySelectorAll('.h').forEach(x=>x.remove());
       cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);cl.style.transform='scale('+(72/76)+')';dd.style.width='72px';dd.style.height='72px'}
-    if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.textContent=isOff?'Fermé'+((d.closedReason||'').trim()?' · '+d.closedReason.trim():''):isSt?stR:multi&&rng?rng:hoursText(d)||''}
+    if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.textContent=isOff?'Fermé'+((d.closedReason||'').trim()?' · '+d.closedReason.trim():''):isSt?stR:multi&&rng?rng:hoursText(d)||'';sm2.classList.remove('sm2l');if(sm2.scrollHeight>parseFloat(getComputedStyle(sm2).lineHeight)*1.5)sm2.classList.add('sm2l')}
     pb.classList.add('fvdate');if(fresh){dd.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});requestAnimationFrame(fvLayout)}}
   {let raf=0;window.addEventListener('scroll',()=>{if(!fv||dv||raf)return;raf=requestAnimationFrame(()=>{raf=0;if(root.isConnected)fvCalc()})},{capture:true,passive:true});window.addEventListener('resize',()=>{if(fv&&!dv)fvLayout()})}
 
@@ -3576,7 +3632,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261129.49';
+const APP_VERSION='v261201.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
