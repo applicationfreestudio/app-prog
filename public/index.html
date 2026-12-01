@@ -1282,6 +1282,16 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .env-row .env-rg{flex:1 1 auto;margin:0 2px 0}
 .env-row .env-tg{margin:0;flex:0 0 auto}
 .env-row .env-tgs{flex:0 0 auto}
+.env-row{justify-content:center;align-items:center}
+.env-row .env-tgs{flex-direction:row;gap:10px}
+.env-pv{--h:84px;margin-top:16px!important}
+.env-sq{flex:0 0 var(--h)!important;height:var(--h);aspect-ratio:auto!important}
+.env-cals{flex:1 1 0;min-width:0}
+.env-cal{flex:1 1 0;width:auto!important;height:var(--h);box-sizing:border-box}
+.env-cal .d{flex:1;display:grid;place-items:center;padding:0!important}
+.pub.rel .logo{box-shadow:2px 2px 0 rgba(20,19,23,.16)!important}
+.pub.rel .card:not(.isfull):not(.hl):not(.zoomed):not(.lpon){box-shadow:2px 2px 0 rgba(20,19,23,.12),var(--lift)}
+.pub.rel.ishome .hgrid .ht:not(:active){box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -3px -3px 0 color-mix(in srgb,var(--caln,#C13584) 22%,rgba(255,255,255,.25)),3px 3px 0 rgba(20,19,23,.16),0 6px 18px rgba(20,19,23,.10)!important}
 .env-sep{border:0;border-top:1px solid #E3DED6;margin:18px 0 14px}
 .env-bw{display:flex;flex-direction:column;gap:5px}
 .env-rep{font:500 11.5px var(--pf);color:#77737d;text-align:center;text-decoration:underline;cursor:pointer}
@@ -2632,7 +2642,7 @@ function mountPublic(root,data,opts){
     return `<section class="contact"><h2>contact</h2><b class="cn">${esc(c.name||info.name||'Espace jeunes')}</b>${L.length?`<ul>${L.join('')}</ul>`:'<p class="ctx">Coordonnées à compléter dans les paramètres.</p>'}</section>`}
   // ---------- page « mes envies » : thème personnel (sur cet appareil) ----------
   const MYTH_LS='ej-mytheme',MYBG_LS='ej-mybg',DUOS=[['#7B1FA2','#00897B'],['#1565C0','#E65100'],['#C2185B','#283593'],['#2E7D32','#6D4C41'],['#EF6C00','#37474F'],['#00838F','#AD1457'],['#141317','#C9A227'],['#D84315','#1B5E20'],['#5E35B1','#F9A825'],['#0277BD','#C62828'],['#6A1B9A','#558B2F']];
-  function myTh(){try{return JSON.parse(localStorage.getItem(MYTH_LS)||'{}')||{}}catch(e){return {}}}
+  function myTh(){try{const o=JSON.parse(localStorage.getItem(MYTH_LS)||'{}')||{};delete o.bal;return o}catch(e){return {}}}
   function mySet(k,v){const m=myTh();if(v==null)delete m[k];else m[k]=v;try{localStorage.setItem(MYTH_LS,JSON.stringify(m))}catch(e){}}
   function myBg(){try{return localStorage.getItem(MYBG_LS)||''}catch(e){return ''}}
   function hbgSrc(v){return /^(data:|blob:)/.test(v||'')?v:(window.EJ_ASSET_BASE||'/_blob/')+esc(v||'')}
@@ -2673,9 +2683,8 @@ function mountPublic(root,data,opts){
         <div class="env-cals"><div class="cal-ico env-cal" data-pv="0" style="${themeVars({color:cur[0],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()}</div><div class="w">${DAYS_S[dow(iso(new Date()))]}</div></div>
           <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:cur[1],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">${DAYS_S[(dow(iso(new Date()))+1)%7]}</div></div></div>
         ${envSq(1,cur[1])}</div>
-        <button type="button" class="env-reset${m.duo||m.bal?'':' hid'}" data-duo=""${m.duo||m.bal?'':' tabindex="-1" aria-hidden="true"'}>revenir aux couleurs de l'espace jeunes</button>
-      <div class="env-row"><label class="env-rg env-bal"><span><em>accorder à gauche</em><em>accorder à droite</em></span><input type="range" min="-10" max="10" step="1" value="${bal}" data-mybal style="${balBg(bal)}"></label>
-      <div class="env-tgs"><button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button><button type="button" class="env-tg${rl?' on':''}" data-myrel aria-pressed="${rl}"><span class="env-sw2"></span>relief</button></div></div></div>
+        ${(()=>{const ch=m.duo||m.bal||m.grad!=null||m.rel!=null;return `<button type="button" class="env-reset${ch?'':' hid'}" data-myreset${ch?'':' tabindex="-1" aria-hidden="true"'}>`})()}revenir aux couleurs de l'espace jeunes</button>
+      <div class="env-row"><div class="env-tgs"><button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button><button type="button" class="env-tg${rl?' on':''}" data-myrel aria-pressed="${rl}"><span class="env-sw2"></span>relief</button></div></div></div>
       <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
       <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs">${bgs}</div>
       <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label>
@@ -2791,8 +2800,8 @@ function mountPublic(root,data,opts){
     const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
-    root.innerHTML=`<div class="pub ishome${st.view==='envies'?' isenv':''}${st.view==='insc'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='envies'?enviesHTML(info,info0):homeHTML(info)}${st.view==='insc'?'':footHTML(info)}</div>`;envBind();return}
-    root.innerHTML=`<div class="pub${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
+    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='insc'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='envies'?enviesHTML(info,info0):homeHTML(info)}${st.view==='insc'?'':footHTML(info)}</div>`;envBind();return}
+    root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
     markWraps();wmClip();fitStay();fvApply();dvApply();pbUpdate();
@@ -2974,9 +2983,10 @@ function mountPublic(root,data,opts){
     if(!DV_OFF&&fv&&!dv&&e.target.closest('.pub-head .dvdate')&&((st.settings||{}).info||{}).dayByDay){const sec=fvCur&&root.querySelector('#j-'+fvCur);if(sec){dvToggle(sec);return}}
     if(e.target.closest('.fvbar'))return;
     if(e.target.closest('[data-dvback]')||(dv&&e.target.closest('.pub-head .dvdate,.pub-head .logo'))){const sec=dv&&root.querySelector('#j-'+dv);if(sec)dvToggle(sec);return}
-    {const du=e.target.closest('[data-duo]');if(du){const i=du.dataset.duo;mySet('duo',i===''?null:DUOS[+i]);render();return}
-     const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);render();return}
-     if(e.target.closest('[data-mydel]')){try{localStorage.removeItem(MYBG_LS)}catch(_){}if(myTh().bg==='local')mySet('bg',null);render();return}
+    {if(e.target.closest('[data-myreset]')){['duo','bal','grad','rel'].forEach(k=>mySet(k,null));render();return}
+     const du=e.target.closest('[data-duo]');if(du){const i=du.dataset.duo;mySet('duo',i===''?null:DUOS[+i]);render();return}
+     const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);if(v==='')mySet('bgOp',null);render();return}
+     if(e.target.closest('[data-mydel]')){try{localStorage.removeItem(MYBG_LS)}catch(_){}if(myTh().bg==='local'){mySet('bg',null);mySet('bgOp',null)}render();return}
      if(e.target.closest('[data-myrel]')){const b=e.target.closest('[data-myrel]');mySet('rel',!b.classList.contains('on'));render();return}
      if(e.target.closest('[data-mygrad]')){const b=e.target.closest('[data-mygrad]');mySet('grad',!b.classList.contains('on'));render();return}
      const eh=e.target.closest('.env-hd');if(eh){const c=eh.closest('.env-card'),o=c.classList.toggle('shut');eh.setAttribute('aria-expanded',String(!o));try{sessionStorage.setItem('ej-envc',o?'1':'0')}catch(_){}return}}
@@ -3810,7 +3820,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.21';
+const APP_VERSION='v261201.22';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
