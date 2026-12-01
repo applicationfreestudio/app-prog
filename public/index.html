@@ -1241,7 +1241,11 @@ a.fs-btn.insc-ext{text-decoration:none}
 .env-card.shut .env-img{border-bottom-right-radius:0}
 .env-hd{gap:19px!important;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
 .env-hd:focus:not(:focus-visible){outline:none}
-.home.envies .env-card{margin-left:12px;margin-right:2px}
+.home.envies .env-card{margin-left:12px;margin-right:12px}
+.env-hd{grid-template-columns:64px minmax(0,1fr) 22px!important;padding-right:10px!important}
+.env-hd{padding-right:6px!important}
+.env-chev{margin-left:-16px}
+.env-ht small{white-space:nowrap;font-size:min(13.5px,calc((100vw - 186px) / 15.6))!important}
 .env-img{height:auto!important;min-height:64px;align-self:stretch}
 .env-ht h2{display:inline;margin:0;font:700 17px/1.3 var(--pf);letter-spacing:-.01em;color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--caln,#700000) 14%,#fff) 60%,color-mix(in srgb,var(--caln,#700000) 14%,#fff) 92%,transparent 92%)}
 .env-ht small{display:block;margin-top:3px;font:400 14px var(--pf);color:var(--ink2,#77737d)}
@@ -2680,7 +2684,7 @@ function mountPublic(root,data,opts){
       +(lb?`<div class="env-bw"><button class="env-b${m.bg==='local'?' on':''}" data-hbg="local"><img src="${lb}" alt=""><small>ma photo</small></button><div class="env-reps"><label class="env-rep"><input type="file" accept="image/*" class="env-file" hidden>remplacer</label><button type="button" class="env-del" data-mydel aria-label="supprimer ma photo">×</button></div></div>`
         :`<label class="env-b add"><input type="file" accept="image/*" class="env-file" hidden><b>+</b><small>choisir une photo</small></label>`);
     const closed=sessionStorage.getItem('ej-envc')!=='0';
-    return `<main class="home envies"><section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><span class="env-img">${envIco(tone(cur[0],it),tone(cur[1],it))}</span><span class="env-ht"><h2>Mon thème</h2><small>Ça ne change que sur ton appareil.</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    return `<main class="home envies"><section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><span class="env-img">${envIco(tone(cur[0],it),tone(cur[1],it))}</span><span class="env-ht"><h2>Mon thème</h2><small>Ça ne change que sur ton appareil</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="env-bd"><hr class="env-hr">
       ${base.forceTheme?'<p class="env-lock">En ce moment, l\'espace jeunes impose ses couleurs à tout le monde.</p>':''}
       <div class="${base.forceTheme?'lock':''}"><div class="env-pv">
@@ -3825,7 +3829,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.25';
+const APP_VERSION='v261201.26';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
