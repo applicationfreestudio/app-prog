@@ -1246,7 +1246,7 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .mc-w,.mc-g{display:grid;grid-template-columns:repeat(7,1fr)}
 .mc-w span{text-align:center;font:600 11.5px var(--pf);color:#9a95a0;padding:2px 0 6px}
 .mc-g{row-gap:4px}
-.mc-d,.mc-e{height:38px;border:0;background:none;padding:0;font:500 14.5px var(--pf);color:var(--ink);position:relative;cursor:pointer}
+.mc-d,.mc-e{height:38px;border:0;background:none;padding:0;font:500 14.5px var(--pf);color:var(--ink);position:relative;cursor:pointer;display:grid;place-items:center}
 .mc-d.has{color:var(--caln,#700000);font-weight:600}
 .mc-d.past{opacity:.5}
 .mc-d>span{position:relative;z-index:1}
@@ -1258,6 +1258,9 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .mc-d.shut::before{background:color-mix(in srgb,var(--shn,#065e00) 45%,#fff)}
 .mc-d.vs::before,.mc-d.cs::before{left:calc(50% - 18px);border-top-left-radius:18px;border-bottom-left-radius:18px}
 .mc-d.ve::before,.mc-d.ce::before{right:calc(50% - 18px);border-top-right-radius:18px;border-bottom-right-radius:18px}
+.mc-d.two::before{content:"";position:absolute;top:1px;bottom:1px;left:calc(50% - 18px);right:calc(50% - 18px);border-radius:18px;box-sizing:border-box}
+.mc-d.two::before{background:color-mix(in srgb,var(--caln,#700000) 10%,#fff)}
+.mc-d.two.x::before{background:color-mix(in srgb,var(--caln,#700000) 10%,#fff)}
 .mc-d.vac.vs::before{border-left:1.5px solid var(--caln,#700000)}
 .mc-d.vac.ve::before{border-right:1.5px solid var(--caln,#700000)}
 .mc-d.off{color:#D3CED6!important;cursor:default;display:grid;place-items:center;opacity:1}
@@ -3183,10 +3186,10 @@ function mountPublic(root,data,opts){
     const kOf=d=>mcY+'-'+String(mcM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),inV=k=>P.some(q=>k>=q.start&&k<=q.end),wd=k=>{const x=dow(k);return x===2||x===5};
     // priorités : 1) activité un mercredi, un samedi ou en vacances → ouvert encadré ; 2) activité un autre jour en période scolaire → ouvert sans encadré ;
     // 3) structure fermée → pastille de fermeture ; sinon texte de base
-    const isV=k=>AD.has(k)&&(wd(k)||inV(k)),isO=k=>AD.has(k)&&!isV(k),isC=k=>{const d=st.days[k];return !AD.has(k)&&!!(d&&d.closed)};
+    const NC=k=>{const d=st.days[k];return d?(d.slots||[]).reduce((t,sl)=>t+(sl.acts||[]).filter(a=>!a.pinned).length,0):0},isV=k=>AD.has(k)&&(wd(k)||inV(k)),isO=k=>AD.has(k)&&!isV(k),isC=k=>{const d=st.days[k];return !AD.has(k)&&!!(d&&d.closed)};
     let h='';for(let i=0;i<off;i++)h+='<span class="mc-e"></span>';
     for(let d=1;d<=nd;d++){const k=kOf(d),c=(off+d-1)%7,v=isV(k),cl=isC(k),pv=d>1&&isV(kOf(d-1))&&c>0,nv=d<nd&&isV(kOf(d+1))&&c<6,pc=d>1&&isC(kOf(d-1))&&c>0,nc=d<nd&&isC(kOf(d+1))&&c<6;
-      const pub=!!st.days[k]||AD.has(k);const cls=['mc-d',pub?'':'off',k===t?'today':'',isO(k)?'has':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
+      const pub=!!st.days[k]||AD.has(k);const cls=['mc-d',pub?'':'off',k===t?'today':'',isO(k)?'has':'',isO(k)&&NC(k)>=2?'two':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
       h+=pub?`<button type="button" class="${cls}" data-mck="${k}"><span>${d}</span></button>`:`<span class="${cls}"><span>${d}</span></span>`}
     const ks=Object.keys(st.days).sort(),ym=mcY*12+mcM,ymOf=k=>+k.slice(0,4)*12+(+k.slice(5,7)-1),canP=ks.length&&ymOf(ks[0])<ym,canN=ks.length&&ymOf(ks[ks.length-1])>ym;
     return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent"${canP?'':' disabled'}>‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant"${canN?'':' disabled'}>›</button></div>
@@ -3662,7 +3665,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.11';
+const APP_VERSION='v261201.12';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
