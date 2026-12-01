@@ -1239,6 +1239,10 @@ a.fs-btn.insc-ext{text-decoration:none}
 .env-hd{display:grid;grid-template-columns:64px minmax(0,1fr) 30px;align-items:center;gap:14px;width:calc(100% + 32px);margin:0 -16px;padding:0 16px 0 0;border:0;background:none;cursor:pointer;color:var(--ink);text-align:left}
 .env-img{display:grid;place-items:center;width:64px;height:64px;background:color-mix(in srgb,var(--caln,#700000) 12%,#fff);border-bottom-right-radius:16px}
 .env-card.shut .env-img{border-bottom-right-radius:0}
+.env-hd{gap:19px!important;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+.env-hd:focus:not(:focus-visible){outline:none}
+.home.envies .env-card{margin-left:12px;margin-right:2px}
+.env-img{height:auto!important;min-height:64px;align-self:stretch}
 .env-ht h2{display:inline;margin:0;font:700 17px/1.3 var(--pf);letter-spacing:-.01em;color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--caln,#700000) 14%,#fff) 60%,color-mix(in srgb,var(--caln,#700000) 14%,#fff) 92%,transparent 92%)}
 .env-ht small{display:block;margin-top:3px;font:400 14px var(--pf);color:var(--ink2,#77737d)}
 .env-chev{color:#9a95a0;transition:transform .2s;transform:rotate(180deg)}
@@ -3821,7 +3825,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.24';
+const APP_VERSION='v261201.25';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
