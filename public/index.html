@@ -1229,23 +1229,35 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
 .hgrid a.ht{text-decoration:none;color:inherit}
-.env-card{background:#fff;border-radius:18px;box-shadow:0 10px 26px -16px rgba(20,19,23,.35),0 0 0 1px rgba(20,19,23,.05);padding:16px 16px 18px;position:relative;z-index:2}
-.env-card h2{margin:0 0 4px;font:700 20px var(--pf);color:var(--ink)}
+.env-card{background:#fff;border-radius:18px;box-shadow:0 10px 26px -16px rgba(20,19,23,.35),0 0 0 1px rgba(20,19,23,.05);padding:6px 16px 16px;position:relative;z-index:2}
+.env-hd{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 0 6px;border:0;background:none;cursor:pointer;color:var(--ink)}
+.env-hd h2{margin:0;font:700 20px var(--pf)}
+.env-chev{color:#9a95a0;transition:transform .2s}
+.env-card.shut .env-chev{transform:rotate(-90deg)}
+.env-card.shut .env-bd{display:none}
 .env-card h3{margin:16px 0 8px;font:600 14px var(--pf);color:#5d5864}
-.env-hint{margin:0;font-size:13.5px;color:#77737d;line-height:1.35}
-.env-duos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.env-o{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px;border:1.5px solid #ECE8E2;border-radius:12px;background:#fff;cursor:pointer;font:500 11.5px var(--pf);color:#5d5864}
+.env-hint{margin:2px 0 0;font-size:13px;color:#77737d;line-height:1.35}
 .env-lock{margin:-2px 0 8px;font-size:12.5px;color:#77737d}
-.env-duos.lock,.env-bgs.lock{opacity:.4;pointer-events:none}
+.lock{opacity:.4;pointer-events:none}
+.env-duos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.env-o{position:relative;display:grid;place-items:center;padding:8px 0;border:1.5px solid #ECE8E2;border-radius:12px;background:#fff;cursor:pointer}
+.env-o.adm::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#C9C4CC}
 .env-o.on{border-color:var(--caln,#700000);box-shadow:inset 0 0 0 1px var(--caln,#700000)}
-.env-sw{display:inline-flex;gap:4px}
-.env-sw i{display:block;width:30px;height:30px;border-radius:9px;background:var(--calg,var(--calm,#999))}
-.env-sw i:last-child{background:var(--shg,var(--shm,#555))}
+.env-sw{display:block;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 47%,#fff 47% 53%,var(--b) 53% 100%);box-shadow:0 0 0 1px rgba(20,19,23,.06)}
+.env-rg{display:flex;flex-direction:column;gap:4px;margin:12px 2px 0;font:500 13px var(--pf);color:#5d5864}
+.env-rg input{width:100%;accent-color:var(--caln,#700000)}
+.env-tg{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px 6px 8px;border:1.5px solid #ECE8E2;border-radius:999px;background:#fff;font:500 13px var(--pf);color:#5d5864;cursor:pointer}
+.env-tg .env-sw2{width:28px;height:16px;border-radius:999px;background:#D8D3DB;position:relative;transition:background .15s}
+.env-tg .env-sw2::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+.env-tg.on .env-sw2{background:var(--calg,var(--caln,#700000))}
+.env-tg.on .env-sw2::after{transform:translateX(12px)}
 .env-bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.env-b{position:relative;aspect-ratio:3/4;border:1.5px solid #ECE8E2;border-radius:12px;background:#F4F2EE;overflow:hidden;padding:0;cursor:pointer}
+.env-b{position:relative;aspect-ratio:3/4;border:1.5px solid #ECE8E2;border-radius:12px;background:#F4F2EE;overflow:hidden;padding:0;cursor:pointer;display:block}
 .env-b img{width:100%;height:100%;object-fit:cover;display:block}
-.env-b small{position:absolute;left:4px;right:4px;bottom:5px;font:600 10.5px var(--pf);color:#3e3b44;background:rgba(255,255,255,.85);border-radius:6px;padding:2px 4px}
+.env-b small{position:absolute;left:4px;right:4px;bottom:5px;font:600 10.5px var(--pf);color:#3e3b44;background:rgba(255,255,255,.85);border-radius:6px;padding:2px 4px;text-align:center}
 .env-b.nobg small{top:50%;bottom:auto;transform:translateY(-50%);background:none}
+.env-b.add{display:grid;place-items:center;border-style:dashed}
+.env-b.add b{font:300 34px/1 var(--pf);color:#9a95a0;margin-top:-18px}
 .env-b.on{border-color:var(--caln,#700000);box-shadow:inset 0 0 0 2px var(--caln,#700000)}
 .pub.fview .pub-head .dvdate{cursor:pointer;transition:transform .12s ease-out}
 .pub.fview .pub-head .dvdate:active,.pub.fview .pub-head .dvdate.press{transform:scale(.96)}
@@ -2576,22 +2588,43 @@ function mountPublic(root,data,opts){
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
     if(c.text)L.push(`<li class="ctx">${nlb(c.text)}</li>`);
     return `<section class="contact"><h2>contact</h2><b class="cn">${esc(c.name||info.name||'Espace jeunes')}</b>${L.length?`<ul>${L.join('')}</ul>`:'<p class="ctx">Coordonnées à compléter dans les paramètres.</p>'}</section>`}
-  // ---------- page « tes envies » : thème personnel (sur cet appareil) ----------
-  const MYTH_LS='ej-mytheme',DUOS=[['#7B1FA2','#00897B'],['#1565C0','#E65100'],['#C2185B','#283593'],['#2E7D32','#6D4C41'],['#EF6C00','#37474F'],['#00838F','#AD1457'],['#141317','#C9A227'],['#D84315','#1B5E20']];
+  // ---------- page « mes envies » : thème personnel (sur cet appareil) ----------
+  const MYTH_LS='ej-mytheme',MYBG_LS='ej-mybg',DUOS=[['#7B1FA2','#00897B'],['#1565C0','#E65100'],['#C2185B','#283593'],['#2E7D32','#6D4C41'],['#EF6C00','#37474F'],['#00838F','#AD1457'],['#141317','#C9A227'],['#D84315','#1B5E20'],['#5E35B1','#F9A825'],['#0277BD','#C62828'],['#6A1B9A','#558B2F']];
   function myTh(){try{return JSON.parse(localStorage.getItem(MYTH_LS)||'{}')||{}}catch(e){return {}}}
   function mySet(k,v){const m=myTh();if(v==null)delete m[k];else m[k]=v;try{localStorage.setItem(MYTH_LS,JSON.stringify(m))}catch(e){}}
-  function myInfo(info){const m=myTh(),dO=m.duo&&!info.forceTheme,bO=m.bg!=null&&!info.forceHomeBg;if(!dO&&!bO)return info;const o=Object.assign({},info);
-    if(dO){o.theme={color:m.duo[0],style:(info.theme||{}).style||'gr'};o.themeClosed={color:m.duo[1],style:(info.themeClosed||{}).style||'gr'}}
-    if(bO)o.homeBg=m.bg==='none'?'':m.bg;return o}
-  function enviesHTML(info,base){const m=myTh(),B=window.EJ_ASSET_BASE||'/_blob/',sw=(a,b)=>`<span class="env-sw"><i style="${themeVars({color:a,style:'gr'})}"></i><i style="${themeVars({color:b,style:'gr'},'sh')}"></i></span>`;
-        const duos=DUOS.map(([a,b],i)=>{const on=m.duo&&m.duo[0]===a&&m.duo[1]===b;return `<button class="env-o${on?' on':''}" data-duo="${on?'':i}">${sw(a,b)}</button>`}).join('');
-    const imgs=[...new Set([base.homeBg].concat((base.myImgs||[]).slice().reverse()).filter(Boolean))].slice(0,12);
-    const bgs=[`<button class="env-b${m.bg==null?' on':''}" data-hbg="">${base.homeBg?`<img src="${B}${esc(base.homeBg)}" alt="">`:''}<small>celle de l'espace jeunes</small></button>`,`<button class="env-b nobg${m.bg==='none'?' on':''}" data-hbg="none"><small>sans image</small></button>`].concat(imgs.filter(x=>x!==base.homeBg).map(x=>`<button class="env-b${m.bg===x?' on':''}" data-hbg="${esc(x)}"><img src="${B}${esc(x)}" alt="" loading="lazy"></button>`)).join('');
-    return `<main class="home envies"><section class="env-card"><h2>ton thème</h2><p class="env-hint">Choisis tes couleurs et l'image de l'accueil. Ça ne change que sur ton appareil.</p>
-      <h3>couleurs : jours ouverts et jours fermés</h3>${base.forceTheme?'<p class="env-lock">En ce moment, l\'espace jeunes impose ses couleurs à tout le monde.</p>':''}<div class="env-duos${base.forceTheme?' lock':''}">${duos}</div>
-      <h3>image de fond de l'accueil</h3>${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}<div class="env-bgs${base.forceHomeBg?' lock':''}">${bgs}</div></section></main>`}
+  function myBg(){try{return localStorage.getItem(MYBG_LS)||''}catch(e){return ''}}
+  function hbgSrc(v){return /^(data:|blob:)/.test(v||'')?v:(window.EJ_ASSET_BASE||'/_blob/')+esc(v||'')}
+  // intensité : couleur mélangée au blanc (100 % = couleur pleine)
+  function tone(hex,p){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m||p>=100)return hex;const n=parseInt(m[1],16),k=Math.max(0,Math.min(100,p))/100,f=c=>Math.round(c+(255-c)*(1-k)).toString(16).padStart(2,'0');return '#'+f(n>>16&255)+f(n>>8&255)+f(n&255)}
+  function myInfo(info){const m=myTh(),tO=!info.forceTheme&&(m.duo||m.int!=null||m.grad!=null),bO=!info.forceHomeBg&&(m.bg!=null||m.bgOp!=null);if(!tO&&!bO)return info;const o=Object.assign({},info);
+    if(tO){const d=m.duo||[(info.theme||{}).color||'#E1306C',(info.themeClosed||{}).color||'#141317'],it=m.int==null?100:+m.int,sty=(t,g)=>g==null?((t||{}).style||'gr'):(g?'gr':'fr');
+      o.theme={color:tone(d[0],it),style:sty(info.theme,m.grad)};o.themeClosed={color:tone(d[1],it),style:sty(info.themeClosed,m.grad)}}
+    if(bO){if(m.bg==='none')o.homeBg='';else if(m.bg==='local'){const v=myBg();if(v)o.homeBg=v}if(m.bgOp!=null)o.homeBgOp=+m.bgOp}return o}
+  function enviesHTML(info,base){const m=myTh(),sw=(a,b)=>`<span class="env-sw" style="--a:${a};--b:${b}"></span>`,d0=[(base.theme||{}).color||'#E1306C',(base.themeClosed||{}).color||'#141317'],lb=myBg();
+    const duos=[`<button class="env-o adm${m.duo?'':' on'}" data-duo="" title="couleurs de l'espace jeunes">${sw(d0[0],d0[1])}</button>`].concat(DUOS.map(([a,b],i)=>{const on=m.duo&&m.duo[0]===a&&m.duo[1]===b;return `<button class="env-o${on?' on':''}" data-duo="${on?'':i}">${sw(a,b)}</button>`})).join('');
+    const it=m.int==null?100:+m.int,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
+    const bgs=`<button class="env-b${m.bg==null?' on':''}" data-hbg="">${base.homeBg?`<img src="${hbgSrc(base.homeBg)}" alt="">`:''}<small>celle de l'espace jeunes</small></button>`
+      +`<button class="env-b nobg${m.bg==='none'?' on':''}" data-hbg="none"><small>sans image</small></button>`
+      +(lb?`<button class="env-b${m.bg==='local'?' on':''}" data-hbg="local"><img src="${lb}" alt=""><small>ma photo</small></button>`:'')
+      +`<label class="env-b add"><input type="file" accept="image/*" class="env-file" hidden><b>+</b><small>${lb?'changer ma photo':'choisir une photo'}</small></label>`;
+    const closed=sessionStorage.getItem('ej-envc')==='1';
+    return `<main class="home envies"><section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><h2>mon thème</h2><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="env-bd"><p class="env-hint">Ça ne change que sur ton appareil.</p>
+      <h3>couleurs : jours ouverts et jours fermés</h3>${base.forceTheme?'<p class="env-lock">En ce moment, l\'espace jeunes impose ses couleurs à tout le monde.</p>':''}
+      <div class="${base.forceTheme?'lock':''}"><div class="env-duos">${duos}</div>
+      <label class="env-rg"><span>intensité <b>${it} %</b></span><input type="range" min="40" max="100" step="5" value="${it}" data-myint></label>
+      <button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button></div>
+      <h3>image de fond de l'accueil</h3>${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
+      <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs">${bgs}</div>
+      <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label>
+      <p class="env-hint">Ton image reste sur ton appareil, elle n'est envoyée nulle part.</p></div></div></section></main>`}
+  function envBind(){const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
+    root.querySelectorAll('[data-myint],[data-mybgop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %'};r.onchange=()=>{const y=window.scrollY;mySet(r.dataset.myint!=null?'int':'bgOp',+r.value);render();window.scrollTo(0,y)}})}
+  // photo locale réduite (pour tenir dans la mémoire du navigateur)
+  async function envPhoto(f){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}localStorage.setItem(MYBG_LS,d);mySet('bg','local');render()}catch(e){alert("Impossible d'enregistrer cette photo sur l'appareil.")}}
   function homeHTML(info){
-    return `<main class="home"><div class="hgrid">${[['inscription','l\'inscription'],['programme','le programme'],['horaires','tes envies'],['informations','les informations']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^les horaires$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&INSC_URL?`<a class="ht on" href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer">${kico(k,info)}<span class="ktx">${esc(l)}</span></a>`:`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
+    return `<main class="home"><div class="hgrid">${[['inscription','l\'inscription'],['programme','le programme'],['horaires','mes envies'],['informations','les informations']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&INSC_URL?`<a class="ht on" href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer">${kico(k,info)}<span class="ktx">${esc(l)}</span></a>`:`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
   function logoHTML(info){
     if(info.logo&&!opts.noAssets)return `<span class="logo img"><img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.logo)}" alt=""></span>`;
     const ini=(info.name||'Espace jeunes').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
@@ -2683,9 +2716,9 @@ function mountPublic(root,data,opts){
     const wm=info.watermark&&!opts.noAssets?`<img class="wm wm-${esc(info.wmStyle||'doux')}" src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.watermark)}" alt="" aria-hidden="true">`:'';
     if(opts.home&&(st.view==='home'||st.view==='envies')){requestAnimationFrame(()=>{const c=root.querySelector('.ishome .contact'),pb=root.querySelector('.ishome .partners-box');if(c&&pb)pb.style.setProperty('--ov',Math.round(c.offsetHeight/2)+'px')});const TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),hop=Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100;
     const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
-    const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.homeBg)}')`:''}`;
+    const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
-    root.innerHTML=`<div class="pub ishome${st.view==='envies'?' isenv':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='envies'?enviesHTML(info,info0):homeHTML(info)}${footHTML(info)}</div>`;return}
+    root.innerHTML=`<div class="pub ishome${st.view==='envies'?' isenv':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='envies'?enviesHTML(info,info0):homeHTML(info)}${footHTML(info)}</div>`;envBind();return}
     root.innerHTML=`<div class="pub${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
@@ -2869,7 +2902,9 @@ function mountPublic(root,data,opts){
     if(e.target.closest('.fvbar'))return;
     if(e.target.closest('[data-dvback]')||(dv&&e.target.closest('.pub-head .dvdate,.pub-head .logo'))){const sec=dv&&root.querySelector('#j-'+dv);if(sec)dvToggle(sec);return}
     {const du=e.target.closest('[data-duo]');if(du){const i=du.dataset.duo;mySet('duo',i===''?null:DUOS[+i]);render();return}
-     const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);render();return}}
+     const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);render();return}
+     if(e.target.closest('[data-mygrad]')){const b=e.target.closest('[data-mygrad]');mySet('grad',!b.classList.contains('on'));render();return}
+     const eh=e.target.closest('.env-hd');if(eh){const c=eh.closest('.env-card'),o=c.classList.toggle('shut');eh.setAttribute('aria-expanded',String(!o));try{sessionStorage.setItem('ej-envc',o?'1':'0')}catch(_){}return}}
     const go=e.target.closest('[data-go],[data-home]');
     if(go&&go.dataset.home&&!go.classList.contains('out')){go.classList.remove('anim');go.removeAttribute('style');void go.offsetWidth;go.classList.add('out');let done=false;const fin=()=>{if(done)return;done=true;go.click()};go.addEventListener('animationend',fin,{once:true});setTimeout(fin,700);return}
     if(go){st.view=go.dataset.home?'home':go.dataset.go==='envies'?'envies':'prog';if(st.view==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut();const pb=root.querySelector('.pub');if(pb)pb.classList.remove('dayview')}if(st.view==='prog')st.animT=performance.now();if(opts.hashNav){if(st.view==='prog')history.pushState(null,'','#programme');else if(st.view==='envies')history.pushState(null,'','#envies');else history.pushState(null,'',location.pathname+location.search)}render();(root.closest('.realview')||document.scrollingElement).scrollTop=0;if(st.view==='prog'){onbMaybe();startDay()}if(opts.hashNav&&window.EJ_REFRESH)window.EJ_REFRESH();return}
@@ -3700,7 +3735,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.14';
+const APP_VERSION='v261201.15';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4804,7 +4839,7 @@ function renderSettings(main){ensureAppIcons();
         ${S.assets?`<label class="btn sm"><input type="file" accept="image/*" id="hbgup" hidden>${st.info.homeBg?'Changer':'Envoyer une photo'}</label>`:''}${st.info.homeBg?'<button class="btn sm ghost warn" id="hbgdel">Retirer</button>':''}</div>
       <label class="sw"><input type="checkbox" data-ib="forceHomeBg" ${st.info.forceHomeBg?'checked':''}> Imposer l'image de fond à tous les utilisateurs (l'image choisie dans « tes envies » est ignorée)</label>
       ${st.info.homeBg?`<label class="fld"><span>Visibilité de la photo : <b id="hbgv">${st.info.homeBgOp==null?25:st.info.homeBgOp} %</b></span><input type="range" id="hbgop" min="5" max="100" step="5" value="${st.info.homeBgOp==null?25:st.info.homeBgOp}"></label>`:''}
-      <h4 class="tsh">Intitulés des 4 boutons</h4>${[['horaires','tes envies'],['programme','le programme'],['informations','les informations'],['inscription','l\'inscription']].map(([k,l])=>`<label class="fld"><span>Bouton « ${l} »</span><input class="in" data-tile="${k}" value="${esc((st.info.homeTiles||{})[k]||'')}" placeholder="${esc(l)}"></label>`).join('')}<h4 class="tsh">Boutons de menu</h4>
+      <h4 class="tsh">Intitulés des 4 boutons</h4>${[['horaires','mes envies'],['programme','le programme'],['informations','les informations'],['inscription','l\'inscription']].map(([k,l])=>`<label class="fld"><span>Bouton « ${l} »</span><input class="in" data-tile="${k}" value="${esc((st.info.homeTiles||{})[k]||'')}" placeholder="${esc(l)}"></label>`).join('')}<h4 class="tsh">Boutons de menu</h4>
       <label class="fld"><span>Intensité de la couleur : <b id="tiv">${st.info.tileInt==null?100:st.info.tileInt} %</b></span><input type="range" id="tint" min="0" max="100" step="5" value="${st.info.tileInt==null?100:st.info.tileInt}"></label>
       <label class="fld"><span>Opacité des carrés : <b id="tov">${st.info.tileOp==null?48:st.info.tileOp} %</b> (plus bas = plus transparent)</span><input type="range" id="top" min="5" max="100" step="5" value="${st.info.tileOp==null?48:st.info.tileOp}"></label>
  <label class="fld"><span>Flou derrière les carrés : <b id="tblv">${st.info.tileBlur==null?1.5:st.info.tileBlur} px</b></span><input type="range" id="tblur" min="0" max="12" step="0.5" value="${st.info.tileBlur==null?1.5:st.info.tileBlur}"></label>
