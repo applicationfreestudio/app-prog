@@ -1228,7 +1228,11 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
 .pub.fview .pub-head .dvdate{cursor:pointer;transition:transform .12s ease-out}
-.pub.fview .pub-head .dvdate:active,.pub.fview .pub-head .dvdate.press{transform:scale(.93)}
+.pub.fview .pub-head .dvdate:active,.pub.fview .pub-head .dvdate.press{transform:scale(.96)}
+.hgrid .ht{transition:transform .12s ease-out}
+.hgrid .ht.on:active,.hgrid .ht.press{transform:scale(.96)}
+.badge.resa-l{text-decoration:none;color:inherit;cursor:pointer}
+.badge.resa-l .ia{margin-left:4px;opacity:.6;vertical-align:0}
 .ejmc,.ejmc *,.pub-head .dvdate,.pub-head .dvdate *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .ejmc{position:fixed;inset:0;z-index:60;background:rgba(20,19,23,0);transition:background .16s}
 .ejmc.on{background:rgba(20,19,23,.18)}
@@ -2212,7 +2216,7 @@ let AGES=[{id:'preados',label:'pré-ados'},{id:'ados',label:'ados'}];
 const agesOf=a=>{const L=Array.isArray(a.ages)?a.ages:a.publics&&a.publics!=='tous'?[a.publics]:[];return L.map(id=>(AGES.find(x=>x.id===id)||{}).label).filter(Boolean)};
 function badgesHTML(a){
   const b=[];const ag=agesOf(a);
-  if(a.booking&&a.booking.on)b.push(`<span class="badge"><span class="bi">📋</span>${esc(LBL.resa)}${a.booking.places?' : '+esc(a.booking.places)+' '+`<span class="plw" data-ab="${esc(LBL.places)}" data-full="${+a.booking.places===1?'place':'places'}">${esc(LBL.places)}</span>`:''}</span>`);
+  if(a.booking&&a.booking.on){const ru=RESA_URL;b.push(`<${ru?`a href="${esc(ru)}" target="_blank" rel="noopener noreferrer"`:'span'} class="badge${ru?' resa-l':''}"><span class="bi">📋</span>${esc(LBL.resa)}${a.booking.places?' : '+esc(a.booking.places)+' '+`<span class="plw" data-ab="${esc(LBL.places)}" data-full="${+a.booking.places===1?'place':'places'}">${esc(LBL.places)}</span>`:''}${ru?CHEV_SVG:''}</${ru?'a':'span'}>`)}
   if(ag.length)b.push(`<span class="badge age">${esc(ag.join(' · '))}</span>`);
   const nb=b.length;
   const pm=(a.price||{}).mode||'free', pr=resolveGrid(a.price||{});
@@ -2280,6 +2284,7 @@ function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
   <label class="ap-keep"><input type="checkbox" class="ap-kp"> Sauvegarder ces informations sur mon appareil</label>
   <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div></div>`}
 const AP_LS='ej-auth-form';
+const RESA_DEF='https://espacefamille.aiga.fr/index.html?dossier=11696191';window.EJ_RESA_DEF=RESA_DEF;
 const MAIL_RESA_DEF='La réservation est définitive quand celle-ci a été réglée sur le portail famille.';
 window.EJ_MAIL_RESA_DEF=MAIL_RESA_DEF;
 function apRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {ok:!!(p.querySelector('.ap-ok')||{}).checked,sig:v('sig'),parts:[...p.querySelectorAll('[data-k="part"]')].map(x=>x.value.trim()).filter(Boolean),mail:v('mail'),urg:v('urg')}}
@@ -2311,7 +2316,7 @@ function stayWhen(a,date){
 }
 const ACTS_REG={};
 const OPEN_CARDS=new Set(),CLOSED_CARDS=new Set();
-let ONB_FORCE=false,DVH_FORCE=false;function resetVisitor(){OPEN_CARDS.clear();CLOSED_CARDS.clear();ONB_FORCE=true;DVH_FORCE=true}let INSC_ITEMS=new Set(),INSC_URL='',UNFOLD_ALL=false,CARD_MODE='petite'; // cartes dépliées par le visiteur (clé : id|date)
+let ONB_FORCE=false,DVH_FORCE=false;function resetVisitor(){OPEN_CARDS.clear();CLOSED_CARDS.clear();ONB_FORCE=true;DVH_FORCE=true}let INSC_ITEMS=new Set(),INSC_URL='',RESA_URL='',UNFOLD_ALL=false,CARD_MODE='petite'; // cartes dépliées par le visiteur (clé : id|date)
 function cardHTML(a,opts){
   opts=opts||{};
   if(opts.date&&a.id)ACTS_REG[a.id]={a,date:opts.date};
@@ -2630,7 +2635,7 @@ function mountPublic(root,data,opts){
     if(!ks.length&&past.length)ks=past.slice(-7);
     const hidden=all.length-ks.length;
     const pastBtn=!opts.allDays&&!st.past&&hidden>0?`<button class="past-btn" data-past="1">Voir les jours passés (${hidden})</button>`:'';
-    setLabels(info.labels);UNFOLD_ALL=info.unfoldAll===true;{const nm=(info.name||'').trim();if(nm){const mt=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(mt)mt.content=nm}}INSC_URL=extUrl(info.inscUrl);INSC_ITEMS=new Set((info.inscItems||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'').toLowerCase()));CARD_MODE=info.cardMode==='demi'?'demi':'petite';
+    setLabels(info.labels);UNFOLD_ALL=info.unfoldAll===true;{const nm=(info.name||'').trim();if(nm){const mt=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(mt)mt.content=nm}}INSC_URL=extUrl(info.inscUrl);RESA_URL=info.resaUrl==null?RESA_DEF:extUrl(info.resaUrl);INSC_ITEMS=new Set((info.inscItems||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'').toLowerCase()));CARD_MODE=info.cardMode==='demi'?'demi':'petite';
     const thv=themeVars(info.theme)+';'+themeVars(info.themeClosed,'sh');
     const font=FONTS[info.font]?info.font:'Poppins';loadFont(font);
     const wm=info.watermark&&!opts.noAssets?`<img class="wm wm-${esc(info.wmStyle||'doux')}" src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.watermark)}" alt="" aria-hidden="true">`:'';
@@ -2850,6 +2855,7 @@ function mountPublic(root,data,opts){
           const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
+    if(e.target.closest('.card a[href]'))return;
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
       if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer vide l'autorisation";const sti=ab.querySelector('.ap-st');if(sti){sti.innerHTML=AP_DOC;sti.classList.add('apd');ab.insertBefore(sti,ab.firstChild)}apFill(pn);apLabel(pn);return}
       if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
@@ -3156,6 +3162,7 @@ function mountPublic(root,data,opts){
     root.addEventListener('pointercancel',()=>{clearTimeout(lpT);lpT=null;lpP=null;if(lpC){const c=lpC;lpOff();bubble(c)}},true);
     root.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
     root.addEventListener('contextmenu',e=>{const c=e.target.closest('.days .card');if(!c)return;e.preventDefault();if(e.pointerType==='touch'||lpC||lpP)return;if(Date.now()-lpAt>800)share(c)})}
+  root.addEventListener('click',e=>{const t=e.target.closest('.hgrid .ht.on');if(!t||t.dataset.pr)return;e.stopPropagation();e.preventDefault();t.classList.add('press');setTimeout(()=>{t.classList.remove('press');t.dataset.pr='1';t.click();delete t.dataset.pr},110)},true);
   // ---------- calendrier du mois (appui sur le cartouche calendrier du bandeau) ----------
   function fvGoDate(k){if(k<iso(new Date())&&!st.past){st.past=true;render()}
     // priorité : séjour couvrant ce jour, puis journée ouverte, puis fermeture, sinon la suivante
@@ -3649,7 +3656,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.7';
+const APP_VERSION='v261201.8';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4789,7 +4796,8 @@ function renderSettings(main){ensureAppIcons();
     ${fold('ages','Catégories de participants',`<p class="hint">Affichées en ruban bleu sur les cartes concernées. Aucune cochée sur une carte = tout public.</p>
       ${(st.info.ages||[]).map((g,i)=>`<div class="row" data-agi="${i}"><input class="in" data-agf="${i}" value="${esc(g.label)}" placeholder="ex. pré-ados, 11-14 ans…"><button class="ico" data-agdel="${i}" aria-label="Supprimer">✕</button></div>`).join('')}
       <button class="btn sm" id="agadd">＋ Catégorie</button>`,(st.info.ages||[]).length+' catégorie(s)')}
-    ${fold('inscription','Inscription',`<p class="hint">Les éléments « à prévoir » affichés en bouton se choisissent dans Paramétrage de l'affichage → Paramétrage du calendrier → Éléments à prévoir.</p>
+    ${fold('inscription','Inscription et réservation',`<label class="fld"><span>Lien de réservation (portail famille) : le cartouche « sur réservation » des cartes ouvre ce lien dans un nouvel onglet. Vide = cartouche non cliquable.</span><input class="in" data-if="resaUrl" placeholder="https://…" value="${esc(st.info.resaUrl==null?window.EJ_RESA_DEF:st.info.resaUrl)}"></label>
+<p class="hint">Les éléments « à prévoir » affichés en bouton se choisissent dans Paramétrage de l'affichage → Paramétrage du calendrier → Éléments à prévoir.</p>
       <label class="fld" ><span>Lien du bouton (temporaire, s'ouvre dans un nouvel onglet)</span><input class="in" data-if="inscUrl" placeholder="https://…" value="${esc(st.info.inscUrl||'')}"></label>
 `)}
     ${fold('autorisation','Autorisation parentale',`<p class="hint">Document à télécharger ou à pré-remplir depuis les cartes qui demandent une autorisation parentale.</p>
