@@ -775,6 +775,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .contact li{height:auto!important;min-height:0!important;position:static!important;display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35;color:#3E3B44}
 .contact li svg{flex:0 0 18px;margin-top:1px;color:#9A958E}
 .contact a{color:#141317;text-decoration:none;font-weight:500}
+.contact a.adr{font-weight:inherit;color:inherit}
 .contact .ctx{color:#6B6670;font-size:14px;margin:0}
 .ishome .pub-foot{padding-top:14px}
 
@@ -2540,9 +2541,14 @@ function mountPublic(root,data,opts){
     if(img&&!img.complete)img.addEventListener('load',go,{once:true});go()}
   window.addEventListener('resize',()=>requestAnimationFrame(knock));
   const hico=(k,z)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HICO[k]}</svg>`;
+  // adresse : ouvre l'application de cartes (Plans sur iPhone/iPad, choix de l'application sur Android, Google Maps ailleurs)
+  function mapUrl(adr){const q=encodeURIComponent(String(adr).replace(/\s+/g,' ').trim()),ua=navigator.userAgent||'';
+    if(/iPhone|iPad|iPod|Macintosh/.test(ua)&&('ontouchend' in document||/iPhone|iPad|iPod/.test(ua)))return 'https://maps.apple.com/?q='+q;
+    if(/Android/i.test(ua))return 'geo:0,0?q='+q;
+    return 'https://www.google.com/maps/search/?api=1&query='+q}
   function contactHTML(info){const c=info.contact||{},L=[];
     const ic=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    if(c.address)L.push(`<li>${ic('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>')}<span>${nlb(c.address)}</span></li>`);
+    if(c.address)L.push(`<li>${ic('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>')}<a class="adr" href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener noreferrer">${nlb(c.address)}</a></li>`);
     if(c.phone)L.push(`<li>${ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}<a href="tel:${esc(String(c.phone).replace(/[^+\d]/g,''))}">${esc(c.phone)}</a></li>`);
     if(c.email)L.push(`<li>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`);
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
@@ -3656,7 +3662,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.10';
+const APP_VERSION='v261201.11';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
