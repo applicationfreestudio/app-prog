@@ -968,7 +968,6 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .back-btn{position:relative!important;left:auto;top:auto;flex:0 0 auto;width:24px!important;height:40px;margin:0 -10px 0 -26px!important;transform:none;overflow:visible!important}
 .pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .back-btn.anim{animation:bkin .55s cubic-bezier(.45,0,.2,1) both}
 .pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .back-btn.out{animation:bkout .4s cubic-bezier(.45,0,.2,1) both}
-.pub-head .brand:has(>.back-btn.anim)>:not(.back-btn){animation:brin .55s cubic-bezier(.45,0,.2,1) both;animation-delay:inherit}
 .pub-head .brand:has(>.back-btn.out)>:not(.back-btn){animation:brout .4s cubic-bezier(.45,0,.2,1) both}
 @keyframes bkin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 @keyframes bkout{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-8px)}}
@@ -1232,6 +1231,8 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .pub.isinsc{min-height:0!important}
 .inscv{display:flex;flex-direction:column;height:calc(var(--apph,100dvh) - var(--hh,88px));position:relative;z-index:2}
 .insc-bar{flex:0 0 auto;text-align:right;padding:4px 14px}
+.pub.isenv .pub-head .brand small,.pub.isinsc .pub-head .brand small{font-size:17px!important}
+a.fs-btn.insc-ext{text-decoration:none}
 .insc-bar a{font:500 12.5px var(--pf);color:#77737d;text-decoration:none}
 .insc-fr{flex:1 1 auto;width:100%;border:0;background:#fff}
 .env-card{background:#fff;border-radius:16px;border:1px solid rgba(20,19,23,.06);box-shadow:0 1px 1px rgba(20,19,23,.04),0 6px 18px -8px rgba(20,19,23,.22);padding:0 16px 16px;position:relative;z-index:2;overflow:hidden}
@@ -2664,7 +2665,7 @@ function mountPublic(root,data,opts){
   function envIco(a,b){return `<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M32 6C17 6 6 16.5 6 30c0 12.5 10 22 22.5 22 3.6 0 5.5-2 5.5-4.6 0-1.4-.6-2.4-1.3-3.3-.7-.9-1.2-1.8-1.2-3 0-2.5 2-4.3 4.6-4.3H42c9 0 16-6.4 16-15.2C58 13.6 46.5 6 32 6z" fill="#fff" stroke="rgba(20,19,23,.18)" stroke-width="1.5"/><circle cx="19" cy="27" r="5.2" fill="${a}"/><circle cx="27" cy="16.5" r="5.2" fill="${b}"/><circle cx="40" cy="16.5" r="5.2" fill="${a}" opacity=".55"/><circle cx="48" cy="27" r="4.6" fill="${b}" opacity=".55"/></svg>`}
   // page « l'inscription » : formulaire affiché dans un cadre sous le bandeau
   function inscEmbed(u){try{const x=new URL(u);if(/(^|\.)docs\.google\.com$/.test(x.hostname)&&/\/forms\//.test(x.pathname))x.searchParams.set('embedded','true');return x.href}catch(e){return u}}
-  function inscHTML(){return INSC_URL?`<main class="inscv"><div class="insc-bar"><a href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer">ouvrir dans le navigateur ↗</a></div><iframe class="insc-fr" src="${esc(inscEmbed(INSC_URL))}" title="inscription" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe></main>`:'<main class="home"><p class="env-hint" style="text-align:center;margin-top:30px">L\'inscription arrive bientôt.</p></main>'}
+  function inscHTML(){return INSC_URL?`<main class="inscv"><iframe class="insc-fr" src="${esc(inscEmbed(INSC_URL))}" title="inscription" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe></main>`:'<main class="home"><p class="env-hint" style="text-align:center;margin-top:30px">L\'inscription arrive bientôt.</p></main>'}
   function balBg(v){const p=(+v+10)*5,a=Math.min(p,50),b=Math.max(p,50);return `background:linear-gradient(to right,#E3DED6 ${a}%,var(--caln,#700000) ${a}%,var(--caln,#700000) ${b}%,#E3DED6 ${b}%)`}
   function envSq(i,c){const h=hex2hsl(c);return `<div class="env-sq" data-sq="${i}" role="slider" aria-label="${i?'couleur des jours fermés':'couleur des jours ouverts'}"><i style="left:${(h[0]/360*100).toFixed(1)}%;top:${(100-h[2]).toFixed(1)}%;background:${c}"></i></div>`}
   function enviesHTML(info,base){const m=myTh(),sw=(a,b)=>`<span class="env-sw" style="--a:${a};--b:${b}"></span>`,d0=[(base.theme||{}).color||'#E1306C',(base.themeClosed||{}).color||'#141317'],lb=myBg();
@@ -2713,7 +2714,7 @@ function mountPublic(root,data,opts){
     return `<span class="logo">${esc(ini)}</span>`;
   }
   function headHTML(info,wm){
-    return `<header class="pub-head">${wm?wm.replace('class="wm ','class="wm wm-in '):''}<div class="brand">${opts.home&&st.view!=='home'&&!DIRECT?'<button class="back-btn'+(performance.now()-st.animT<950?' anim" style="animation-delay:'+((250-(performance.now()-st.animT))/1000).toFixed(3)+'s':'')+'" data-home="1" aria-label="Retour au menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}${logoHTML(info)}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(opts.home&&st.view==='envies'?'Mes envies':opts.home&&st.view==='insc'?'l\'inscription':opts.home&&st.view==='home'?(info.homeSub||'par la communauté de communes Val de Cher Controis'):(info.sub||'le Programme des animations'))}</small></div></div>${opts.home&&st.view==='home'?`<div class="hb">${opts.noFs?'':fsBtn()}</div>`:`<div class="hb">${opts.noFs?'':fsBtn()}</div>`}</header>`;
+    return `<header class="pub-head">${wm?wm.replace('class="wm ','class="wm wm-in '):''}<div class="brand">${opts.home&&st.view!=='home'&&!DIRECT?'<button class="back-btn'+(performance.now()-st.animT<950?' anim" style="animation-delay:'+((250-(performance.now()-st.animT))/1000).toFixed(3)+'s':'')+'" data-home="1" aria-label="Retour au menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}${logoHTML(info)}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(opts.home&&st.view==='envies'?'Mes envies':opts.home&&st.view==='insc'?'l\'inscription':opts.home&&st.view==='home'?(info.homeSub||'par la communauté de communes Val de Cher Controis'):(info.sub||'le Programme des animations'))}</small></div></div>${opts.home&&st.view==='home'?`<div class="hb">${opts.noFs?'':fsBtn()}</div>`:`<div class="hb">${opts.home&&st.view==='insc'&&INSC_URL?`<a class="fs-btn insc-ext" href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer" aria-label="ouvrir dans le navigateur" title="ouvrir dans le navigateur"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:''}${opts.noFs?'':fsBtn()}</div>`}</header>`;
   }
   function footHTML(info){
     const pl=(info.partners||[]).filter(Boolean);
@@ -3820,7 +3821,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.23';
+const APP_VERSION='v261201.24';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
