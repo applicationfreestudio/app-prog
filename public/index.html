@@ -1239,21 +1239,20 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .mc-w,.mc-g{display:grid;grid-template-columns:repeat(7,1fr)}
 .mc-w span{text-align:center;font:600 11.5px var(--pf);color:#9a95a0;padding:2px 0 6px}
 .mc-g{row-gap:4px}
-.mc-d,.mc-e{height:38px;border:0;background:none;padding:0;font:500 14.5px var(--pf);color:#C9C4CC;position:relative;cursor:pointer}
-.mc-d.has{color:var(--ink)}
-.mc-d.past{opacity:.55}
-.mc-d.vac{background:color-mix(in srgb,var(--caln,#700000) 13%,#fff);color:var(--caln,#700000)}
-.mc-d.vac.vs{border-top-left-radius:19px;border-bottom-left-radius:19px}
-.mc-d.vac.ve{border-top-right-radius:19px;border-bottom-right-radius:19px}
-.mc-d.shut{box-shadow:inset 0 1.5px 0 var(--shn,#065e00),inset 0 -1.5px 0 var(--shn,#065e00);color:var(--shn,#065e00)}
-.mc-d.shut.cs{box-shadow:inset 1.5px 1.5px 0 var(--shn,#065e00),inset 0 -1.5px 0 var(--shn,#065e00);border-top-left-radius:19px;border-bottom-left-radius:19px}
-.mc-d.shut.ce{box-shadow:inset -1.5px 1.5px 0 var(--shn,#065e00),inset 0 -1.5px 0 var(--shn,#065e00);border-top-right-radius:19px;border-bottom-right-radius:19px}
-.mc-d.shut.cs.ce{box-shadow:inset 0 0 0 1.5px var(--shn,#065e00)}
+.mc-d,.mc-e{height:38px;border:0;background:none;padding:0;font:500 14.5px var(--pf);color:var(--ink);position:relative;cursor:pointer}
+.mc-d.has{color:var(--caln,#700000);font-weight:600}
+.mc-d.past{opacity:.5}
+.mc-d.vac{--vb:var(--caln,#700000);box-shadow:inset 0 1.5px 0 var(--vb),inset 0 -1.5px 0 var(--vb);color:var(--caln,#700000)}
+.mc-d.vac.vs{box-shadow:inset 1.5px 1.5px 0 var(--vb),inset 0 -1.5px 0 var(--vb);border-top-left-radius:19px;border-bottom-left-radius:19px}
+.mc-d.vac.ve{box-shadow:inset -1.5px 1.5px 0 var(--vb),inset 0 -1.5px 0 var(--vb);border-top-right-radius:19px;border-bottom-right-radius:19px}
+.mc-d.vac.vs.ve{box-shadow:inset 0 0 0 1.5px var(--vb)}
+.mc-d.shut{color:var(--shn,#065e00);font-weight:600}
 .mc-d.today span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--caln,#700000);color:#fff;font-weight:700}
 .mc-l{display:flex;align-items:center;gap:6px;margin-top:10px;font:500 11.5px var(--pf);color:#77737d}
 .mc-l .lg-v,.mc-l .lg-c{display:inline-block;width:18px;height:10px;border-radius:5px}
-.mc-l .lg-v{background:color-mix(in srgb,var(--caln,#700000) 13%,#fff)}
-.mc-l .lg-c{margin-left:10px;box-shadow:inset 0 0 0 1.5px var(--shn,#065e00)}
+.mc-l .lg-v{box-shadow:inset 0 0 0 1.5px var(--caln,#700000)}
+.mc-l .lg-v{margin-left:10px}
+.mc-l b{font-weight:600;margin-right:-1px}.mc-l .lg-o{color:var(--caln,#700000)}.mc-l .lg-s{margin-left:10px;color:var(--shn,#065e00)}
 /* bandeau en vue défilée : le cartouche calendrier ne bouge pas, intitulé sur deux lignes en plus petit */
 .pub.fvdate .pub-head .brand{height:72px}
 .pub.fvdate .pub-head .brand small.sm2l{font-size:12px!important;line-height:1.15!important;margin-top:3px!important}
@@ -3153,14 +3152,16 @@ function mountPublic(root,data,opts){
   let mcY=0,mcM=0;
   function mcClose(){const m=root.querySelector('.ejmc');if(m){m.classList.remove('on');setTimeout(()=>m.remove(),160)}}
   function mcHTML(){const t=iso(new Date()),first=new Date(mcY,mcM,1),off=(first.getDay()+6)%7,nd=new Date(mcY,mcM+1,0).getDate(),P=((st.settings||{}).periods||[]).filter(q=>q.type==='vacances'&&q.start&&q.end);
-    const kOf=d=>mcY+'-'+String(mcM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),isV=k=>P.some(q=>k>=q.start&&k<=q.end),isC=k=>{const d=st.days[k];return !!(d&&d.closed)};
+    // jours avec une activité (y compris les jours couverts par un séjour) : ils restent « ouverts » même pendant une fermeture
+    const AD=new Set();Object.values(st.days).forEach(d=>{if(!d||!d.date)return;(d.slots||[]).forEach(sl=>(sl.acts||[]).forEach(a=>{let k=d.date;const e=a.endDate&&a.endDate>k?a.endDate:k;let n=0;while(k<=e&&n<60){AD.add(k);k=addDays(k,1);n++}}))});
+    const kOf=d=>mcY+'-'+String(mcM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),isC=k=>{const d=st.days[k];return !AD.has(k)&&!!(d&&d.closed)},isV=k=>!isC(k)&&P.some(q=>k>=q.start&&k<=q.end);
     let h='';for(let i=0;i<off;i++)h+='<span class="mc-e"></span>';
     for(let d=1;d<=nd;d++){const k=kOf(d),c=(off+d-1)%7,v=isV(k),cl=isC(k),pv=d>1&&isV(kOf(d-1))&&c>0,nv=d<nd&&isV(kOf(d+1))&&c<6,pc=d>1&&isC(kOf(d-1))&&c>0,nc=d<nd&&isC(kOf(d+1))&&c<6;
-      const cls=['mc-d',k===t?'today':'',st.days[k]&&!cl?'has':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
+      const cls=['mc-d',k===t?'today':'',!cl&&!v&&(c===2||c===5)?'has':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
       h+=`<button type="button" class="${cls}" data-mck="${k}"><span>${d}</span></button>`}
     return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent">‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant">›</button></div>
       <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>
-      <div class="mc-l"><span class="lg-v"></span>vacances scolaires<span class="lg-c"></span>fermé</div>`}
+      <div class="mc-l"><b class="lg-o">12</b>mercredi et samedi<b class="lg-s">12</b>fermé<span class="lg-v"></span>vacances scolaires</div>`}
   function mcOpen(){let m=root.querySelector('.ejmc');if(m){mcClose();return}const ref=fvCur||iso(new Date()),d=parse(ref);mcY=d.getFullYear();mcM=d.getMonth();
     m=document.createElement('div');m.className='ejmc';m.innerHTML=`<div class="mc-p">${mcHTML()}</div>`;(root.querySelector('.pub')||root).appendChild(m);
     const hd=root.querySelector('.pub-head');if(hd)m.style.setProperty('--mct',Math.round(hd.getBoundingClientRect().bottom+6)+'px');requestAnimationFrame(()=>m.classList.add('on'))}
@@ -3632,7 +3633,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.1';
+const APP_VERSION='v261201.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
