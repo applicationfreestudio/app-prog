@@ -1242,16 +1242,19 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .mc-d,.mc-e{height:38px;border:0;background:none;padding:0;font:500 14.5px var(--pf);color:var(--ink);position:relative;cursor:pointer}
 .mc-d.has{color:var(--caln,#700000);font-weight:600}
 .mc-d.past{opacity:.5}
-.mc-d.vac{--vb:var(--caln,#700000);box-shadow:inset 0 1.5px 0 var(--vb),inset 0 -1.5px 0 var(--vb);color:var(--caln,#700000)}
+.mc-d.vac{--vb:var(--caln,#700000);box-shadow:inset 0 1.5px 0 var(--vb),inset 0 -1.5px 0 var(--vb);color:var(--caln,#700000);font-weight:600}
 .mc-d.vac.vs{box-shadow:inset 1.5px 1.5px 0 var(--vb),inset 0 -1.5px 0 var(--vb);border-top-left-radius:19px;border-bottom-left-radius:19px}
 .mc-d.vac.ve{box-shadow:inset -1.5px 1.5px 0 var(--vb),inset 0 -1.5px 0 var(--vb);border-top-right-radius:19px;border-bottom-right-radius:19px}
 .mc-d.vac.vs.ve{box-shadow:inset 0 0 0 1.5px var(--vb)}
-.mc-d.shut{color:var(--shn,#065e00);font-weight:600}
+.mc-d.shut{background:color-mix(in srgb,var(--shn,#065e00) 45%,#fff);color:#fff;font-weight:600}
+.mc-d.shut.cs{border-top-left-radius:19px;border-bottom-left-radius:19px}
+.mc-d.shut.ce{border-top-right-radius:19px;border-bottom-right-radius:19px}
 .mc-d.today span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--caln,#700000);color:#fff;font-weight:700}
 .mc-l{display:flex;align-items:center;gap:6px;margin-top:10px;font:500 11.5px var(--pf);color:#77737d}
 .mc-l .lg-v,.mc-l .lg-c{display:inline-block;width:18px;height:10px;border-radius:5px}
 .mc-l .lg-v{box-shadow:inset 0 0 0 1.5px var(--caln,#700000)}
-.mc-l .lg-v{margin-left:10px}
+.mc-l .lg-o{margin-left:10px}
+.mc-l .lg-c{margin-left:10px;display:inline-block;width:18px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--shn,#065e00) 45%,#fff)}
 .mc-l b{font-weight:600;margin-right:-1px}.mc-l .lg-o{color:var(--caln,#700000)}.mc-l .lg-s{margin-left:10px;color:var(--shn,#065e00)}
 /* bandeau en vue défilée : le cartouche calendrier ne bouge pas, intitulé sur deux lignes en plus petit */
 .pub.fvdate .pub-head .brand{height:72px}
@@ -3154,14 +3157,16 @@ function mountPublic(root,data,opts){
   function mcHTML(){const t=iso(new Date()),first=new Date(mcY,mcM,1),off=(first.getDay()+6)%7,nd=new Date(mcY,mcM+1,0).getDate(),P=((st.settings||{}).periods||[]).filter(q=>q.type==='vacances'&&q.start&&q.end);
     // jours avec une activité (y compris les jours couverts par un séjour) : ils restent « ouverts » même pendant une fermeture
     const AD=new Set();Object.values(st.days).forEach(d=>{if(!d||!d.date)return;(d.slots||[]).forEach(sl=>(sl.acts||[]).forEach(a=>{let k=d.date;const e=a.endDate&&a.endDate>k?a.endDate:k;let n=0;while(k<=e&&n<60){AD.add(k);k=addDays(k,1);n++}}))});
-    const kOf=d=>mcY+'-'+String(mcM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),isC=k=>{const d=st.days[k];return !AD.has(k)&&!!(d&&d.closed)},isV=k=>!isC(k)&&P.some(q=>k>=q.start&&k<=q.end);
+    const kOf=d=>mcY+'-'+String(mcM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),inV=k=>P.some(q=>k>=q.start&&k<=q.end),wd=k=>{const x=dow(k);return x===2||x===5};
+    // priorités : 1) activité un mercredi, un samedi ou en vacances → ouvert encadré ; 2) activité un autre jour en période scolaire → ouvert sans encadré ;
+    // 3) structure fermée → pastille de fermeture ; sinon texte de base
+    const isV=k=>AD.has(k)&&(wd(k)||inV(k)),isO=k=>AD.has(k)&&!isV(k),isC=k=>{const d=st.days[k];return !AD.has(k)&&!!(d&&d.closed)};
     let h='';for(let i=0;i<off;i++)h+='<span class="mc-e"></span>';
     for(let d=1;d<=nd;d++){const k=kOf(d),c=(off+d-1)%7,v=isV(k),cl=isC(k),pv=d>1&&isV(kOf(d-1))&&c>0,nv=d<nd&&isV(kOf(d+1))&&c<6,pc=d>1&&isC(kOf(d-1))&&c>0,nc=d<nd&&isC(kOf(d+1))&&c<6;
-      const cls=['mc-d',k===t?'today':'',!cl&&!v&&(c===2||c===5)?'has':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
+      const cls=['mc-d',k===t?'today':'',isO(k)?'has':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
       h+=`<button type="button" class="${cls}" data-mck="${k}"><span>${d}</span></button>`}
     return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent">‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant">›</button></div>
-      <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>
-      <div class="mc-l"><b class="lg-o">12</b>mercredi et samedi<b class="lg-s">12</b>fermé<span class="lg-v"></span>vacances scolaires</div>`}
+      <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>`}
   function mcOpen(){let m=root.querySelector('.ejmc');if(m){mcClose();return}const ref=fvCur||iso(new Date()),d=parse(ref);mcY=d.getFullYear();mcM=d.getMonth();
     m=document.createElement('div');m.className='ejmc';m.innerHTML=`<div class="mc-p">${mcHTML()}</div>`;(root.querySelector('.pub')||root).appendChild(m);
     const hd=root.querySelector('.pub-head');if(hd)m.style.setProperty('--mct',Math.round(hd.getBoundingClientRect().bottom+6)+'px');requestAnimationFrame(()=>m.classList.add('on'))}
@@ -3633,7 +3638,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.2';
+const APP_VERSION='v261201.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
