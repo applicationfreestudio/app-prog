@@ -1260,6 +1260,13 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .env-o.adm::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#C9C4CC}
 .env-o.on{border-color:var(--caln,#700000);box-shadow:inset 0 0 0 1px var(--caln,#700000)}
 .env-sw{display:block;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 47%,#fff 47% 53%,var(--b) 53% 100%);box-shadow:0 0 0 1px rgba(20,19,23,.06)}
+.env-row{display:flex;align-items:flex-end;gap:12px;margin-top:12px}
+.env-row .env-rg{flex:1 1 auto;margin:0 2px 0}
+.env-row .env-tg{margin:0 0 -2px;flex:0 0 auto}
+.env-sep{border:0;border-top:1px solid #E3DED6;margin:18px 0 14px}
+.env-bw{display:flex;flex-direction:column;gap:5px}
+.env-rep{font:500 11.5px var(--pf);color:#77737d;text-align:center;text-decoration:underline;cursor:pointer}
+.env-rg input{touch-action:pan-x}
 .env-rg{display:flex;flex-direction:column;gap:4px;margin:12px 2px 0;font:500 13px var(--pf);color:#5d5864}
 .env-rg input{width:100%;accent-color:var(--caln,#700000)}
 .env-tg{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px 6px 8px;border:1.5px solid #ECE8E2;border-radius:999px;background:#fff;font:500 13px var(--pf);color:#5d5864;cursor:pointer}
@@ -2626,21 +2633,21 @@ function mountPublic(root,data,opts){
     const cur=m.duo||d0,it=m.int==null?100:+m.int,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
     const bgs=`<button class="env-b${m.bg==null?' on':''}" data-hbg="">${base.homeBg?`<img src="${hbgSrc(base.homeBg)}" alt="">`:''}<small>celle de l'espace jeunes</small></button>`
       +`<button class="env-b nobg${m.bg==='none'?' on':''}" data-hbg="none"><small>sans image</small></button>`
-      +(lb?`<button class="env-b${m.bg==='local'?' on':''}" data-hbg="local"><img src="${lb}" alt=""><small>ma photo</small></button>`:'')
-      +`<label class="env-b add"><input type="file" accept="image/*" class="env-file" hidden><b>+</b><small>${lb?'changer ma photo':'choisir une photo'}</small></label>`;
+      +(lb?`<div class="env-bw"><button class="env-b${m.bg==='local'?' on':''}" data-hbg="local"><img src="${lb}" alt=""><small>ma photo</small></button><label class="env-rep"><input type="file" accept="image/*" class="env-file" hidden>remplacer la photo</label></div>`
+        :`<label class="env-b add"><input type="file" accept="image/*" class="env-file" hidden><b>+</b><small>choisir une photo</small></label>`);
     const closed=sessionStorage.getItem('ej-envc')!=='0';
     return `<main class="home envies"><section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><span class="env-img">${envIco(tone(cur[0],it),tone(cur[1],it))}</span><span class="env-ht"><h2>mon thème</h2><small>Ça ne change que sur ton appareil.</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="env-bd">
-      <h3>couleurs : jours ouverts et jours fermés</h3>${base.forceTheme?'<p class="env-lock">En ce moment, l\'espace jeunes impose ses couleurs à tout le monde.</p>':''}
+      ${base.forceTheme?'<p class="env-lock">En ce moment, l\'espace jeunes impose ses couleurs à tout le monde.</p>':''}
       <div class="${base.forceTheme?'lock':''}"><div class="env-pv">
-        <label class="env-pk"><input type="color" value="${esc(cur[0])}" data-myc="0"><span>ouvert</span></label>
+        <label class="env-pk"><input type="color" value="${esc(cur[0])}" data-myc="0" aria-label="couleur des jours ouverts"></label>
         <div class="env-cals"><div class="cal-ico env-cal" data-pv="0" style="${themeVars({color:tone(cur[0],it),style:gr?'gr':'fr'})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()}</div><div class="w">${DAYS_S[dow(iso(new Date()))]}</div></div>
-          <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:tone(cur[1],it),style:gr?'gr':'fr'})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">fermé</div></div></div>
-        <label class="env-pk"><input type="color" value="${esc(cur[1])}" data-myc="1"><span>fermé</span></label></div>
+          <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:tone(cur[1],it),style:gr?'gr':'fr'})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">${DAYS_S[(dow(iso(new Date()))+1)%7]}</div></div></div>
+        <label class="env-pk"><input type="color" value="${esc(cur[1])}" data-myc="1" aria-label="couleur des jours fermés"></label></div>
         ${m.duo?'<button type="button" class="env-reset" data-duo="">revenir aux couleurs de l\'espace jeunes</button>':''}
-      <label class="env-rg"><span>intensité <b>${it} %</b></span><input type="range" min="40" max="100" step="5" value="${it}" data-myint></label>
-      <button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button></div>
-      <h3>image de fond de l'accueil</h3>${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
+      <div class="env-row"><label class="env-rg"><span>intensité <b>${it} %</b></span><input type="range" min="40" max="100" step="5" value="${it}" data-myint></label>
+      <button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button></div></div>
+      <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
       <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs">${bgs}</div>
       <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label>
       <p class="env-hint">Ton image reste sur ton appareil, elle n'est envoyée nulle part.</p></div></div></section></main>`}
@@ -2915,7 +2922,7 @@ function mountPublic(root,data,opts){
   }
   {const sv=()=>document.documentElement.style.setProperty('--apph',Math.round((window.visualViewport?visualViewport.height:innerHeight))+'px');sv();
     (window.visualViewport||window).addEventListener('resize',sv);window.addEventListener('resize',sv);document.addEventListener('fullscreenchange',()=>setTimeout(sv,60))}
-  root.addEventListener('touchmove',e=>{if(root.querySelector('.pub.ishome'))e.preventDefault()},{passive:false});
+  root.addEventListener('touchmove',e=>{if(st.view==='home'&&root.querySelector('.pub.ishome')&&!(e.target.closest&&e.target.closest('input')))e.preventDefault()},{passive:false});
   // l'animation d'arrivée du chevron ne doit jouer qu'une fois (sinon le logo / la date rejouent leur glissement à chaque remplacement)
   root.addEventListener('animationend',e=>{const t=e.target;if(t.classList&&t.classList.contains('back-btn')&&t.classList.contains('anim')){t.classList.remove('anim');t.removeAttribute('style')}});
   root.addEventListener('click',e=>{
@@ -3763,7 +3770,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.17';
+const APP_VERSION='v261201.18';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
