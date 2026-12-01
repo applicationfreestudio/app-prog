@@ -1229,16 +1229,27 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
 .hgrid a.ht{text-decoration:none;color:inherit}
-.env-card{background:#fff;border-radius:18px;box-shadow:0 10px 26px -16px rgba(20,19,23,.35),0 0 0 1px rgba(20,19,23,.05);padding:6px 16px 16px;position:relative;z-index:2}
-.env-hd{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 0 6px;border:0;background:none;cursor:pointer;color:var(--ink)}
-.env-hd h2{margin:0;font:700 20px var(--pf)}
-.env-chev{color:#9a95a0;transition:transform .2s}
-.env-card.shut .env-chev{transform:rotate(-90deg)}
+.env-card{background:#fff;border-radius:18px;box-shadow:0 10px 26px -16px rgba(20,19,23,.35),0 0 0 1px rgba(20,19,23,.05);padding:0 16px 16px;position:relative;z-index:2;overflow:hidden}
+.env-hd{display:grid;grid-template-columns:80px minmax(0,1fr) 30px;align-items:center;gap:14px;width:calc(100% + 32px);margin:0 -16px;padding:0 16px 0 0;border:0;background:none;cursor:pointer;color:var(--ink);text-align:left}
+.env-img{display:grid;place-items:center;width:80px;height:80px;background:color-mix(in srgb,var(--caln,#700000) 12%,#fff);border-bottom-right-radius:16px}
+.env-card.shut .env-img{border-bottom-right-radius:0}
+.env-ht h2{margin:0;font:700 19px var(--pf)}
+.env-ht small{display:block;margin-top:2px;font:400 13px var(--pf);color:#77737d}
+.env-chev{color:#9a95a0;transition:transform .2s;transform:rotate(180deg)}
+.env-card.shut .env-chev{transform:none}
+.env-card.shut{padding-bottom:0}
 .env-card.shut .env-bd{display:none}
 .env-card h3{margin:16px 0 8px;font:600 14px var(--pf);color:#5d5864}
 .env-hint{margin:2px 0 0;font-size:13px;color:#77737d;line-height:1.35}
 .env-lock{margin:-2px 0 8px;font-size:12.5px;color:#77737d}
 .lock{opacity:.4;pointer-events:none}
+.env-pv{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 2px}
+.env-cals{display:flex;gap:12px}
+.env-cal{width:64px!important;position:static!important;margin:0!important}
+.env-pk{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 11.5px var(--pf);color:#77737d;cursor:pointer}
+.env-pk input{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.env-pk input::-webkit-color-swatch-wrapper{padding:0}.env-pk input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #DCD6DF}
+.env-reset{display:block;margin:8px auto 0;padding:4px 10px;border:0;background:none;font:500 12.5px var(--pf);color:#77737d;text-decoration:underline;cursor:pointer}
 .env-duos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .env-o{position:relative;display:grid;place-items:center;padding:8px 0;border:1.5px solid #ECE8E2;border-radius:12px;background:#fff;cursor:pointer}
 .env-o.adm::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#C9C4CC}
@@ -2600,18 +2611,25 @@ function mountPublic(root,data,opts){
     if(tO){const d=m.duo||[(info.theme||{}).color||'#E1306C',(info.themeClosed||{}).color||'#141317'],it=m.int==null?100:+m.int,sty=(t,g)=>g==null?((t||{}).style||'gr'):(g?'gr':'fr');
       o.theme={color:tone(d[0],it),style:sty(info.theme,m.grad)};o.themeClosed={color:tone(d[1],it),style:sty(info.themeClosed,m.grad)}}
     if(bO){if(m.bg==='none')o.homeBg='';else if(m.bg==='local'){const v=myBg();if(v)o.homeBg=v}if(m.bgOp!=null)o.homeBgOp=+m.bgOp}return o}
+  // logo de « mon thème » : palette de peintre aux couleurs choisies
+  function envIco(a,b){return `<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><path d="M32 6C17 6 6 16.5 6 30c0 12.5 10 22 22.5 22 3.6 0 5.5-2 5.5-4.6 0-1.4-.6-2.4-1.3-3.3-.7-.9-1.2-1.8-1.2-3 0-2.5 2-4.3 4.6-4.3H42c9 0 16-6.4 16-15.2C58 13.6 46.5 6 32 6z" fill="#fff" stroke="rgba(20,19,23,.18)" stroke-width="1.5"/><circle cx="19" cy="27" r="5.2" fill="${a}"/><circle cx="27" cy="16.5" r="5.2" fill="${b}"/><circle cx="40" cy="16.5" r="5.2" fill="${a}" opacity=".55"/><circle cx="48" cy="27" r="4.6" fill="${b}" opacity=".55"/></svg>`}
   function enviesHTML(info,base){const m=myTh(),sw=(a,b)=>`<span class="env-sw" style="--a:${a};--b:${b}"></span>`,d0=[(base.theme||{}).color||'#E1306C',(base.themeClosed||{}).color||'#141317'],lb=myBg();
     const duos=[`<button class="env-o adm${m.duo?'':' on'}" data-duo="" title="couleurs de l'espace jeunes">${sw(d0[0],d0[1])}</button>`].concat(DUOS.map(([a,b],i)=>{const on=m.duo&&m.duo[0]===a&&m.duo[1]===b;return `<button class="env-o${on?' on':''}" data-duo="${on?'':i}">${sw(a,b)}</button>`})).join('');
-    const it=m.int==null?100:+m.int,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
+    const cur=m.duo||d0,it=m.int==null?100:+m.int,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
     const bgs=`<button class="env-b${m.bg==null?' on':''}" data-hbg="">${base.homeBg?`<img src="${hbgSrc(base.homeBg)}" alt="">`:''}<small>celle de l'espace jeunes</small></button>`
       +`<button class="env-b nobg${m.bg==='none'?' on':''}" data-hbg="none"><small>sans image</small></button>`
       +(lb?`<button class="env-b${m.bg==='local'?' on':''}" data-hbg="local"><img src="${lb}" alt=""><small>ma photo</small></button>`:'')
       +`<label class="env-b add"><input type="file" accept="image/*" class="env-file" hidden><b>+</b><small>${lb?'changer ma photo':'choisir une photo'}</small></label>`;
-    const closed=sessionStorage.getItem('ej-envc')==='1';
-    return `<main class="home envies"><section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><h2>mon thème</h2><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="env-bd"><p class="env-hint">Ça ne change que sur ton appareil.</p>
+    const closed=sessionStorage.getItem('ej-envc')!=='0';
+    return `<main class="home envies"><section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><span class="env-img">${envIco(tone(cur[0],it),tone(cur[1],it))}</span><span class="env-ht"><h2>mon thème</h2><small>Ça ne change que sur ton appareil.</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="env-bd">
       <h3>couleurs : jours ouverts et jours fermés</h3>${base.forceTheme?'<p class="env-lock">En ce moment, l\'espace jeunes impose ses couleurs à tout le monde.</p>':''}
-      <div class="${base.forceTheme?'lock':''}"><div class="env-duos">${duos}</div>
+      <div class="${base.forceTheme?'lock':''}"><div class="env-pv">
+        <label class="env-pk"><input type="color" value="${esc(cur[0])}" data-myc="0"><span>ouvert</span></label>
+        <div class="env-cals"><div class="cal-ico env-cal" data-pv="0" style="${themeVars({color:tone(cur[0],it),style:gr?'gr':'fr'})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()}</div><div class="w">${DAYS_S[dow(iso(new Date()))]}</div></div>
+          <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:tone(cur[1],it),style:gr?'gr':'fr'})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">fermé</div></div></div>
+        <label class="env-pk"><input type="color" value="${esc(cur[1])}" data-myc="1"><span>fermé</span></label></div>
+        ${m.duo?'<button type="button" class="env-reset" data-duo="">revenir aux couleurs de l\'espace jeunes</button>':''}
       <label class="env-rg"><span>intensité <b>${it} %</b></span><input type="range" min="40" max="100" step="5" value="${it}" data-myint></label>
       <button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button></div>
       <h3>image de fond de l'accueil</h3>${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
@@ -2619,6 +2637,8 @@ function mountPublic(root,data,opts){
       <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label>
       <p class="env-hint">Ton image reste sur ton appareil, elle n'est envoyée nulle part.</p></div></div></section></main>`}
   function envBind(){const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
+    root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
+      c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=window.scrollY;mySet('duo',a);render();window.scrollTo(0,y)}});
     root.querySelectorAll('[data-myint],[data-mybgop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %'};r.onchange=()=>{const y=window.scrollY;mySet(r.dataset.myint!=null?'int':'bgOp',+r.value);render();window.scrollTo(0,y)}})}
   // photo locale réduite (pour tenir dans la mémoire du navigateur)
   async function envPhoto(f){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
@@ -2631,7 +2651,7 @@ function mountPublic(root,data,opts){
     return `<span class="logo">${esc(ini)}</span>`;
   }
   function headHTML(info,wm){
-    return `<header class="pub-head">${wm?wm.replace('class="wm ','class="wm wm-in '):''}<div class="brand">${opts.home&&st.view!=='home'&&!DIRECT?'<button class="back-btn'+(performance.now()-st.animT<950?' anim" style="animation-delay:'+((250-(performance.now()-st.animT))/1000).toFixed(3)+'s':'')+'" data-home="1" aria-label="Retour au menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}${logoHTML(info)}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(opts.home&&st.view==='home'?(info.homeSub||'par la communauté de communes Val de Cher Controis'):(info.sub||'le Programme des animations'))}</small></div></div>${opts.home&&st.view==='home'?`<div class="hb">${opts.noFs?'':fsBtn()}</div>`:`<div class="hb">${opts.noFs?'':fsBtn()}</div>`}</header>`;
+    return `<header class="pub-head">${wm?wm.replace('class="wm ','class="wm wm-in '):''}<div class="brand">${opts.home&&st.view!=='home'&&!DIRECT?'<button class="back-btn'+(performance.now()-st.animT<950?' anim" style="animation-delay:'+((250-(performance.now()-st.animT))/1000).toFixed(3)+'s':'')+'" data-home="1" aria-label="Retour au menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}${logoHTML(info)}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(opts.home&&st.view==='envies'?'mes envies':opts.home&&st.view==='home'?(info.homeSub||'par la communauté de communes Val de Cher Controis'):(info.sub||'le Programme des animations'))}</small></div></div>${opts.home&&st.view==='home'?`<div class="hb">${opts.noFs?'':fsBtn()}</div>`:`<div class="hb">${opts.noFs?'':fsBtn()}</div>`}</header>`;
   }
   function footHTML(info){
     const pl=(info.partners||[]).filter(Boolean);
@@ -3735,7 +3755,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.15';
+const APP_VERSION='v261201.16';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
