@@ -2314,7 +2314,7 @@ let AGES=[{id:'preados',label:'pré-ados'},{id:'ados',label:'ados'}];
 const agesOf=a=>{const L=Array.isArray(a.ages)?a.ages:a.publics&&a.publics!=='tous'?[a.publics]:[];return L.map(id=>(AGES.find(x=>x.id===id)||{}).label).filter(Boolean)};
 function badgesHTML(a){
   const b=[];const ag=agesOf(a);
-  if(a.booking&&a.booking.on){const ru=RESA_URL;b.push(`<${ru?(INAPP?`a href="#reservation" data-go="resa"`:`a href="${esc(ru)}" target="_blank" rel="noopener noreferrer"`):'span'} class="badge${ru?' resa-l':''}">${esc(LBL.resa)}${a.booking.places?' : '+esc(a.booking.places)+' '+`<span class="plw" data-ab="${esc(LBL.places)}" data-full="${+a.booking.places===1?'place':'places'}">${esc(LBL.places)}</span>`:''}${ru?CHEV_SVG:''}</${ru?'a':'span'}>`)}
+  if(a.booking&&a.booking.on){const ru=RESA_URL;b.push(`<${ru?`a href="${esc(ru)}" target="_blank" rel="noopener noreferrer"`:'span'} class="badge${ru?' resa-l':''}">${esc(LBL.resa)}${a.booking.places?' : '+esc(a.booking.places)+' '+`<span class="plw" data-ab="${esc(LBL.places)}" data-full="${+a.booking.places===1?'place':'places'}">${esc(LBL.places)}</span>`:''}${ru?CHEV_SVG:''}</${ru?'a':'span'}>`)}
   if(ag.length)b.push(`<span class="badge age">${esc(ag.join(' · '))}</span>`);
   const nb=b.length;
   const pm=(a.price||{}).mode||'free', pr=resolveGrid(a.price||{});
@@ -3835,7 +3835,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.29';
+const APP_VERSION='v261201.30';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
