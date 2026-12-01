@@ -72,8 +72,8 @@ export async function handleApi(request, env) {
     if (route === 'appicon') {
       const size = ['180', '192', '512'].includes(seg[1]) ? seg[1] : '192';
       if (ai[size] && ai.src === info.logo) {
-        const r = await env.DB.prepare('SELECT type, data FROM images WHERE id = ?1').bind(ai[size]).first();
-        if (r) return new Response(Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), { headers: { 'content-type': r.type, 'cache-control': 'public, max-age=3600' } });
+        const r = await serveImg(env, ai[size]);
+        if (r.status === 200) return r;
       }
       return env.ASSETS.fetch(new Request(new URL('/icons/icon-' + size + '.png', request.url)));
     }
@@ -83,12 +83,7 @@ export async function handleApi(request, env) {
       icons: [{ src: '/api/appicon/192', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/api/appicon/512', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/api/appicon/512', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
     return new Response(JSON.stringify(man), { headers: { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-cache' } });
   }
-  if (route === 'img' && m === 'GET' && seg[1]) {
-    const r = await env.DB.prepare('SELECT type, data FROM images WHERE id = ?1').bind(seg[1]).first();
-    if (!r) return new Response('Introuvable', { status: 404 });
-    const bin = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
-    return new Response(bin, { headers: { 'content-type': r.type, 'cache-control': 'public, max-age=31536000, immutable' } });
-  }
+  if (route === 'img' && m === 'GET' && seg[1]) return serveImg(env, seg[1]);
   if (route === 'health') {
     // diagnostic : noms des variables présentes (jamais leurs valeurs)
     return json({ app: 'app-prog', ok: true, db: !!env.DB, token: !!env.APP_TOKEN, variables: Object.keys(env).filter(k => !['ASSETS', 'DB'].includes(k)) }, 200, { 'cache-control': 'no-store' });
@@ -159,6 +154,7 @@ export async function handleApi(request, env) {
       if (JSON.stringify(st).includes(id)) return bad('Image utilisée : suppression impossible.', 409);
     }
     await env.DB.prepare('DELETE FROM images WHERE id = ?1').bind(id).run();
+    if (env.IMG) { try { await env.IMG.delete(id); } catch (e) {} }
     return json({ ok: true });
   }
   if (route === 'backup' && m === 'GET') {
@@ -177,4 +173,24 @@ export async function handleApi(request, env) {
     return json({ ok: true, restored: docs.length });
   }
   return bad('Route inconnue.', 404);
+}
+
+// ----- Images : copie dans R2 (servie sans calcul), la base D1 reste la référence -----
+// Première demande d'une image : décodage depuis D1 puis copie dans R2 ; ensuite, lecture directe dans R2.
+function b64ToBytes(b64) {
+  if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(b64);
+  const s = atob(b64), n = s.length, u = new Uint8Array(n);
+  for (let i = 0; i < n; i++) u[i] = s.charCodeAt(i);
+  return u;
+}
+async function serveImg(env, id) {
+  const H = t => ({ 'content-type': t || 'application/octet-stream', 'cache-control': 'public, max-age=31536000, immutable' });
+  if (env.IMG) {
+    try { const o = await env.IMG.get(id); if (o) return new Response(o.body, { headers: H(o.httpMetadata && o.httpMetadata.contentType) }); } catch (e) {}
+  }
+  const r = await env.DB.prepare('SELECT type, data FROM images WHERE id = ?1').bind(id).first();
+  if (!r) return new Response('Introuvable', { status: 404 });
+  const bin = b64ToBytes(r.data);
+  if (env.IMG) { try { await env.IMG.put(id, bin, { httpMetadata: { contentType: r.type } }); } catch (e) {} }
+  return new Response(bin, { headers: H(r.type) });
 }

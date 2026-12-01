@@ -1227,7 +1227,8 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card .bbrow>.bring{flex:1 1 auto;min-width:0;margin:0!important}
 .card .bbrow.nolbl .bring>.em,.card .bbrow.nolbl .bring b{display:none}
 .insc-btn[href],.insc-btn.auth-btn{cursor:pointer}
-.pub.fview .pub-head .dvdate{cursor:pointer}
+.pub.fview .pub-head .dvdate{cursor:pointer;transition:transform .12s ease-out}
+.pub.fview .pub-head .dvdate:active,.pub.fview .pub-head .dvdate.press{transform:scale(.93)}
 .ejmc,.ejmc *,.pub-head .dvdate,.pub-head .dvdate *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .ejmc{position:fixed;inset:0;z-index:60;background:rgba(20,19,23,0);transition:background .16s}
 .ejmc.on{background:rgba(20,19,23,.18)}
@@ -3181,7 +3182,7 @@ function mountPublic(root,data,opts){
     m=document.createElement('div');m.className='ejmc';m.innerHTML=`<div class="mc-p">${mcHTML()}</div>`;(root.querySelector('.pub')||root).appendChild(m);
     const hd=root.querySelector('.pub-head');if(hd)m.style.setProperty('--mct',Math.round(hd.getBoundingClientRect().bottom+6)+'px');requestAnimationFrame(()=>m.classList.add('on'))}
   function mcGo(n){const m=root.querySelector('.ejmc .mc-p');if(!m)return;{const b=m.querySelector(`[data-mcn="${n}"]`);if(b&&b.disabled)return}mcM+=n;if(mcM<0){mcM=11;mcY--}if(mcM>11){mcM=0;mcY++}m.innerHTML=mcHTML();const g=m.querySelector('.mc-g');g.animate([{transform:`translateX(${n*40}px)`,opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})}
-  root.addEventListener('click',e=>{const dc=e.target.closest('.pub.fview .pub-head .dvdate');if(dc){e.stopPropagation();e.preventDefault();mcOpen();return}
+  root.addEventListener('click',e=>{const dc=e.target.closest('.pub.fview .pub-head .dvdate');if(dc){e.stopPropagation();e.preventDefault();dc.classList.add('press');setTimeout(()=>{dc.classList.remove('press');mcOpen()},110);return}
     const m=e.target.closest('.ejmc');if(!m){if(root.querySelector('.ejmc.on'))mcClose();return}
     e.stopPropagation();const nv=e.target.closest('[data-mcn]');if(nv){mcGo(+nv.dataset.mcn);return}
     const dk=e.target.closest('[data-mck]');if(dk){mcClose();fvGoDate(dk.dataset.mck);return}
@@ -3648,7 +3649,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261201.6';
+const APP_VERSION='v261201.7';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
