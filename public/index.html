@@ -1391,6 +1391,16 @@ a.fs-btn.insc-ext{text-decoration:none}
 .ap-st.apd svg{opacity:.5;transition:opacity .2s}
 .busy .ap-st.apd svg{opacity:.75;animation:apflip .9s linear infinite}
 .done .ap-st.apd svg{opacity:1}
+.auth-btn.apo .ap-st{display:none}
+.authp .ap-btns{align-items:center}
+.ap-num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.6px solid currentColor;margin-right:7px;flex:0 0 auto;font:700 11px/1 var(--pf)}
+.ap-num b,.ap-num i{font:inherit;font-style:normal;grid-area:1/1}.ap-num i{display:none}
+.ap-go.done .ap-num b{display:none}.ap-go.done .ap-num i{display:block}
+.ap-arr{display:inline-flex;color:#9a94a0;flex:0 0 auto}
+.authp .ap-btns{gap:4px!important}
+.authp .ap-btns .ap-go{padding:7px 9px!important;font-size:min(13.5px,calc((100vw - 190px) / 15))!important}
+.authp .ap-btns .ap-num{margin-right:5px}
+.authp .ap-arr svg{width:15px;height:15px}
 @keyframes apflip{to{transform:rotateY(360deg)}}
 .authp .ap-go .ap-st.apd{margin:0 6px 0 0}
 .ap-st svg{margin:0!important;display:block}
@@ -2383,7 +2393,7 @@ function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
     <form class="ap-f" autocomplete="on" onsubmit="return false"><input class="ap-in" data-k="urg" name="tel" type="tel" inputmode="tel" placeholder="Contact téléphonique" autocomplete="tel">
     <input class="ap-in" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" required autocomplete="email"></form></div>
   <label class="ap-chk"><input type="checkbox" class="ap-ok"> ${esc((LBL.authShort||'').trim()||"J'ai bien pris note des conditions d'organisation")}</label>
-  <div class="ap-btns"><button type="button" class="ap-go" data-apgen="fill" disabled><span class="ap-st apd">${AP_DOC}</span><span class="ap-lbl">générer le PDF</span></button><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><svg class="ap-doc" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span class="ap-lbl">envoyer par mail</span></button></div>
+  <div class="ap-btns"><button type="button" class="ap-go" data-apgen="fill" disabled><span class="ap-st ap-num" aria-hidden="true"><b>1</b><i>✓</i></span><span class="ap-lbl">générer le PDF</span></button><span class="ap-arr" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg></span><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><span class="ap-st ap-num" aria-hidden="true"><b>2</b><i>✓</i></span><span class="ap-lbl">envoyer par mail</span></button></div>
   <label class="ap-keep"><input type="checkbox" class="ap-kp"> Sauvegarder ces informations sur mon appareil</label>
   <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div></div>`}
 const AP_LS='ej-auth-form';
@@ -2401,7 +2411,7 @@ function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelector
   p.hidden=true;p.classList.remove('apc');{const t=p.querySelector('.ap-t');if(t)t.setAttribute('aria-expanded','true')}const c=p.closest('.card'),ab=c&&c.querySelector('.auth-btn[data-auth="'+CSS.escape(p.dataset.ap)+'"]');
   if(ab){ab.classList.remove('apo','done','busy');const l=ab.querySelector('.ap-l'),st=ab.querySelector('.ap-st');if(l)l.textContent="l'autorisation parentale";if(st){st.classList.remove('apd');st.innerHTML=CHEV_SVG;ab.appendChild(st)}}}
 function apLabel(p){const d=apRead(p),ok=!!(d.sig&&d.parts.length&&d.urg&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail)&&d.ok),k=JSON.stringify(d);
-  p.querySelector('.ap-go[data-apgen]').disabled=!ok;p.querySelector('.ap-mail').disabled=!(ok&&p.dataset.gen===k)}
+  const g=p.querySelector('.ap-go[data-apgen]');g.disabled=!ok;g.classList.toggle('done',!!(ok&&p.dataset.gen===k));p.querySelector('.ap-mail').disabled=!(ok&&p.dataset.gen===k)}
 function extUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');return /^https?:\/\/[^\s]+$/i.test(v)?v:''}
 function needsAuth(a){return !!(a.auth||(a.bring||[]).some(x=>AUTH_RE.test(x)))}
 // date adaptative : niveau 0 « mercredi 23 décembre 2026 », 1 sans l'année, 2 « mercredi 23.12 », 3 « mer. 23.12 »
@@ -3024,7 +3034,7 @@ function mountPublic(root,data,opts){
       const tg=e.target.closest('.ap-t');if(tg){const o=!apn.classList.contains('apc');apn.classList.toggle('apc',o);tg.setAttribute('aria-expanded',String(!o));return}
       const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')&&!g.disabled){const id=apn.dataset.ap;
         const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked||!apn.querySelector('.ap-del').hidden){localStorage.setItem(AP_LS,JSON.stringify(fd));apSaved(apn,true)}else localStorage.removeItem(AP_LS)}catch(_){}
-        authPDF(id,g,fd).then(ok=>{if(ok){apn.dataset.gen=JSON.stringify(fd);const l=g.querySelector('.ap-lbl');if(l)l.textContent='re-générer le PDF';apLabel(apn)}})}
+        authPDF(id,g,fd).then(ok=>{if(ok){apn.dataset.gen=JSON.stringify(fd);apLabel(apn)}})}
       const mb=e.target.closest('[data-apmail]');if(mb&&!mb.disabled){const id=apn.dataset.ap,fd=apRead(apn);{const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.authMailTo||'').trim()||((I.contact||{}).email||'')).trim();
           const lo=x=>fmtLong(x).toLowerCase(),yr=x=>parse(x).getFullYear(),d0=reg.date,d1=d0&&spanOf(a)==='multi'&&a.endDate&&a.endDate>d0?a.endDate:d0;
           const per=!d0?'':d1===d0?'le '+lo(d0)+' '+yr(d0):(d0.slice(0,7)===d1.slice(0,7)?'du '+lo(d0).replace(/\s+\S+$/,''):'du '+lo(d0)+(yr(d0)!==yr(d1)?' '+yr(d0):''))+' au '+lo(d1)+' '+yr(d1);
@@ -3042,7 +3052,7 @@ function mountPublic(root,data,opts){
       return}
     if(e.target.closest('.card a[href]'))return;
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
-      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer vide l'autorisation";const sti=ab.querySelector('.ap-st');if(sti){sti.innerHTML=AP_DOC;sti.classList.add('apd');ab.insertBefore(sti,ab.firstChild)}apFill(pn);apLabel(pn);return}
+      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer l'autorisation vide";apFill(pn);apLabel(pn);return}
       if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
     const t=e.target.closest('[data-info],[data-close],[data-past]');
     if(!t){const c=e.target.closest('.card');if(!c||c.closest('.zoom-bg'))return;
@@ -3095,7 +3105,7 @@ function mountPublic(root,data,opts){
   async function authPDF(id,btn,fd){fd=fd||{};
     const reg=ACTS_REG[id];if(!reg)return;
     const {a,date}=reg, info=(st.settings&&st.settings.info)||{};
-    const t0=performance.now(),old=btn.innerHTML,stI=btn.querySelector('.ap-st');if(stI){btn.classList.add('busy');btn.classList.remove('done')}else btn.textContent='…';let okDone=false;
+    const t0=performance.now(),old=btn.innerHTML,stI=btn.querySelector('.ap-st'),lb=btn.querySelector('.ap-l,.ap-lbl'),lbO=lb&&lb.textContent;if(stI){btn.classList.add('busy');btn.classList.remove('done');if(lb)lb.textContent='création…'}else btn.textContent='…';let okDone=false;
     const base=window.EJ_ASSET_BASE||'/_blob/';
     const font=FONTS[info.font]?info.font:'Poppins';
     const box=document.createElement('div');
@@ -3124,7 +3134,7 @@ function mountPublic(root,data,opts){
       {const w=900-(performance.now()-t0);if(stI&&w>0)await new Promise(r=>setTimeout(r,w))}
       okDone=await pdfDeliver(doc,fn);
     }catch(e){console.error('PDF',e&&e.message,e&&e.stack);alert('Création du PDF impossible pour le moment.')}
-    finally{box.remove();if(stI){btn.classList.remove('busy');if(okDone)btn.classList.add('done')}else btn.innerHTML=old}
+    finally{box.remove();if(stI){btn.classList.remove('busy');if(lb)lb.textContent=lbO;if(okDone)btn.classList.add('done')}else btn.innerHTML=old}
     return okDone
   }
   // carte à la une figée : demi-carte en haut de page, petite carte dès qu'on fait défiler
@@ -3857,7 +3867,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261204.1';
+const APP_VERSION='v261204.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
