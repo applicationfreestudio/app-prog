@@ -1102,6 +1102,9 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .pub.fview.fv-st .days>section.day:not(.fvst):not(.fvforce),.pub.fview.fv-st .days>.pinned:not(:has(.card:is(.hl,.resa))){display:none!important}
 .pub.fview.fv-st .days>section.day:not(.fvforce) :is(.card:not(.hl):not(.resa),.acts>:not(.cards),.cards:not(:has(.card:is(.hl,.resa)))),.pub.fview.fv-st .days>.pinned .card:not(.hl):not(.resa){display:none!important}
 .pub.fview .days>section.day.fvoff.fvforce{display:block!important}
+/* journée fermée avec une carte « établissement fermé » : la carte reste visible sous l'intitulé de fermeture */
+.pub.fview .days>section.day.fvoff.hascl>.dgrid{display:grid!important;margin-top:14px}
+.pub.fview .days>section.day.fvoff.hascl{background:none!important}
 .pub.fview .pinned.pinfix{top:calc(var(--top,0px) + env(safe-area-inset-top,0px) + var(--hh) + var(--fvh,0px))!important}
 /* première carte à la une figée dès l'arrivée, juste sous le menu */
 .pub.pub.fview .days>.pinned.pinfix{margin-top:-16px!important;padding-top:3px!important}
@@ -2599,7 +2602,9 @@ function dayHTML(day,settings,opts){
   let r='';
   if(opts&&opts.statusOf)r+=`<div class="stl">${opts.statusOf(day.date)}</div>`;
   if(day.note)r+=`<div class="dnote">${DN_WARN}<span>${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(String(day.note).trim()))}</span></div>`;
-  const slots=day.slots||[];
+  // journée fermée : seules les cartes « établissement fermé pendant l'activité » restent affichées
+  const slots=day.closed?(day.slots||[]).map(x=>Object.assign({},x,{acts:(x.acts||[]).filter(a=>a.closedDuring)})):(day.slots||[]);
+  const hasCl=!!day.closed&&slots.some(x=>x.acts.length);
   const total=slots.reduce((n,s)=>n+(s.acts||[]).length,0);
   const dayHasActs=(day.slots||[]).some(x=>(x.acts||[]).length);
   const imgSlot=x=>!dayHasActs&&(x.visual||x.asset)&&(x.start||x.end)&&!day.closed;
@@ -2624,7 +2629,7 @@ function dayHTML(day,settings,opts){
     r+=`<div class="cards">${srt(s.acts,s.start||'').map(a=>cardHTML(a,Object.assign({},opts,{date:day.date}))).join('')}</div>`;
   });
   flush();
-  return `<section class="day" id="j-${day.date}"><div class="dgrid">${left}<div class="acts">${r}</div></div></section>`;
+  return `<section class="day${hasCl?' hascl':''}" id="j-${day.date}"><div class="dgrid">${left}<div class="acts">${r}</div></div></section>`;
 }
 
 /* Thème des calendriers : couleur de base + style (gr dégradé+relief, g dégradé, fr uni+relief, f uni). Sans thème : dégradé d'origine. */
@@ -3479,7 +3484,7 @@ function mountPublic(root,data,opts){
   function fvCalc(){if(!fv||dv)return;const pb=root.querySelector('.pub');if(!pb||!pb.classList.contains('fview'))return;const base=(refBase()||0)-1;
     // journées et séjours (cartes sur plusieurs jours) ; les fermetures ne sont jamais la journée courante
     const ss=[...root.querySelectorAll('.days>section.day')].filter(x=>x.offsetParent&&(x.id||x.classList.contains('stay')));let cur=null;
-    for(const x of ss.filter(x=>!x.classList.contains('fvoff'))){const it=[...x.querySelectorAll('.acts .card,.acts>:not(.cards)')].filter(e=>e.offsetParent);const last=it[it.length-1]||x;if(last.getBoundingClientRect().top>=base){cur=x;break}}
+    for(const x of ss.filter(x=>!x.classList.contains('fvoff')||x.classList.contains('hascl'))){const it=[...x.querySelectorAll('.acts .card,.acts>:not(.cards)')].filter(e=>e.offsetParent);const last=it[it.length-1]||x;if(last.getBoundingClientRect().top>=base){cur=x;break}}
     {const sc=ss[0]&&scrollerOf(ss[0]);if(!cur||(sc&&sc.scrollTop>0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2))cur=ss.filter(x=>!x.classList.contains('fvoff')).pop()||cur||null}
     // aujourd'hui fermé : à l'arrivée (ou de retour à cette position), le bandeau montre la fermeture et la journée ouverte suivante reste nette ;
     // dès que l'on fait défiler, on passe à la journée ouverte suivante
@@ -3885,7 +3890,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261204.7';
+const APP_VERSION='v261204.8';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
