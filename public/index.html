@@ -1967,6 +1967,9 @@ textarea.in{min-height:64px;resize:vertical}
 #qres .tpl .im{width:56px;height:56px;border-radius:10px;overflow:hidden;aspect-ratio:auto!important}
 #qres .tpl .im img,#qres .tpl .im .vis,#qres .tpl .im svg{width:100%;height:100%;object-fit:cover}
 #qres .tpl .bd{padding:0!important}
+#qres .tpl.has-on{grid-template-columns:56px 1fr 62px!important}
+#qres .tpl-on{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.15;font-weight:600;color:#1F7A3A;background:#E6F4EA;border-radius:9px;padding:4px}
+#qres .tpl-on b{font-size:19px;line-height:1;font-weight:800;margin-bottom:2px}
 #qres .tpl .bd b{font-size:14.5px}
 #qres .tpl.blank{display:flex!important;justify-content:center;min-height:44px;border-width:1.5px!important;font-size:14.5px}
 /* v79 : créneaux */
@@ -3879,7 +3882,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261204.5';
+const APP_VERSION='v261204.6';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4515,7 +4518,8 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     bind();
   }
   function tplCard(t){
-    return `<button class="tpl" data-tpl="${esc(t.id)}"><div class="im">${actImage(t)}</div><div class="bd"><b>${esc(t.title)}</b><div class="mini-badges">${tplMeta(t).map(x=>`<span>${esc(x).replace('[[bus]]',BUS_SVG)}</span>`).join('')}</div></div></button>`;
+    const n=countTplOnline(t.id),on=n?`<span class="tpl-on"><b>${n}</b>carte${n>1?'s':''} en ligne</span>`:'';
+    return `<button class="tpl${n?' has-on':''}" data-tpl="${esc(t.id)}"><div class="im">${actImage(t)}</div><div class="bd"><b>${esc(t.title)}</b><div class="mini-badges">${tplMeta(t).map(x=>`<span>${esc(x).replace('[[bus]]',BUS_SVG)}</span>`).join('')}</div></div>${on}</button>`;
   }
   function searchRes(){
     const qq=q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -4833,6 +4837,9 @@ async function saveLibrary(items){
   S.library={items};
   await docSet('config/library',{items,updatedAt:new Date().toISOString()});
 }
+// nombre de cartes publiées (à partir d'aujourd'hui) qui utilisent la carte type
+function countTplOnline(id){const d=new Date(),t=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;let n=0;
+  Object.keys(S.pub||{}).forEach(k=>{if(String(k).slice(-10)<t)return;((S.pub[k]||{}).slots||[]).forEach(sl=>(sl.acts||[]).forEach(a=>{if(a.templateId===id)n++}))});return n}
 function countTplUses(id){const ks=new Set();[S.drafts,S.pub].forEach(src=>Object.keys(src||{}).forEach(k=>((src[k]||{}).slots||[]).forEach(sl=>(sl.acts||[]).forEach(a=>{if(a.templateId===id)ks.add(k)}))));return ks.size}
 // supprime une carte type : remove=true la retire des journées, sinon les journées gardent une copie indépendante
 async function removeTemplate(id,remove){
