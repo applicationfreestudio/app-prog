@@ -3125,8 +3125,13 @@ function mountPublic(root,data,opts){
       const [{jsPDF},h2c]=await Promise.all([loadJsPDF(),loadH2C()]);
       // images « lazy » hors écran : jamais chargées (Safari) → on force le chargement, avec un délai maximal
       await Promise.all([...box.querySelectorAll('img')].map(im=>{im.loading='eager';im.removeAttribute('loading');if(im.complete)return 0;const u=im.src;im.src='';im.src=u;return new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,5000)})}));
+      box.querySelectorAll('img').forEach(im=>{if(!im.complete||!im.naturalWidth)im.remove()});
       try{await document.fonts.ready}catch(_){}
-      const cv=await h2c(box,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      // Safari/iPhone : html2canvas attend TOUTES les images de la page clonée (les images « lazy » des autres cartes ne se chargent jamais → blocage).
+      // On ne clone que le PDF (ignoreElements) et on coupe au bout de 30 s.
+      const cv=await Promise.race([h2c(box,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,
+        ignoreElements:el=>!(box.contains(el)||el.contains(box))&&document.body.contains(el)}),
+        new Promise((_,rj)=>setTimeout(()=>rj(new Error('délai dépassé')),30000))]);
       const doc=new jsPDF({unit:'mm',format:'a4'});
       const W=210,H=297, r=cv.height/cv.width;let w=W,h=W*r;if(h>H){h=H;w=H/r}
       doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',(W-w)/2,0,w,h);
