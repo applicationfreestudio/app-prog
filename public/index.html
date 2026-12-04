@@ -1166,6 +1166,9 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .ext{margin:8px 0 0;text-align:right}
 .ext-chip{text-decoration:none;float:right;margin:0 0 0 10px!important;position:relative;top:1px}
 .ext .ext-chip{float:none}
+/* bouton « Lien » : même visuel que les cartouches d'information, hauteur d'une ligne de texte */
+.ext-chip{--fvc:color-mix(in srgb,var(--caln,#141317) 82%,#fff);display:inline-flex!important;align-items:center;height:21px;box-sizing:border-box;padding:0 .8em!important;font:700 13px/1 var(--pf)!important;letter-spacing:0!important;border-radius:.6em!important;background:var(--fvc)!important;color:#fff!important;box-shadow:1px 1px 0 rgba(20,19,23,.18)!important;top:0!important;vertical-align:middle!important}
+.card.zoomed .ext-chip{height:25px;font-size:15px!important}
 .pdfdoc .ext,.pdfdoc .ext-chip{display:none}
 .card-info{position:relative}
 .card-info>.ext.abs{position:absolute;margin:0;z-index:1}
@@ -3908,7 +3911,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261204.13';
+const APP_VERSION='v261204.14';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
