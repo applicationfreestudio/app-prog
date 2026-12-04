@@ -1466,6 +1466,11 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .dnote span{overflow:visible!important;text-overflow:clip!important;top:0!important}
 .dnote .warn{width:18px!important;height:18px!important;flex-basis:18px!important}
 .dnote .warn path{fill:#fff!important;stroke:#fff!important}.dnote .warn rect,.dnote .warn circle{fill:#E8890C!important}
+/* couleurs du thème : info du jour = thème d'ouverture, établissement fermé = thème de fermeture (comme le cartouche calendrier) */
+.dnote{background:var(--calm,var(--caln,#700000))!important}
+.dnote .warn rect,.dnote .warn circle{fill:var(--caln,#700000)!important}
+.dnote.cnote{background:var(--shm,var(--shn,#065e00))!important}
+.dnote.cnote .warn rect,.dnote.cnote .warn circle{fill:var(--shn,#065e00)!important}
 /* v261129.13 : activité complète, mise en évidence couleur « complet » */
 /* v261129.15 : textes d'information des cartes justifiés (la dernière ligne et les lignes avant un saut de ligne restent à gauche) */
 .card :is(.about,.bring>span,.imp>span,.night-foot,.sj-where,.card-head>.desc){text-align:justify!important;text-align-last:left!important;-webkit-hyphens:manual!important;hyphens:manual!important}
@@ -3429,8 +3434,12 @@ function mountPublic(root,data,opts){
       <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>`}
   function mcOpen(){let m=root.querySelector('.ejmc');if(m){mcClose();return}const ref=fvCur||iso(new Date()),d=parse(ref);mcY=d.getFullYear();mcM=d.getMonth();
     m=document.createElement('div');m.className='ejmc';m.innerHTML=`<div class="mc-p">${mcHTML()}</div>`;(root.querySelector('.pub')||root).appendChild(m);
-    const hd=root.querySelector('.pub-head');if(hd)m.style.setProperty('--mct',Math.round(hd.getBoundingClientRect().bottom+6)+'px');
-    {const ci=[...root.querySelectorAll('.pub-head .dvdate,.pub-head .cal-ico,.pub-head .logo')].find(e=>e.getBoundingClientRect().width>0);if(ci&&innerWidth>=600){const w=Math.min(340,innerWidth-24);m.style.setProperty('--mcl',Math.round(Math.max(12,Math.min(ci.getBoundingClientRect().left,innerWidth-w-12)))+'px')}}requestAnimationFrame(()=>m.classList.add('on'))}
+    // position : juste sous la barre de titre, centrée entre le bord de la colonne et le bord gauche du cartouche (repère : le conteneur réel du calque, utile dans la vue réelle)
+    {const o=m.getBoundingClientRect(),hd=root.querySelector('.pub-head'),col=root.querySelector('.pub')||root,
+      ci=[...root.querySelectorAll('.pub-head .dvdate,.pub-head .cal-ico,.pub-head .logo')].find(e=>e.getBoundingClientRect().width>0);
+     if(hd){const hb=hd.getBoundingClientRect().bottom,fb=[...root.querySelectorAll('.fvbar .fvb')].map(e=>e.getBoundingClientRect()).find(r=>r.width>0&&r.top>=hb-1),y=fb?(hb+fb.top)/2:hb+4;m.style.setProperty('--mct',Math.round(y-o.top)+'px')}
+     if(ci){const cl=col.getBoundingClientRect().left,x=(cl+ci.getBoundingClientRect().left)/2,w=Math.min(340,o.width-24);m.style.setProperty('--mcl',Math.round(Math.max(o.left+8,Math.min(x,o.right-w-8))-o.left)+'px')}}
+    requestAnimationFrame(()=>m.classList.add('on'))}
   function mcGo(n){const m=root.querySelector('.ejmc .mc-p');if(!m)return;{const b=m.querySelector(`[data-mcn="${n}"]`);if(b&&b.disabled)return}mcM+=n;if(mcM<0){mcM=11;mcY--}if(mcM>11){mcM=0;mcY++}m.innerHTML=mcHTML();const g=m.querySelector('.mc-g');g.animate([{transform:`translateX(${n*40}px)`,opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})}
   root.addEventListener('click',e=>{const dc=e.target.closest('.pub.fview .pub-head .dvdate');if(dc){e.stopPropagation();e.preventDefault();dc.classList.add('press');setTimeout(()=>{dc.classList.remove('press');mcOpen()},110);return}
     const m=e.target.closest('.ejmc');if(!m){if(root.querySelector('.ejmc.on'))mcClose();return}
@@ -3899,7 +3908,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261204.11';
+const APP_VERSION='v261204.12';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
