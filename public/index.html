@@ -1467,9 +1467,9 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .dnote .warn{width:18px!important;height:18px!important;flex-basis:18px!important}
 .dnote .warn path{fill:#fff!important;stroke:#fff!important}.dnote .warn rect,.dnote .warn circle{fill:#E8890C!important}
 /* couleurs du thème : info du jour = thème d'ouverture, établissement fermé = thème de fermeture (comme le cartouche calendrier) */
-.dnote{background:var(--calm,var(--caln,#700000))!important}
-.dnote .warn rect,.dnote .warn circle{fill:var(--caln,#700000)!important}
-.dnote.cnote{background:var(--shm,var(--shn,#065e00))!important}
+.dnote{--fvc:color-mix(in srgb,var(--caln,#141317) 82%,#fff);background:var(--fvc)!important}
+.dnote .warn rect,.dnote .warn circle{fill:var(--fvc)!important}
+.dnote.cnote{background:var(--shn,#065e00)!important}
 .dnote.cnote .warn rect,.dnote.cnote .warn circle{fill:var(--shn,#065e00)!important}
 /* v261129.13 : activité complète, mise en évidence couleur « complet » */
 /* v261129.15 : textes d'information des cartes justifiés (la dernière ligne et les lignes avant un saut de ligne restent à gauche) */
@@ -3908,7 +3908,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261204.12';
+const APP_VERSION='v261204.13';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
