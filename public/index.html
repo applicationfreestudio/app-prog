@@ -1298,6 +1298,11 @@ a.fs-btn.insc-ext{text-decoration:none}
 .env-cals{flex:1 1 0;min-width:0}
 .env-cal{flex:1 1 0;width:auto!important;height:var(--h);box-sizing:border-box}
 .env-cal .d{flex:1;display:grid;place-items:center;padding:0!important}
+.pdfrdy{position:fixed;inset:0;z-index:9999;background:rgba(20,19,23,.35);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.pdfrdy-b{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;text-align:center;font-family:var(--pf,inherit);box-shadow:0 10px 30px rgba(20,19,23,.25)}
+.pdfrdy-b b{font-size:18px}.pdfrdy-b small{font-size:13px;color:#5d5864;word-break:break-word}
+.pdfrdy-go{font:600 16px var(--pf,inherit);padding:13px;border-radius:12px;border:0;background:var(--caln,#141317);color:#fff}
+.pdfrdy-x{font:500 15px var(--pf,inherit);padding:8px;border:0;background:none;color:#5d5864}
 .pub.rel .logo{box-shadow:2px 2px 0 rgba(20,19,23,.16)!important}
 .pub.rel .fvb:not(.dim){box-shadow:2px 2px 0 rgba(20,19,23,.12)}
 .pub.rel .fvb:not(.dim):active{box-shadow:1px 1px 0 rgba(20,19,23,.12);transform:translate(1px,1px)}
@@ -3072,6 +3077,21 @@ function mountPublic(root,data,opts){
     if(end===date)return `<aside class="pd-cal"><div class="cal-ico"><div class="m">${M(d1)}</div><div class="d">${d1.getDate()}</div><div class="w">${DAYS_S[dow(date)]}</div></div><span class="pd-y">${d1.getFullYear()}</span>${tag}</aside>`;
     const sameM=d1.getMonth()===d2.getMonth();
     return `<aside class="pd-cal"><div class="cal-ico sj"><div class="m">${M(d1)}${sameM?'':' – '+M(d2)}</div><div class="rng2 rngc"><b>${sameM?DAYS_S[dow(date)]+' '+d1.getDate():d1.getDate()+' '+M(d1)}</b><span>à</span><b>${sameM?DAYS_S[dow(end)]+' '+d2.getDate():d2.getDate()+' '+M(d2)}</b></div></div><span class="pd-y">${d2.getFullYear()}</span>${tag}</aside>`}
+  // iPhone/iPad : le téléchargement direct d'un PDF ne marche pas (surtout appli installée) → feuille de partage (Enregistrer dans Fichiers, Imprimer, Mail…)
+  const IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  async function pdfShare(file,blob){
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e&&e.name==='AbortError')return true;return false}}
+    const u=URL.createObjectURL(blob);if(!window.open(u,'_blank'))location.href=u;return true}
+  async function pdfDeliver(doc,fn){
+    if(!IOS){doc.save(fn);return true}
+    const blob=doc.output('blob'),file=new File([blob],fn,{type:'application/pdf'});
+    if(await pdfShare(file,blob))return true;
+    // l'autorisation du geste a expiré pendant la création : on demande un second appui
+    const ov=document.createElement('div');ov.className='pdfrdy';
+    ov.innerHTML=`<div class="pdfrdy-b"><b>Ton PDF est prêt</b><small>${esc(fn)}</small><button type="button" class="pdfrdy-go">enregistrer ou partager</button><button type="button" class="pdfrdy-x">fermer</button></div>`;
+    document.body.appendChild(ov);
+    ov.addEventListener('click',async e=>{if(e.target.closest('.pdfrdy-go')){const ok=await pdfShare(file,blob);if(ok)ov.remove()}else if(e.target===ov||e.target.closest('.pdfrdy-x'))ov.remove()});
+    return true}
   async function authPDF(id,btn,fd){fd=fd||{};
     const reg=ACTS_REG[id];if(!reg)return;
     const {a,date}=reg, info=(st.settings&&st.settings.info)||{};
@@ -3092,7 +3112,8 @@ function mountPublic(root,data,opts){
     document.body.appendChild(box);frTypo(box);
     try{
       const [{jsPDF},h2c]=await Promise.all([loadJsPDF(),loadH2C()]);
-      await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+      // images « lazy » hors écran : jamais chargées (Safari) → on force le chargement, avec un délai maximal
+      await Promise.all([...box.querySelectorAll('img')].map(im=>{im.loading='eager';im.removeAttribute('loading');if(im.complete)return 0;const u=im.src;im.src='';im.src=u;return new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,5000)})}));
       try{await document.fonts.ready}catch(_){}
       const cv=await h2c(box,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
       const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -3101,7 +3122,7 @@ function mountPublic(root,data,opts){
       const fx=t=>noEmo(t).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim(),pp=(fd.parts||[]).filter(Boolean);
       const fn='Autorisation pour '+fx(a.title||'activité')+(pp.length?' - '+fx(pp.join(', ')):'')+'.pdf';
       {const w=900-(performance.now()-t0);if(stI&&w>0)await new Promise(r=>setTimeout(r,w))}
-      doc.save(fn);okDone=true;
+      okDone=await pdfDeliver(doc,fn);
     }catch(e){console.error('PDF',e&&e.message,e&&e.stack);alert('Création du PDF impossible pour le moment.')}
     finally{box.remove();if(stI){btn.classList.remove('busy');if(okDone)btn.classList.add('done')}else btn.innerHTML=old}
     return okDone
@@ -3836,7 +3857,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261202.2';
+const APP_VERSION='v261204.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
