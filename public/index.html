@@ -1128,7 +1128,7 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .fvb.on{background:var(--fvc);border-color:var(--fvc);color:#fff}
 .fvb.today.on{background:#fff;border-color:var(--fvc);color:color-mix(in srgb,var(--caln,#141317) 90%,#fff)}
 .fvb.off{opacity:.35;filter:grayscale(1);pointer-events:none;cursor:default}
-.fvb.today.dim{cursor:default;color:#fff;border:0;background:var(--calm,var(--ig));box-shadow:none;opacity:.82;font-size:13px;letter-spacing:0;font-weight:600}
+.fvb.today.dim{cursor:default;color:#fff;border:0;background:var(--fvc);box-shadow:none;opacity:.82;font-size:13px;letter-spacing:0;font-weight:600}
 .fvb.mark{animation:fvmark .55s ease-out}
 /* espace entre les journées : fine barre verticale, date ; espace réduit de moitié sous la date */
 .pub.fview .days>section.day:is([id^="j-"],.stay)::before{content:attr(data-fvd);display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:30px 0 18px;margin:-14px 0 0;font-size:12px;font-weight:400;line-height:16px;letter-spacing:.04em;color:#77737d;background:linear-gradient(#d9d5dc,#d9d5dc) center bottom/1px 10px no-repeat}
@@ -1312,7 +1312,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .pdfrdy-go{font:600 16px var(--pf,inherit);padding:13px;border-radius:12px;border:0;background:var(--caln,#141317);color:#fff}
 .pdfrdy-x{font:500 15px var(--pf,inherit);padding:8px;border:0;background:none;color:#5d5864}
 .pub.rel .logo{box-shadow:2px 2px 0 rgba(20,19,23,.16)!important}
-.pub.rel .fvb:not(.dim){box-shadow:2px 2px 0 rgba(20,19,23,.12)}
+.pub.rel .fvb{box-shadow:2px 2px 0 rgba(20,19,23,.12)!important}
 .pub.rel .fvb:not(.dim):active{box-shadow:1px 1px 0 rgba(20,19,23,.12);transform:translate(1px,1px)}
 .pub.rel .card:not(.isfull):not(.hl):not(.zoomed):not(.lpon){box-shadow:2px 2px 0 rgba(20,19,23,.12),var(--lift)}
 .pub.rel.ishome .hgrid .ht:not(:active){box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -3px -3px 0 color-mix(in srgb,var(--caln,#C13584) 22%,rgba(255,255,255,.25)),3px 3px 0 rgba(20,19,23,.16),0 6px 18px rgba(20,19,23,.10)!important}
@@ -3911,7 +3911,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261204.14';
+const APP_VERSION='v261204.15';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
