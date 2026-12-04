@@ -1353,7 +1353,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .mc-d,.mc-e{height:38px;border:0;background:none;padding:0;font:500 14.5px var(--pf);color:var(--ink);position:relative;cursor:pointer;display:grid;place-items:center}
 .mc-d.has{color:var(--caln,#700000);font-weight:600}
 .mc-d.past{opacity:.5}
-.mc-d>span{position:relative;z-index:1}
+.mc-d>span{position:relative;z-index:1;line-height:1;text-box:trim-both cap alphabetic}
 .mc-d.vac,.mc-d.shut{font-weight:600}
 .mc-d.vac{color:var(--caln,#700000)}
 .mc-d.shut{color:#fff}
@@ -1400,7 +1400,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .auth-btn.apo .ap-st{display:none}
 .authp .ap-btns{align-items:center}
 .ap-num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.6px solid currentColor;margin-right:7px;flex:0 0 auto;font:700 11px/1 var(--pf)}
-.ap-num b,.ap-num i{font:inherit;font-style:normal;grid-area:1/1}.ap-num i{display:none}
+.ap-num b,.ap-num i{font:inherit;font-style:normal;grid-area:1/1;text-box:trim-both cap alphabetic}.ap-num i{display:none}
 .ap-go.done .ap-num b{display:none}.ap-go.done .ap-num i{display:block}
 .authp .ap-btns .ap-go{padding:7px 8px!important;line-height:1}.authp .ap-go .ap-num{margin:0 6px 0 0!important;top:-1px}.authp .ap-go .ap-lbl{line-height:1}
 .ap-arr{display:inline-flex;color:#9a94a0;flex:0 0 auto}
@@ -2614,11 +2614,13 @@ function dayHTML(day,settings,opts){
   if(!total&&!day.closed&&!slots.some(x=>imgSlot(x)||lblSlot(x)))r+=`<div class="empty-day">Pas d'activité programmée. L'établissement est ouvert : passe nous voir.</div>`;
   // ordre chronologique : dans une période horaire, les cartes suivent leur heure de début (à défaut celle de la période) ;
   // les cartes hors période horaire s'intercalent entre les périodes selon leur propre heure (sans heure : en fin de journée)
-  const aKey=(a,dflt)=>{const t=a.timing||{};return ((t.mode==='range'||t.mode==='depart')&&(t.start||t.end))||(a.morning?'08:00':'')||dflt};
-  const srt=(arr,dflt)=>arr.map((a,n)=>({a,n,k:aKey(a,dflt)})).sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.n-y.n).map(x=>x.a);
+  // « jusqu'à 15h » commence avec la période (ou, hors période, se place à 15h) ; à heure égale, la carte qui finit le plus tôt passe devant
+  const aKey=(a,dflt)=>{const t=a.timing||{},hr=t.mode==='range'||t.mode==='depart';return (hr&&t.start)||(hr&&t.end?(dflt&&dflt<'99'?dflt:t.end):'')||(a.morning?'08:00':'')||dflt};
+  const aEnd=a=>{const t=a.timing||{};return (t.mode==='range'||t.mode==='depart')&&t.end||'99:99'};
+  const srt=(arr,dflt)=>arr.map((a,n)=>({a,n,k:aKey(a,dflt),e:aEnd(a)})).sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.e<y.e?-1:x.e>y.e?1:x.n-y.n).map(x=>x.a);
   const blocks=[];
-  slots.forEach((s,n)=>{if(s.free)(s.acts||[]).forEach((a,m)=>blocks.push({free:a,k:aKey(a,'99:99'),n:n+m/1000}));else blocks.push({s,k:s.start||(s.end?'00:00':'99:98'),n})});
-  blocks.sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.n-y.n);
+  slots.forEach((s,n)=>{if(s.free)(s.acts||[]).forEach((a,m)=>blocks.push({free:a,k:aKey(a,'99:99'),e:aEnd(a),n:n+m/1000}));else blocks.push({s,k:s.start||(s.end?'00:00':'99:98'),e:s.end||'99:99',n})});
+  blocks.sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.e<y.e?-1:x.e>y.e?1:x.n-y.n);
   const hasFree=blocks.some(b=>b.free);
   const multi=slots.filter(x=>!x.free&&((x.acts||[]).length||imgSlot(x)||lblSlot(x))).length+(hasFree?1:0)>1;
   let freeRun=[];const flush=()=>{if(freeRun.length)r+=`<div class="cards">${freeRun.map(a=>cardHTML(a,Object.assign({},opts,{date:day.date}))).join('')}</div>`;freeRun=[]};
@@ -3892,7 +3894,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261204.9';
+const APP_VERSION='v261204.10';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
