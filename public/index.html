@@ -1342,7 +1342,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .ejmc{position:fixed;inset:0;z-index:60;background:rgba(20,19,23,0);transition:background .16s}
 .ejmc.on{background:rgba(20,19,23,.18)}
 .ejmc .mc-p{position:absolute;top:inherit;left:12px;width:min(340px,calc(100vw - 24px));background:#fff;border-radius:16px;box-shadow:0 18px 40px -14px rgba(20,19,23,.45),0 0 0 1px rgba(20,19,23,.06);padding:12px 12px 10px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:20px 0;transition:opacity .16s,transform .16s;touch-action:pan-y;overflow:hidden}
-.ejmc{top:0!important}.ejmc .mc-p{top:var(--mct,96px)}
+.ejmc{top:0!important}.ejmc .mc-p{top:var(--mct,96px);left:var(--mcl,12px)}
 .ejmc.on .mc-p{opacity:1;transform:none}
 .mc-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
 .mc-h b{font:600 16px var(--pf);color:var(--ink);text-transform:none}
@@ -1362,9 +1362,9 @@ a.fs-btn.insc-ext{text-decoration:none}
 .mc-d.shut::before{background:color-mix(in srgb,var(--shn,#065e00) 45%,#fff)}
 .mc-d.vs::before,.mc-d.cs::before{left:calc(50% - 18px);border-top-left-radius:18px;border-bottom-left-radius:18px}
 .mc-d.ve::before,.mc-d.ce::before{right:calc(50% - 18px);border-top-right-radius:18px;border-bottom-right-radius:18px}
-.mc-d.two::before{content:"";position:absolute;top:1px;bottom:1px;left:calc(50% - 18px);right:calc(50% - 18px);border-radius:18px;box-sizing:border-box}
-.mc-d.two::before{background:color-mix(in srgb,var(--caln,#700000) 10%,#fff)}
-.mc-d.two.x::before{background:color-mix(in srgb,var(--caln,#700000) 10%,#fff)}
+.mc-d.m2::before{content:"";position:absolute;top:1px;bottom:1px;left:calc(50% - 18px);right:calc(50% - 18px);border-radius:18px;box-sizing:border-box}
+.mc-d.m2::before{background:color-mix(in srgb,var(--caln,#700000) 10%,#fff)}
+.mc-d.m2.x::before{background:color-mix(in srgb,var(--caln,#700000) 10%,#fff)}
 .mc-d.vac.vs::before{border-left:1.5px solid var(--caln,#700000)}
 .mc-d.vac.ve::before{border-right:1.5px solid var(--caln,#700000)}
 .mc-d.off{color:#D3CED6!important;cursor:default;display:grid;place-items:center;opacity:1}
@@ -3147,6 +3147,10 @@ function mountPublic(root,data,opts){
       // images « lazy » hors écran : jamais chargées (Safari) → on force le chargement, avec un délai maximal
       await Promise.all([...box.querySelectorAll('img')].map(im=>{im.loading='eager';im.removeAttribute('loading');if(im.complete)return 0;const u=im.src;im.src='';im.src=u;return new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,5000)})}));
       box.querySelectorAll('img').forEach(im=>{if(!im.complete||!im.naturalWidth)im.remove()});
+      // html2canvas ne comprend pas color(srgb …) (valeur calculée de color-mix) → conversion en rgba()
+      {const cv=v=>v.replace(/color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)(?: \/ ([\d.e+-]+))?\)/g,(_,r,g,b,al)=>`rgba(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)},${al===undefined?1:al})`);
+       const P=['color','background-color','background-image','border-top-color','border-right-color','border-bottom-color','border-left-color','box-shadow','outline-color','text-decoration-color','fill','stroke','caret-color','column-rule-color'];
+       [box,...box.querySelectorAll('*')].forEach(el=>{const cs=getComputedStyle(el);P.forEach(k=>{const v=cs.getPropertyValue(k);if(v&&v.includes('color('))el.style.setProperty(k,cv(v),'important')})})}
       try{await document.fonts.ready}catch(_){}
       // Safari/iPhone : html2canvas attend TOUTES les images de la page clonée (les images « lazy » des autres cartes ne se chargent jamais → blocage).
       // On ne clone que le PDF (ignoreElements) et on coupe au bout de 30 s.
@@ -3418,14 +3422,15 @@ function mountPublic(root,data,opts){
     const NC=k=>{const d=st.days[k];return d?(d.slots||[]).reduce((t,sl)=>t+(sl.acts||[]).filter(a=>!a.pinned).length,0):0},isV=k=>AD.has(k)&&(wd(k)||inV(k)),isO=k=>AD.has(k)&&!isV(k),isC=k=>{const d=st.days[k];return !AD.has(k)&&!!(d&&d.closed)&&!CLD(k)},CLD=k=>{const d=st.days[k];return !!d&&(d.slots||[]).some(sl=>(sl.acts||[]).some(a=>a.closedDuring&&!a.pinned))};
     let h='';for(let i=0;i<off;i++)h+='<span class="mc-e"></span>';
     for(let d=1;d<=nd;d++){const k=kOf(d),c=(off+d-1)%7,v=isV(k),cl=isC(k),pv=d>1&&isV(kOf(d-1))&&c>0,nv=d<nd&&isV(kOf(d+1))&&c<6,pc=d>1&&isC(kOf(d-1))&&c>0,nc=d<nd&&isC(kOf(d+1))&&c<6;
-      const pub=!!st.days[k]||AD.has(k);const cls=['mc-d',pub?'':'off',k===t?'today':'',isO(k)||(!v&&CLD(k))?'has':'',(isO(k)&&NC(k)>=2)||(!v&&CLD(k))?'two':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
+      const pub=!!st.days[k]||AD.has(k);const cls=['mc-d',pub?'':'off',k===t?'today':'',isO(k)||(!v&&CLD(k))?'has':'',(isO(k)&&NC(k)>=2)||(!v&&CLD(k))?'m2':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
       h+=pub?`<button type="button" class="${cls}" data-mck="${k}"><span>${d}</span></button>`:`<span class="${cls}"><span>${d}</span></span>`}
     const ks=Object.keys(st.days).sort(),ym=mcY*12+mcM,ymOf=k=>+k.slice(0,4)*12+(+k.slice(5,7)-1),canP=ks.length&&ymOf(ks[0])<ym,canN=ks.length&&ymOf(ks[ks.length-1])>ym;
     return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent"${canP?'':' disabled'}>‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant"${canN?'':' disabled'}>›</button></div>
       <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>`}
   function mcOpen(){let m=root.querySelector('.ejmc');if(m){mcClose();return}const ref=fvCur||iso(new Date()),d=parse(ref);mcY=d.getFullYear();mcM=d.getMonth();
     m=document.createElement('div');m.className='ejmc';m.innerHTML=`<div class="mc-p">${mcHTML()}</div>`;(root.querySelector('.pub')||root).appendChild(m);
-    const hd=root.querySelector('.pub-head');if(hd)m.style.setProperty('--mct',Math.round(hd.getBoundingClientRect().bottom+6)+'px');requestAnimationFrame(()=>m.classList.add('on'))}
+    const hd=root.querySelector('.pub-head');if(hd)m.style.setProperty('--mct',Math.round(hd.getBoundingClientRect().bottom+6)+'px');
+    {const ci=[...root.querySelectorAll('.pub-head .dvdate,.pub-head .cal-ico,.pub-head .logo')].find(e=>e.getBoundingClientRect().width>0);if(ci&&innerWidth>=600){const w=Math.min(340,innerWidth-24);m.style.setProperty('--mcl',Math.round(Math.max(12,Math.min(ci.getBoundingClientRect().left,innerWidth-w-12)))+'px')}}requestAnimationFrame(()=>m.classList.add('on'))}
   function mcGo(n){const m=root.querySelector('.ejmc .mc-p');if(!m)return;{const b=m.querySelector(`[data-mcn="${n}"]`);if(b&&b.disabled)return}mcM+=n;if(mcM<0){mcM=11;mcY--}if(mcM>11){mcM=0;mcY++}m.innerHTML=mcHTML();const g=m.querySelector('.mc-g');g.animate([{transform:`translateX(${n*40}px)`,opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})}
   root.addEventListener('click',e=>{const dc=e.target.closest('.pub.fview .pub-head .dvdate');if(dc){e.stopPropagation();e.preventDefault();dc.classList.add('press');setTimeout(()=>{dc.classList.remove('press');mcOpen()},110);return}
     const m=e.target.closest('.ejmc');if(!m){if(root.querySelector('.ejmc.on'))mcClose();return}
@@ -3894,7 +3899,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261204.10';
+const APP_VERSION='v261204.11';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
