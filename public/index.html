@@ -1370,6 +1370,13 @@ a.fs-btn.insc-ext{text-decoration:none}
 .mc-d.ve::before,.mc-d.ce::before{right:calc(50% - 18px);border-top-right-radius:18px;border-bottom-right-radius:18px}
 .mc-d.m2::before{content:"";position:absolute;top:1px;bottom:1px;left:calc(50% - 18px);right:calc(50% - 18px);border-radius:18px;box-sizing:border-box}
 .mc-d.m2::before{background:color-mix(in srgb,var(--caln,#700000) 10%,#fff)}
+.mc-lg{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 10px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(20,19,23,.08)}
+.mc-lg>div{display:flex;align-items:center;gap:5px;min-width:0}
+.mc-lg .mc-d{flex:0 0 22px;width:22px;height:20px;font-size:11px;cursor:default;pointer-events:none}
+.mc-lg .mc-d::before{top:0!important;bottom:0!important}
+.mc-lg .mc-d.vs::before,.mc-lg .mc-d.cs::before{left:calc(50% - 10px)}.mc-lg .mc-d.ve::before,.mc-lg .mc-d.ce::before{right:calc(50% - 10px)}.mc-lg .mc-d.m2::before{left:calc(50% - 10px);right:calc(50% - 10px)}
+.mc-lg .mc-d.vac::before{border-width:1.2px!important}
+.mc-lg em{font-style:normal;font-size:11.5px;line-height:1.15;color:#5d5864;white-space:nowrap}
 .mc-d.m2.x::before{background:color-mix(in srgb,var(--caln,#700000) 10%,#fff)}
 .mc-d.vac.vs::before{border-left:1.5px solid var(--caln,#700000)}
 .mc-d.vac.ve::before{border-right:1.5px solid var(--caln,#700000)}
@@ -3437,7 +3444,13 @@ function mountPublic(root,data,opts){
       h+=pub?`<button type="button" class="${cls}" data-mck="${k}"><span>${d}</span></button>`:`<span class="${cls}"><span>${d}</span></span>`}
     const ks=Object.keys(st.days).sort(),ym=mcY*12+mcM,ymOf=k=>+k.slice(0,4)*12+(+k.slice(5,7)-1),canP=ks.length&&ymOf(ks[0])<ym,canN=ks.length&&ymOf(ks[ks.length-1])>ym;
     return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent"${canP?'':' disabled'}>‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant"${canN?'':' disabled'}>›</button></div>
-      <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>`}
+      <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>
+      <div class="mc-lg" aria-hidden="true">
+        <div><span class="mc-d vac vs ve"><span>8</span></span><em>mercredi, samedi, vacances</em></div>
+        <div><span class="mc-d shut cs ce"><span>8</span></span><em>fermé</em></div>
+        <div><span class="mc-d has"><span>8</span></span><em>jour scolaire ouvert</em></div>
+        <div><span class="mc-d has m2"><span>8</span></span><em>événement scolaire</em></div>
+      </div>`}
   function mcOpen(){let m=root.querySelector('.ejmc');if(m){mcClose();return}const ref=fvCur||iso(new Date()),d=parse(ref);mcY=d.getFullYear();mcM=d.getMonth();
     m=document.createElement('div');m.className='ejmc';m.innerHTML=`<div class="mc-p">${mcHTML()}</div>`;(root.querySelector('.pub')||root).appendChild(m);
     // position : juste sous la barre de titre, centrée entre le bord de la colonne et le bord gauche du cartouche (repère : le conteneur réel du calque, utile dans la vue réelle)
@@ -3914,7 +3927,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261205.1';
+const APP_VERSION='v261205.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
