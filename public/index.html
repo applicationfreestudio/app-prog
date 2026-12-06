@@ -1487,8 +1487,12 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .dnote.cnote .warn rect,.dnote.cnote .warn circle{fill:var(--shn,#065e00)!important}
 /* v261206.1 : info importante / établissement fermé en contour simple, « complet » plein ; même hauteur, relief selon le thème */
 .dnote,.ctop .ctfull{height:24px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important;box-shadow:none!important}
-.dnote{--c:var(--fvc);font-size:13px!important;font-weight:600!important;padding-left:.45em!important;padding-right:.75em!important;gap:5px!important;border-radius:8px!important;background:#fff!important;color:var(--c)!important;border:1.5px solid var(--c)!important}
-.dnote.cnote{--c:var(--shn,#065e00);font-weight:500!important;background:#fff!important}
+.dnote{--c:var(--fvc);height:25px!important;font-size:13px!important;font-weight:600!important;padding-left:calc(.45em + .5px)!important;padding-right:calc(.75em + .5px)!important;gap:5px!important;border-radius:8px!important;background:transparent!important;color:var(--c)!important;border:1.5px solid var(--c)!important}
+.dnote.cnote{--c:var(--shn,#065e00);font-weight:500!important;background:transparent!important}
+/* cartouche au-dessus d'une carte mise en évidence : même contour dégradé que la carte */
+.dnote.cnote:is(:has(+.card.hl),:has(+.ctop+.card.hl)){position:relative;border-color:transparent!important}
+.dnote.cnote:is(:has(+.card.hl),:has(+.ctop+.card.hl))::after{content:"";position:absolute;inset:-1.5px;border-radius:8px;padding:2px;background:var(--calg,var(--ig));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.dnote.cnote:is(:has(+.card.hl.isfull),:has(+.ctop+.card.hl.isfull))::after{background:#E0262F}
 .dnote .warn{width:15px!important;height:15px!important;flex-basis:15px!important}
 .dnote .warn path,.dnote.cnote .warn path{fill:var(--c)!important;stroke:var(--c)!important}
 .dnote .warn rect,.dnote .warn circle,.dnote.cnote .warn rect,.dnote.cnote .warn circle{fill:#fff!important}
@@ -3935,7 +3939,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.1';
+const APP_VERSION='v261206.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
