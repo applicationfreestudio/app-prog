@@ -112,6 +112,11 @@ export async function pushAdmin(request, env, seg) {
     const logs = (await env.DB.prepare('SELECT id, at, title, body, url, topics, total, ok, gone, done FROM push_log ORDER BY at DESC LIMIT 10').all()).results;
     return json({ subs: results.map(r => JSON.parse(r.topics)), logs });
   }
+  if (a === 'log' && m === 'GET') {
+    const off = Math.max(0, +new URL(request.url).searchParams.get('offset') || 0);
+    const { results } = await env.DB.prepare('SELECT id, at, title, body, url, topics, total, ok, gone, done FROM push_log ORDER BY at DESC LIMIT 51 OFFSET ?1').bind(off).all();
+    return json({ logs: results.slice(0, 50), more: results.length > 50 });
+  }
   if (a === 'send' && m === 'POST') {
     const b = await request.json().catch(() => ({}));
     const title = String(b.title || '').trim().slice(0, 80), body = String(b.body || '').trim().slice(0, 240), url = String(b.url || '/').slice(0, 200);

@@ -1600,6 +1600,8 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .crh.c1{background:#7a1f2b}.crh.c2{background:#b5651d}.crh.c3{background:#1f5f7a}.crh.c4{background:#4b4f58}
 .crh:active{transform:scale(.98)}
 .ntp{padding:14px!important;margin-bottom:12px}.ntp .hint{text-align:left}.ntst{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px}.ntst b{text-align:right}.ntst .sub{color:var(--ink2,#77737d)}
+.ntj-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.ntj-h b{font-size:15px}.ntj-h span{font-size:12.5px;color:var(--ink2,#77737d);white-space:nowrap}
+.ntj-b{margin:6px 0 8px;font-size:14px;line-height:1.4}.ntj-m{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.ntj-m>span:nth-child(odd){color:var(--ink2,#77737d)}.ntj-m a{color:inherit;text-decoration:underline}
 .ntrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ntrow .in{flex:1;min-width:0}.ntst i{font-style:normal;font-size:12px}
 .dp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dp-h b{text-transform:capitalize}
 .dp-g{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:auto;gap:4px;text-align:center;align-items:center;height:auto!important}.dp-g>span{display:block;height:38px!important;min-height:0!important}.dp-g>i{display:block;height:auto!important}.dp-g i{font-style:normal;font-size:12px;color:var(--ink2,#77737d)}
@@ -4068,7 +4070,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.21';
+const APP_VERSION='v261206.22';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4161,7 +4163,7 @@ function confirmBox(msg,{ok='Confirmer',no='Annuler',danger=false}={}){
 
 /* ---------- Rendu principal ---------- */
 function render(){
-  if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','notif','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
+  if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','notif','notif-log','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
   const v=UI.view,sec=CR_SEC[v],back='accueil';
   app.innerHTML=`<div class="cr">
     <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span><button class="crprev" id="creye" title="Vue réelle" aria-label="Vue réelle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${EJ.fsBtn('dark')}</div>
@@ -4172,6 +4174,7 @@ function render(){
   else if(v==='activites')renderLibrary(main);
   else if(v==='parametres'||v==='cal-param'||v==='menu'){renderSettings(main);setReorg(main,v)}
   else if(v==='notif')renderNotif(main);
+  else if(v==='notif-log')renderNotifLog(main);
   else if(v==='notif-param')renderNotifParam(main);
   else if(v==='apercu')renderPreview(main);
   else renderCalendar(main);
@@ -4183,10 +4186,10 @@ function render(){
 const tabBtn=(k,l)=>`<button class="tab${UI.view===k||(k==='createur'&&UI.view==='programme')?' on':''}" data-tab="${k}">${l}</button>`;
 function go(view){if(location.hash!=='#'+view)location.hash=view;else route()}
 // espace créateur : accueil à 4 boutons, puis une section avec ses onglets
-const CR_SEC={createur:'cal',programme:'cal',activites:'cal',apercu:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-param':'notif',parametres:'par'};
+const CR_SEC={createur:'cal',programme:'cal',activites:'cal',apercu:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-log':'notif','notif-param':'notif',parametres:'par'};
 const CR_TITLE={cal:'Calendrier',menu:'Menu principal',notif:'Notifications',par:'Paramètres'};
-const CR_TABS={cal:[['createur','Le programme'],['activites','Les cartes'],['apercu','Vue réelle'],['cal-param','Paramétrage']],menu:[['menu','Paramétrage']],notif:[['notif','Envoyer'],['notif-param','Paramètres']],par:[['parametres','Paramètres globaux']]};
-const CR_VIEWS=['accueil','createur','activites','cal-param','menu','notif','notif-param','parametres','apercu','programme'];
+const CR_TABS={cal:[['createur','Le programme'],['activites','Les cartes'],['apercu','Vue réelle'],['cal-param','Paramétrage']],menu:[['menu','Paramétrage']],notif:[['notif','Envoyer'],['notif-log','Journal'],['notif-param','Paramètres']],par:[['parametres','Paramètres globaux']]};
+const CR_VIEWS=['accueil','createur','activites','cal-param','menu','notif','notif-log','notif-param','parametres','apercu','programme'];
 function renderCrHome(main){
   const T=[['createur','Calendrier','c1','<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'],['menu','Menu principal','c2','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],['notif','Notifications','c3','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],['parametres','Paramètres','c4','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>']];
   main.innerHTML=`<div class="crhome">${T.map(([k,l,c,ic])=>`<button class="crh ${c}" data-tab="${k}"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
@@ -4215,7 +4218,7 @@ async function renderNotif(main){
     <p class="hint" style="margin-top:8px">Cet appareil : ${mine?'abonné, il reçoit les tests. Ses thèmes :':'pas abonné. Le test l\'abonne d\'abord (ton navigateur va demander l\'autorisation).'}</p>
     ${mine?`<div class="nt-chips">${TT.map(([k,l])=>`<button type="button" class="nt-chip${P.st().topics.includes(k)?' on':''}" data-ntme="${k}">${P.st().topics.includes(k)?'✓ ':''}${esc(l)}</button>`).join('')}</div>`:''}
   </div>
-  <div class="panel ntp"><h2 style="margin:0 0 6px;font-size:16px">Derniers envois</h2>${d.logs.length?d.logs.map(l=>`<div class="ntlog"><b>${esc(new Date(l.at).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}))} · ${esc(l.title)}</b><span>${esc(lab(l.topics))} · ${l.ok} reçu${l.ok>1?'s':''} sur ${l.total}${l.gone?` · ${l.gone} abonnement${l.gone>1?'s':''} périmé${l.gone>1?'s':''} retiré${l.gone>1?'s':''}`:''}${l.done<l.total?' · envoi incomplet':''}</span></div>`).join(''):'<p class="hint" style="margin:0">Aucun envoi pour l\'instant.</p>'}</div>`;
+  <p class="hint">L'historique complet est dans l'onglet Journal.</p>`;
   const q=x=>main.querySelector(x),upd=()=>{const e=q('#ntn');if(e)e.textContent=`${n()} appareil${n()>1?'s':''} recevr${n()>1?'ont':'a'} ce message.`};
   q('#ntti').oninput=e=>f.title=e.target.value;q('#ntbo').oninput=e=>f.body=e.target.value;
   q('#ntta').onchange=e=>{f.target=e.target.value;renderNotif(main)};const da=q('#ntda');if(da)da.onclick=()=>datePop(f.date,d=>{f.date=d;renderNotif(main)});
@@ -4234,6 +4237,23 @@ async function renderNotif(main){
       while(r.next!=null){b.textContent=`envoi… ${tot}`;r=await window.EJ_CF.api('push/send',Object.assign({},base,{id:r.id,offset:r.next}));ok+=r.ok;tot+=r.sent}
       toast(`Envoyé : ${ok} reçu${ok>1?'s':''} sur ${tot} ✓`);UI.nt=null}catch(e){toast('Envoi interrompu : '+e.message,true)}
     renderNotif(main)};
+}
+function ntWhere(u){const m=/#jour=(\d{4}-\d\d-\d\d)/.exec(u||'');return m?'le programme · '+new Date(m[1]+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):/#defile/.test(u||'')?'le programme':"la page d'accueil"}
+async function renderNotifLog(main,more){
+  if(!window.EJ_CF||!window.EJ_CF.api){main.innerHTML='<div class="note">Le journal demande la version en ligne.</div>';return}
+  if(!more){UI.ntLog=[];main.innerHTML='<div class="loading">Chargement du journal…</div>'}
+  let d;try{d=await window.EJ_CF.api('push/log?offset='+UI.ntLog.length)}catch(e){main.innerHTML=`<div class="note">Impossible de charger le journal : ${esc(e.message)}</div>`;return}
+  if(UI.view!=='notif-log')return;UI.ntLog=UI.ntLog.concat(d.logs);
+  const ALL=window.EJ_PUSH.list(settings().info),lab=t=>t==='all'?'tous':(()=>{try{return JSON.parse(t).map(k=>(ALL.find(x=>x[0]===k)||[k,k])[1]).join(', ')}catch(e){return t}})();
+  const org=location.origin;
+  main.innerHTML=`<div class="h-row"><h1>Journal des notifications</h1></div>
+  ${UI.ntLog.length?UI.ntLog.map(l=>`<div class="panel ntp ntj"><div class="ntj-h"><b>${esc(l.title)}</b><span>${esc(new Date(l.at).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))} à ${esc(new Date(l.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</span></div>
+    ${l.body?`<p class="ntj-b">${esc(l.body)}</p>`:''}
+    <div class="ntj-m"><span>Lien</span><a href="${esc(org+l.url)}" target="_blank" rel="noopener">${esc(ntWhere(l.url))}</a>
+    <span>Destinataires</span><span>${esc(lab(l.topics))}</span>
+    <span>Envoi</span><span>${l.ok} accepté${l.ok>1?'s':''} sur ${l.total}${l.gone?` · ${l.gone} abonnement${l.gone>1?'s':''} périmé${l.gone>1?'s':''} retiré${l.gone>1?'s':''}`:''}${l.done<l.total?' · envoi incomplet':''}</span></div></div>`).join(''):'<p class="hint">Aucune notification envoyée pour l\'instant.</p>'}
+  ${d.more?'<button class="btn" id="ntmore" style="width:100%">Afficher les envois plus anciens</button>':''}`;
+  const mb=main.querySelector('#ntmore');if(mb)mb.onclick=()=>renderNotifLog(main,true);
 }
 function renderNotifParam(main){
   const P=window.EJ_PUSH,L=P.list(settings().info).map(([id,label,t])=>({id,label,soon:!!t.soon,hidden:!!t.hidden}));
