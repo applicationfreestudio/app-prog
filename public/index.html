@@ -1099,7 +1099,7 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 /* lundi, mardi, jeudi, vendredi hors vacances : masqués si « scolaire » n'est pas sélectionné, sauf les journées avec une carte mise en évidence (affichées en entier) */
 .pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce){display:none!important}
 /* … sauf la carte « établissement fermé », seule affichée */
-.pub.fview.fv-s0:not(.fv-st) .days>section.day.fvcl:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvforce) :is(.acts>:not(.cards):not(.dnote),.cards>.card:not(.cnote+.card):not(.cnote+.ctop+.card),.cards>.ctop:not(.cnote+.ctop)){display:none!important}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day.fvcl:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvforce) :is(.acts>:not(.cards):not(.dnote),.cards>.card:not(.cpre:has(.cnote)+.card),.cards>.cpre:not(:has(.cnote))){display:none!important}
 /* étoile : uniquement les cartes mises en évidence et les cartes sur réservation, à la une comprises */
 .pub.fview.fv-st .days>section.day:not(.fvst):not(.fvforce),.pub.fview.fv-st .days>.pinned:not(:has(.card:is(.hl,.resa))){display:none!important}
 .pub.fview.fv-st .days>section.day:not(.fvforce) :is(.card:not(.hl):not(.resa),.acts>:not(.cards),.cards:not(:has(.card:is(.hl,.resa)))),.pub.fview.fv-st .days>.pinned .card:not(.hl):not(.resa){display:none!important}
@@ -1210,6 +1210,14 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .dnote{font-size:14px!important}
 .dnote .warn{width:23px!important;height:23px!important;flex-basis:23px!important}
 .dnote+.slot,.dnote+.cards,.dnote+*{margin-top:-5px}
+.cpre{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:0}
+.cpre>*{margin-top:0!important}.cpre>.dnote{margin:0!important}
+.crow{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+.crow>.dnote{flex:0 1 auto;min-width:0;margin:0!important}
+.crow>.dnote span{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0;flex:1 1 auto}
+.crow>.ctop{flex:0 0 auto;margin:0 2px 0 auto!important}
+.cpre .ctop{margin:0 2px 0 auto}
+.cpre:not(:has(.dnote)){align-items:stretch}
 
 .card.aopen .fold-ar{display:none!important}
 .card.aopen:not(.zoomed) h3{padding-right:0!important}
@@ -1394,8 +1402,8 @@ a.fs-btn.insc-ext{text-decoration:none}
 .pub.fvdate .pub-head .brand{height:72px}
 .pub.fvdate .pub-head .brand small.sm2l{font-size:12px!important;line-height:1.15!important;margin-top:3px!important}
 .pinned .card{touch-action:pan-y}
-.pinned .card.undis,.pinned .ctop:has(+.card.undis){display:none!important}
-.pinned .cnote:has(+.card.undis),.pinned .cnote:has(+.ctop+.card.undis){display:none!important}
+.pinned .card.undis,.pinned .ctop:has(+.card.undis),.pinned .cpre:has(+.card.undis){display:none!important}
+.pinned .cnote:has(+.card.undis),.pinned .cnote:has(+.ctop+.card.undis),.pinned .inote:has(+.card.undis),.pinned .inote:has(+.ctop+.card.undis),.pinned .inote:has(+.cnote+.card.undis),.pinned .inote:has(+.cnote+.ctop+.card.undis){display:none!important}
 .pinned:not(:has(.card:not(.undis))){display:none!important}
 .pinned .card.swiping{transition:none!important}
 .authp{margin:0;font-size:14px;line-height:1.35;cursor:default}
@@ -1489,10 +1497,11 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .dnote,.ctop .ctfull{height:24px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important;box-shadow:none!important}
 .dnote{--c:var(--fvc);height:25px!important;font-size:13px!important;font-weight:600!important;padding-left:calc(.45em + .5px)!important;padding-right:calc(.75em + .5px)!important;gap:5px!important;border-radius:8px!important;background:transparent!important;color:var(--c)!important;border:1.5px solid var(--c)!important}
 .dnote.cnote{--c:var(--shn,#065e00);font-weight:500!important;background:transparent!important}
-/* cartouche au-dessus d'une carte mise en évidence : même contour dégradé que la carte */
-.dnote.cnote:is(:has(+.card.hl),:has(+.ctop+.card.hl)){position:relative;border-color:transparent!important}
-.dnote.cnote:is(:has(+.card.hl),:has(+.ctop+.card.hl))::after{content:"";position:absolute;inset:-1.5px;border-radius:8px;padding:2px;background:var(--calg,var(--ig));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.dnote.cnote:is(:has(+.card.hl.isfull),:has(+.ctop+.card.hl.isfull))::after{background:#E0262F}
+/* cartouche au-dessus d'une carte mise en évidence : contour dégradé dans la couleur du cartouche */
+.cpre:has(+.card.hl) .dnote{position:relative;border-color:transparent!important;box-shadow:none!important}
+.cpre:has(+.card.hl) .dnote::after{content:"";position:absolute;inset:-1.5px;border-radius:8px;padding:2px;background:var(--calg,var(--ig));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.cpre:has(+.card.hl) .dnote.cnote::after{background:var(--shg,var(--shn,#065e00))!important}
+.pub .cpre:has(+.card.hl) .dnote{box-shadow:none!important}
 .dnote .warn{width:15px!important;height:15px!important;flex-basis:15px!important}
 .dnote .warn path,.dnote.cnote .warn path{fill:var(--c)!important;stroke:var(--c)!important}
 .dnote .warn rect,.dnote .warn circle,.dnote.cnote .warn rect,.dnote.cnote .warn circle{fill:#fff!important}
@@ -2510,7 +2519,7 @@ function cardHTML(a,opts){
       const isL=x=>/^<(a|button) class="insc-btn/.test(x),n=parts.length;
       const body=n>1?parts.slice(0,-1).map((x,i)=>i<n-2?x+(isL(x)?' ':', '):x).join('')+`<span class="lsep"${isL(parts[n-2])?' data-nc="1"':''}> et </span><span class="lst">${parts[n-1]}</span>`:parts[0];
       return `<p class="bring${jc(it0.join(', '))}"${!au&&it0.every(isB)?' data-io="1"':''}><span class="em">${it0.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${body}</span></p>`+(btn?authPanel(a.id||''):'')})()])
-    +(a.important?`<div class="imps"><p class="imp${jc(a.important)}"><span class="em">💥</span><span>${esc(a.important)}</span></p></div>`:'')
+
     +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${nlb(String(a.about).trim())}</p>`:'')
     +((a.gallery||[]).length&&!opts.noAssets&&!opts.noAuthBtn?`<div class="gal">${a.gallery.map(id=>`<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt="" loading="lazy">`).join('')}</div>`:'')
 ;
@@ -2529,8 +2538,11 @@ function cardHTML(a,opts){
   if(a.full&&(a.alwaysOpen||a.autoUnfold))a=Object.assign({},a,{alwaysOpen:false,autoUnfold:false});
   const fk=(a.id||a.title||'')+'|'+(opts.date||''),fold=!opts.nofold&&!a.alwaysOpen&&(UNFOLD_ALL&&!a.full?CLOSED_CARDS.has(fk):!OPEN_CARDS.has(fk));
   const ctop=a.full?`<div class="ctop">${''}${a.full?`<span class="ctfull">${esc(LBL.full).toUpperCase()}</span>`:''}</div>`:'';
+  const inote=String(a.important||'').trim()?`<div class="dnote inote">${DN_WARN}<span>${esc(String(a.important).trim())}</span></div>`:'';
   const cnote=a.closedDuring&&LBL.closed?`<div class="dnote cnote">${DN_WARN}<span>${esc(String(LBL.closed).trim())}</span></div>`:'';
-  return `${cnote}${ctop}<article data-aid="${esc(a.id||'')}" data-fk="${esc(fk)}"${a.autoUnfold?' data-au="1"':''} class="card${a.full?' isfull':''}${a.alwaysOpen?' aopen':''}${fold?' fold':''}${CARD_MODE==='demi'?' demi':''}${opts.une?' une':''}${a.morning?' morning':''}${info2?'':' noinfo'}${a.full?' hasrib':''}${a.highlight?' hl':''}${a.booking&&a.booking.on?' resa':''}${a.desc?' hasdesc':''}" style="--ac:${v.c1};--hlx:${a.full?mx('#E0262F',.22):mx(v.c1,.2)}">${a.full?`<span class="rib-w" aria-label="${esc(LBL.full)}"><span class="rib">${esc(LBL.full).toUpperCase()}</span></span>`:''}${(()=>{const g=[];return g.length?`<span class="rib-w r" aria-label="${esc(g.join(', '))}"><span class="rib blue${g.join(' · ').length>12?' long':''}">${esc(g.join(' · ')).toUpperCase()}</span></span>`:''})()}
+  // cartouches au-dessus de la carte, regroupés ; le dernier partage la ligne de « complet » (qui reste entier)
+  const nts=[inote,cnote].filter(Boolean),cpre=(nts.length||ctop)?`<div class="cpre">${ctop&&nts.length?nts.slice(0,-1).join('')+`<div class="crow">${nts[nts.length-1]}${ctop}</div>`:nts.join('')+ctop}</div>`:'';
+  return `${cpre}<article data-aid="${esc(a.id||'')}" data-fk="${esc(fk)}"${a.autoUnfold?' data-au="1"':''} class="card${a.full?' isfull':''}${a.alwaysOpen?' aopen':''}${fold?' fold':''}${CARD_MODE==='demi'?' demi':''}${opts.une?' une':''}${a.morning?' morning':''}${info2?'':' noinfo'}${a.full?' hasrib':''}${a.highlight?' hl':''}${a.booking&&a.booking.on?' resa':''}${a.desc?' hasdesc':''}" style="--ac:${v.c1};--hlx:${a.full?mx('#E0262F',.22):mx(v.c1,.2)}">${a.full?`<span class="rib-w" aria-label="${esc(LBL.full)}"><span class="rib">${esc(LBL.full).toUpperCase()}</span></span>`:''}${(()=>{const g=[];return g.length?`<span class="rib-w r" aria-label="${esc(g.join(', '))}"><span class="rib blue${g.join(' · ').length>12?' long':''}">${esc(g.join(' · ')).toUpperCase()}</span></span>`:''})()}
     <button class="fold-ar" type="button" aria-label="${fold?'Déplier':'Replier'} la carte" aria-expanded="${!fold}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="card-img">${actImage(a,opts)}</div>
     <div class="card-head">
@@ -3939,7 +3951,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.2';
+const APP_VERSION='v261206.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
