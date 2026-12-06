@@ -809,12 +809,12 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .ishome .hgrid{flex:1 1 auto;min-height:0;grid-template-rows:1fr 1fr}
 .ishome .ht{aspect-ratio:auto;min-height:0;height:100%}
 .hcol{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%}.hcol>.ht{height:auto!important;flex:1 1 auto}
-.hcol>.ht.hfam{flex:0 0 27%;border-radius:14px!important;flex-direction:row!important;gap:8px!important;font-size:clamp(11px,1.75vh,14px)!important}
+.hcol>.ht.hfam{flex:0 0 27%;border-radius:14px!important;flex-direction:row!important;gap:8px!important;font-size:clamp(14px,2.3vh,19px)!important;gap:10px!important}
 .hcol>.ht.hfam .kicw{flex:0 0 auto;width:auto!important;height:auto!important;margin:0!important}
 .hcol>.ht.hfam .kic{width:24px!important;height:24px!important}
 .hcol>.ht.hfam .ktx{white-space:nowrap;text-align:left;line-height:1}
 .hftx{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.hcol>.ht.hfam .hfs{font-size:.66em;letter-spacing:.06em}
-.hflogo{width:clamp(24px,3.6vh,30px);height:clamp(24px,3.6vh,30px);border-radius:50%;flex:0 0 auto;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.hflogo{width:clamp(28px,4.65vh,38px);height:clamp(28px,4.65vh,38px);border-radius:50%;flex:0 0 auto;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .ishome .contact{flex:0 0 auto;margin:12px 0 0}
 .ishome .pub-foot{flex:0 0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .ishome .pub-foot .partners-box{margin:0}
@@ -1345,7 +1345,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .pub.rel .fvb:not(.dim):active{box-shadow:1px 1px 0 rgba(20,19,23,.12);transform:translate(1px,1px)}
 .pub.rel .card:not(.isfull):not(.hl):not(.zoomed):not(.lpon){box-shadow:2px 2px 0 rgba(20,19,23,.12),var(--lift)}
 .pub.rel.ishome .hgrid .ht:not(:active){box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -3px -3px 0 color-mix(in srgb,var(--caln,#C13584) 22%,rgba(255,255,255,.25)),3px 3px 0 rgba(20,19,23,.16),0 6px 18px rgba(20,19,23,.10)!important}
-.env-sep{border:0;border-top:1px solid #E3DED6;margin:18px 0 14px}
+.env-sep{border:0;border-top:1px solid #E3DED6;margin:4px 0 14px}
 .env-bw{display:flex;flex-direction:column;gap:5px}
 .env-rep{font:500 11.5px var(--pf);color:#77737d;text-align:center;text-decoration:underline;cursor:pointer}
 .env-rg input{touch-action:pan-x}
@@ -2820,7 +2820,7 @@ function mountPublic(root,data,opts){
   async function envPhoto(f){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}localStorage.setItem(MYBG_LS,d);mySet('bg','local');render()}catch(e){alert("Impossible d'enregistrer cette photo sur l'appareil.")}}
   function homeHTML(info){
-    return `<main class="home"><div class="hgrid">${[['inscription','l\'inscription'],['programme','le programme'],['horaires','mes envies'],['informations','les informations']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&INSC_URL?(()=>{const it=`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`,fu=RESA_URL;if(!fu)return it;
+    return `<main class="home"><div class="hgrid">${[['informations','les informations'],['programme','le programme'],['horaires','mes envies'],['inscription','l\'inscription']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&INSC_URL?(()=>{const it=`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`,fu=RESA_URL;if(!fu)return it;
           // portail famille : bouton à part sous l'inscription, même rendu que les tuiles, couleur du logo du portail
           const fc='#1CB8CF',TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),fm=a=>`color-mix(in srgb,color-mix(in srgb,${fc} ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
           return `<div class="hcol">${it}<a class="ht on hfam" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" style="--caln:${fc};--t1:${fm(TA)};--t2:${fm(TA*.62)}"><img class="hflogo" src="/famlogo.png" alt=""><span class="hftx"><span class="ktx hfs">L'ESPACE</span><span class="ktx">FAMILLE</span></span></a></div>`})():`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
@@ -3980,7 +3980,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.10';
+const APP_VERSION='v261206.11';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
