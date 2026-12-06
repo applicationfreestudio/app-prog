@@ -1169,7 +1169,11 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 /* bouton « Lien » : même visuel que les cartouches d'information, hauteur d'une ligne de texte */
 .ext-chip{--fvc:color-mix(in srgb,var(--caln,#141317) 82%,#fff);display:inline-flex!important;align-items:center;height:21px;box-sizing:border-box;padding:0 .8em!important;font:700 13px/1 var(--pf)!important;letter-spacing:0!important;border-radius:.6em!important;background:var(--fvc)!important;color:#fff!important;box-shadow:1px 1px 0 rgba(20,19,23,.18)!important;top:0!important;vertical-align:middle!important}
 .card.zoomed .ext-chip{height:25px;font-size:15px!important}
-.pdfdoc .ext,.pdfdoc .ext-chip{display:none}
+.pdfdoc .ext,.pdfdoc .ext-chip,.pdfdoc .ext2{display:none}
+.ext2{--fvc:color-mix(in srgb,var(--caln,#141317) 82%,#fff);border-top:0;margin:12px -13px -12px;padding:0;display:flex;min-width:0;background:var(--fvc);border-radius:0 0 var(--crad,16px) var(--crad,16px)}
+.ext2 .ext-l{float:none!important;margin:0!important;top:0!important;width:100%;max-width:100%;min-width:0;gap:6px;height:25px!important;box-sizing:border-box;padding:0 14px!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#fff!important;font-weight:500!important;font-size:13px!important;line-height:1!important}
+.ext2 .ext-l svg{flex:0 0 auto}
+.ext2 .ext-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .card-info{position:relative}
 .card-info>.ext.abs{position:absolute;margin:0;z-index:1}
 /* journée : ajout d'une période horaire ou d'une carte hors période, toujours possible */
@@ -2530,8 +2534,8 @@ function cardHTML(a,opts){
   const extU=extUrl(a.link);let info2=info;
   // activité en nocturne : ligne d'information en pied de carte, avec une lune
   const ntx=(LBL.nightInfo||'').trim();if(a.nightAct&&ntx&&ntx!=='-')info2=(info2||'')+`<p class="night-foot"><span class="nf-ico"><svg class="moon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="currentColor"/></svg></span>${esc(ntx)}</p>`;
-  if(extU){const chip=`<a class="pdf-chip ext-chip" href="${esc(extU)}" target="_blank" rel="noopener noreferrer">Lien</a>`;
-    if(/<\/p>$/.test(info2))info2=info2.replace(/<\/p>$/,chip+'</p>');else if(/<\/span><\/p><\/div>$/.test(info2))info2=info2.replace(/<\/span><\/p><\/div>$/,chip+'</span></p></div>');else info2+=`<p class="ext">${chip}</p>`}
+  // lien : bandeau séparé en bas de carte ; texte du lien ou adresse complète, coupée avec « … »
+  if(extU){const lt=String(a.linkText||'').trim()||extU;info2+=`<div class="ext2"><a class="ext-chip ext-l" href="${esc(extU)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>${esc(lt)}</span></a></div>`}
   const noBadges=!badgesHTML(a), busMode=a.transport&&!stay?(noBadges?(a.place&&!pj?'place':'cal'):'when'):'';
   const bus=busMode==='when'?'<span class="bus">'+BUS_SVG+'</span>':'';
   const full='';
@@ -3954,7 +3958,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.4';
+const APP_VERSION='v261206.5';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4644,6 +4648,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
       <div class="c-sec"><h4>Bas de carte</h4>
         <textarea class="in" id="fabout" style="min-height:70px" placeholder="Texte descriptif (facultatif)">${esc(f.about||'')}</textarea>
         <input class="in" id="flink" type="url" inputmode="url" value="${esc(f.link||'')}" placeholder="🔗 Lien : adresse du site (facultatif)">
+        <input class="in" id="flinktxt" type="text" value="${esc(f.linkText||'')}" placeholder="Texte du lien (sinon l'adresse s'affiche en entier)">
         <div class="galed">${(f.gallery||[]).map((id,i)=>`<span class="gi"><img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt=""><button type="button" data-rmg="${i}" aria-label="Retirer">✕</button></span>`).join('')}
         ${S.assets?`<label class="gadd"><input type="file" accept="image/*" id="galup" multiple hidden>＋ Photos</label>`:''}</div>
       </div>
@@ -4658,7 +4663,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     const bl=$('[data-blank]');if(bl)bl.onclick=()=>{f=blankActivity(cat);step=3;draw()};
     if(step!==3)return;
     const inp=(id,fn)=>{const e=$(id);if(e)e.oninput=()=>fn(e.value)};
-    inp('#flink',v=>f.link=v.trim());inp('#ftitle',v=>f.title=v);inp('#fabout',v=>f.about=v);inp('#fdesc',v=>f.desc=v);inp('#fplace',v=>f.place=v);inp('#fstay',v=>f.stayLabel=v);inp('#fimp',v=>f.important=v);
+    inp('#flink',v=>f.link=v.trim());inp('#flinktxt',v=>f.linkText=v);inp('#ftitle',v=>f.title=v);inp('#fabout',v=>f.about=v);inp('#fdesc',v=>f.desc=v);inp('#fplace',v=>f.place=v);inp('#fstay',v=>f.stayLabel=v);inp('#fimp',v=>f.important=v);
     inp('#tstart',v=>f.timing.start=v);inp('#tend',v=>f.timing.end=v);inp('#fplaces',v=>f.booking.places=v);
     const pgb=$('#pgridb');if(pgb)pgb.onclick=()=>{document.querySelectorAll('.pvpop').forEach(x=>x.remove());
       const r=pgb.getBoundingClientRect(),pop=document.createElement('div');pop.className='pvpop tpop';const cur=f.price.mode==='grid'?f.price.gid:'free';
