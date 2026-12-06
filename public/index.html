@@ -753,6 +753,10 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .zwrap .card.zoomed{width:100%!important}
 .zwrap>.dnote.ztop{align-self:flex-start}
 .zwrap .dnote{background:#fff!important}
+.zwrap{gap:8px!important}.zwrap>*{margin-top:0!important;margin-bottom:0!important}
+/* même espace (8 px) entre un cartouche et la carte, qu'il s'agisse de l'info du jour, de la fermeture ou de « complet » */
+.cards>.cpre{margin-bottom:-4px!important}
+.acts>.dnote+.cards,.acts>.dnote+.slot{margin-top:-4px!important}
 .zwrap .ztop{margin:0;opacity:0;transform:scale(.92);transition:transform .22s cubic-bezier(.2,.9,.3,1.15),opacity .18s}
 .zoom-bg.on .zwrap .ztop{opacity:1;transform:none}
 .cal-ico.shut{background:linear-gradient(#fff,#fff) padding-box,var(--shg,linear-gradient(45deg,#141317 0%,#3A3320 45%,#F5B800 100%)) border-box!important;box-shadow:var(--shs,var(--lift))!important}
@@ -3962,7 +3966,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.7';
+const APP_VERSION='v261206.8';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
