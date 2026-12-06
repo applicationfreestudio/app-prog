@@ -1313,6 +1313,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .env-pk input{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .env-pk input::-webkit-color-swatch-wrapper{padding:0}.env-pk input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #DCD6DF}
 .env-reset.hid{visibility:hidden}
+.env-rg.env-top{margin-top:12px}
 .env-reset.env-pers{text-decoration:none;cursor:default;text-align:center}
 .env-hr{border:0;border-top:1px solid #F1EEEA;margin:12px 0 4px}
 .env-tgs{display:flex;flex-direction:column;gap:6px}
@@ -2770,10 +2771,10 @@ function mountPublic(root,data,opts){
   function balDuo(d,b){b=+b||0;if(!b)return d;const i=Math.min(BAL.length,Math.abs(b))-1,L=b<0?0:1,F=1-L,f=hex2hsl(d[F]),x=hex2hsl(d[L]);
     // couleur accordée : teinte tournée autour de la couleur fixe ; jamais identique à elle (luminosité écartée si trop proche)
     let l=x[2];if(Math.abs(l-f[2])<14)l=f[2]>50?f[2]-24:f[2]+24;const c=hsl2hex(f[0]+BAL[i],Math.max(50,x[1],f[1]),l),o=d.slice();o[L]=c.toLowerCase()===String(d[F]).toLowerCase()?hsl2hex(f[0]+BAL[i],60,f[2]>50?30:70):c;return o}
-  function myInfo(info){const m=myTh(),tO=!info.forceTheme&&(m.duo||m.bal||m.grad!=null||m.rel!=null),bO=!info.forceHomeBg&&(m.bg!=null||m.bgOp!=null);if(!tO&&!bO)return info;const o=Object.assign({},info);
+  function myInfo(info){const m=myTh(),tO=!info.forceTheme&&(m.duo||m.bal||m.grad!=null||m.rel!=null),bO=!info.forceHomeBg&&(m.bg!=null||m.bgOp!=null);if(!tO&&!bO&&(info.forceTheme||m.tileOp==null))return info;const o=Object.assign({},info);
     if(tO){const d=balDuo(m.duo||[(info.theme||{}).color||'#E1306C',(info.themeClosed||{}).color||'#141317'],m.bal),it=100,sty=(t,g)=>{const b=(t||{}).style||'gr',G=g==null?b[0]==='g':!!g,Rl=m.rel==null?/r$/.test(b):!!m.rel;return (G?'g':'f')+(Rl?'r':'')};
       o.theme={color:tone(d[0],it),style:sty(info.theme,m.grad)};o.themeClosed={color:tone(d[1],it),style:sty(info.themeClosed,m.grad)}}
-    if(bO){if(m.bg==='none')o.homeBg='';else if(m.bg==='local'){const v=myBg();if(v)o.homeBg=v}if(m.bgOp!=null)o.homeBgOp=+m.bgOp}return o}
+    if(!info.forceTheme&&m.tileOp!=null)o.tileOp=+m.tileOp;if(bO){if(m.bg==='none')o.homeBg='';else if(m.bg==='local'){const v=myBg();if(v)o.homeBg=v}if(m.bgOp!=null)o.homeBgOp=+m.bgOp}return o}
   // logo de « mon thème » : palette de peintre aux couleurs choisies
   function envIco(a,b){return `<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M32 6C17 6 6 16.5 6 30c0 12.5 10 22 22.5 22 3.6 0 5.5-2 5.5-4.6 0-1.4-.6-2.4-1.3-3.3-.7-.9-1.2-1.8-1.2-3 0-2.5 2-4.3 4.6-4.3H42c9 0 16-6.4 16-15.2C58 13.6 46.5 6 32 6z" fill="#fff" stroke="rgba(20,19,23,.18)" stroke-width="1.5"/><circle cx="19" cy="27" r="5.2" fill="${a}"/><circle cx="27" cy="16.5" r="5.2" fill="${b}"/><circle cx="40" cy="16.5" r="5.2" fill="${a}" opacity=".55"/><circle cx="48" cy="27" r="4.6" fill="${b}" opacity=".55"/></svg>`}
   // page « l'inscription » : formulaire affiché dans un cadre sous le bandeau
@@ -2798,12 +2799,13 @@ function mountPublic(root,data,opts){
           <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:cur[1],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">${DAYS_S[(dow(iso(new Date()))+1)%7]}</div></div></div>
         ${envSq(1,cur[1])}</div>
       <div class="env-row"><div class="env-tgs"><button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button><button type="button" class="env-tg${rl?' on':''}" data-myrel aria-pressed="${rl}"><span class="env-sw2"></span>relief</button></div></div>
-        ${(m.duo||m.bal||m.grad!=null||m.rel!=null)?`<button type="button" class="env-reset" data-myreset>revenir aux couleurs de l'espace jeunes</button>`:`<p class="env-reset env-pers">personnalise ton thème</p>`}</div>
+        ${(m.duo||m.bal||m.grad!=null||m.rel!=null||m.tileOp!=null)?`<button type="button" class="env-reset" data-myreset>revenir aux couleurs de l'espace jeunes</button>`:`<p class="env-reset env-pers">personnalise ton thème</p>`}</div>
       <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
       <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs">${bgs}</div>
-      <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label>
-      <p class="env-hint">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p></div></div></section></main>`}
-  function envBind(){const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
+      <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label></div>
+      ${(()=>{const tv=Math.max(40,m.tileOp!=null?+m.tileOp:(base.tileOp==null?48:+base.tileOp));return `<label class="env-rg env-top${base.forceTheme?' lock':''}"><span>intensité des boutons <b>${tv} %</b></span><input type="range" min="40" max="100" step="5" value="${tv}" data-mytop></label>`})()}
+      <p class="env-hint${base.forceHomeBg?' lock':''}">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p></div></section></main>`}
+  function envBind(){root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %'};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
       c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=window.scrollY;mySet('duo',a);render();window.scrollTo(0,y)}});
     const sty=()=>{const g=root.querySelector('[data-mygrad]'),r=root.querySelector('[data-myrel]');return (g&&g.classList.contains('on')?'g':'f')+(r&&r.classList.contains('on')?'r':'')};
@@ -3103,7 +3105,7 @@ function mountPublic(root,data,opts){
     if(!DV_OFF&&fv&&!dv&&e.target.closest('.pub-head .dvdate')&&((st.settings||{}).info||{}).dayByDay){const sec=fvCur&&root.querySelector('#j-'+fvCur);if(sec){dvToggle(sec);return}}
     if(e.target.closest('.fvbar'))return;
     if(e.target.closest('[data-dvback]')||(dv&&e.target.closest('.pub-head .dvdate,.pub-head .logo'))){const sec=dv&&root.querySelector('#j-'+dv);if(sec)dvToggle(sec);return}
-    {if(e.target.closest('[data-myreset]')){['duo','bal','grad','rel'].forEach(k=>mySet(k,null));render();return}
+    {if(e.target.closest('[data-myreset]')){['duo','bal','grad','rel','tileOp'].forEach(k=>mySet(k,null));render();return}
      const du=e.target.closest('[data-duo]');if(du){const i=du.dataset.duo;mySet('duo',i===''?null:DUOS[+i]);render();return}
      const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);if(v==='')mySet('bgOp',null);render();return}
      if(e.target.closest('[data-mydel]')){try{localStorage.removeItem(MYBG_LS)}catch(_){}if(myTh().bg==='local'){mySet('bg',null);mySet('bgOp',null)}render();return}
@@ -3980,7 +3982,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.11';
+const APP_VERSION='v261206.12';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
