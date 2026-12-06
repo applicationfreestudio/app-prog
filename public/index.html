@@ -752,7 +752,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .zwrap{display:flex;flex-direction:column;align-items:stretch;gap:.45em;width:min(560px,100%);max-width:640px}
 .zwrap .card.zoomed{width:100%!important}
 .zwrap>.dnote.ztop{align-self:flex-start}
-.zwrap .dnote{background:#fff!important}
+.zwrap .dnote{background:var(--paper,#fff)!important}
 .zwrap{gap:8px!important}.zwrap>*{margin-top:0!important;margin-bottom:0!important}
 /* même espace (8 px) entre un cartouche et la carte, qu'il s'agisse de l'info du jour, de la fermeture ou de « complet » */
 .cards>.cpre{margin-bottom:-4px!important}
@@ -2789,12 +2789,12 @@ function mountPublic(root,data,opts){
         <div class="env-cals"><div class="cal-ico env-cal" data-pv="0" style="${themeVars({color:cur[0],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()}</div><div class="w">${DAYS_S[dow(iso(new Date()))]}</div></div>
           <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:cur[1],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">${DAYS_S[(dow(iso(new Date()))+1)%7]}</div></div></div>
         ${envSq(1,cur[1])}</div>
-        ${(()=>{const ch=m.duo||m.bal||m.grad!=null||m.rel!=null;return `<button type="button" class="env-reset${ch?'':' hid'}" data-myreset${ch?'':' tabindex="-1" aria-hidden="true"'}>`})()}revenir aux couleurs de l'espace jeunes</button>
-      <div class="env-row"><div class="env-tgs"><button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button><button type="button" class="env-tg${rl?' on':''}" data-myrel aria-pressed="${rl}"><span class="env-sw2"></span>relief</button></div></div></div>
+      <div class="env-row"><div class="env-tgs"><button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button><button type="button" class="env-tg${rl?' on':''}" data-myrel aria-pressed="${rl}"><span class="env-sw2"></span>relief</button></div></div>
+        ${(()=>{const ch=m.duo||m.bal||m.grad!=null||m.rel!=null;return `<button type="button" class="env-reset${ch?'':' hid'}" data-myreset${ch?'':' tabindex="-1" aria-hidden="true"'}>`})()}revenir aux couleurs de l'espace jeunes</button></div>
       <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
       <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs">${bgs}</div>
       <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label>
-      <p class="env-hint">Ton image reste sur ton appareil, elle n'est envoyée nulle part.</p></div></div></section></main>`}
+      <p class="env-hint">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p></div></div></section></main>`}
   function envBind(){const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
       c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=window.scrollY;mySet('duo',a);render();window.scrollTo(0,y)}});
@@ -3061,7 +3061,7 @@ function mountPublic(root,data,opts){
     requestAnimationFrame(()=>ov.classList.add('on'));fitStay();setTimeout(fitStay,260);
     ov.addEventListener('click',()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),200)});
   }
-  function toggleFold(c){if(c._anim||c.classList.contains('nofold')||c.classList.contains('aopen'))return;const op=c.classList.contains('fold');
+  function toggleFold(c){if(c._anim||c.classList.contains('nofold')||c.classList.contains('aopen'))return;{const sd=c.closest('.days>section.day');if(sd&&sd.classList.contains('fcur'))fvPin=sd}const op=c.classList.contains('fold');
         const k=c.dataset.fk;if(k){if(op){OPEN_CARDS.add(k);CLOSED_CARDS.delete(k)}else{OPEN_CARDS.delete(k);CLOSED_CARDS.add(k)}}
         const b=c.querySelector('.fold-ar');if(b){b.setAttribute('aria-expanded',op);b.setAttribute('aria-label',(op?'Replier':'Déplier')+' la carte')}
         const ez='cubic-bezier(.25,.8,.25,1)',D=340,parts=()=>[...c.querySelectorAll(':scope>:not(.card-img):not(.card-head):not(.fold-ar):not(.rib-w), .card-head>:not(h3)')];
@@ -3557,11 +3557,14 @@ function mountPublic(root,data,opts){
   function fvTodayAny(){const t=iso(new Date());return dvSecs().find(x=>(x.dataset.until||x.id.slice(2))>=t)||null}
   function fvTodaySec(){const t=iso(new Date());return dvSecs().find(x=>x.offsetParent&&!x.classList.contains('fvoff')&&(x.dataset.until||x.id.slice(2))>=t)||null}
   // journée courante : celle dont la dernière carte est encore entièrement visible sous le bandeau
+  // carte dépliée / repliée : la journée de cette carte reste la journée courante jusqu'au prochain geste de défilement
+  let fvPin=null;['touchstart','wheel','keydown'].forEach(ev=>window.addEventListener(ev,()=>{fvPin=null},{passive:true,capture:true}));
   function fvCalc(){if(!fv||dv)return;const pb=root.querySelector('.pub');if(!pb||!pb.classList.contains('fview'))return;const base=(refBase()||0)-1;
     // journées et séjours (cartes sur plusieurs jours) ; les fermetures ne sont jamais la journée courante
     const ss=[...root.querySelectorAll('.days>section.day')].filter(x=>x.offsetParent&&(x.id||x.classList.contains('stay')));let cur=null;
     for(const x of ss.filter(x=>!x.classList.contains('fvoff')||x.classList.contains('hascl'))){const it=[...x.querySelectorAll('.acts .card,.acts>:not(.cards)')].filter(e=>e.offsetParent);const last=it[it.length-1]||x;if(last.getBoundingClientRect().top>=base){cur=x;break}}
     {const sc=ss[0]&&scrollerOf(ss[0]);if(!cur||(sc&&sc.scrollTop>0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2))cur=ss.filter(x=>!x.classList.contains('fvoff')).pop()||cur||null}
+    if(fvPin&&fvPin.isConnected&&fvPin.offsetParent)cur=fvPin;
     // aujourd'hui fermé : à l'arrivée (ou de retour à cette position), le bandeau montre la fermeture et la journée ouverte suivante reste nette ;
     // dès que l'on fait défiler, on passe à la journée ouverte suivante
     let shut=null;{const td=fvTodayAny(),sc=td&&scrollerOf(td);if(fvCS&&td&&td.classList.contains('fvoff')&&td.offsetParent&&sc&&sc.scrollTop<=fvCS.top+2){shut=td;let e=td.nextElementSibling;while(e&&!(e.matches('section.day')&&e.offsetParent&&!e.classList.contains('fvoff')))e=e.nextElementSibling;if(e)cur=e}}
@@ -3966,7 +3969,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.8';
+const APP_VERSION='v261206.9';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
