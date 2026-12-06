@@ -15,10 +15,10 @@
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))
 // notifications : abonnement de cet appareil (partagé par la page publique et l'espace créateur)
 window.EJ_PUSH=(()=>{
-  const LS='ej-push',DEF=[{id:'infos',label:'informations importantes'},{id:'prog',label:'nouveau programme'},{id:'vac',label:'les vacances'},{id:'envies',label:'mes envies',soon:true},{id:'tests',label:'les tests',hidden:true}];
+  const LS='ej-push',DEF=[{id:'infos',label:'informations importantes'},{id:'prog',label:'nouveau programme'},{id:'vac',label:'les vacances'},{id:'envies',label:'mes envies'},{id:'tests',label:'les tests',hidden:true}];
   // thèmes : réglés par le créateur (info.pushTopics), sinon ceux par défaut ; format [id, intitulé, {soon, hidden}]
-  const list=info=>(info&&Array.isArray(info.pushTopics)&&info.pushTopics.length?info.pushTopics:DEF).map(t=>[t.id,t.label,t]);
-  const st=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')||{topics:['infos','prog','vac']}}catch(e){return {topics:['infos','prog','vac']}}};
+  const list=info=>(info&&Array.isArray(info.pushTopics)&&info.pushTopics.length?info.pushTopics:DEF).map(t=>[t.id,t.label,Object.assign({},t,{soon:false})]);
+  const st=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')||{topics:['infos','prog','vac','envies']}}catch(e){return {topics:['infos','prog','vac','envies']}}};
   const save=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -4068,7 +4068,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.20';
+const APP_VERSION='v261206.21';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4242,7 +4242,7 @@ function renderNotifParam(main){
   <div class="panel ntp"><h2 style="margin:0 0 4px;font-size:16px">Thèmes</h2><p class="hint" style="margin:0 0 10px">Les jeunes choisissent parmi les thèmes proposés. Un thème caché n'est pas proposé aux jeunes : seuls les appareils de l'équipe s'y abonnent, depuis la page Envoyer.</p>
   ${L.map((t,i)=>`<div class="ntrow"><input class="in" data-ptl="${i}" value="${esc(t.label)}" maxlength="40" ${t.soon?'disabled':''}>${t.soon?'<span class="nt-chip off">bientôt</span>':`<label class="sw" style="margin:0"><input type="checkbox" data-pth="${i}" ${t.hidden?'':'checked'}> proposé</label>`}${t.soon?'':`<button class="ico" data-ptd="${i}" title="Supprimer ce thème">✕</button>`}</div>`).join('')}
   <div class="row" style="gap:8px;margin-top:10px"><input class="in" id="ptnew" maxlength="40" placeholder="nouveau thème, ex. les sorties" style="flex:1"><button class="btn" id="ptadd">Ajouter</button></div>
-  <p class="hint" style="margin-top:10px">« mes envies » préviendra plus tard uniquement pour les cartes choisies par le jeune.</p></div>`;
+  <p class="hint" style="margin-top:10px">« mes envies » : pour l'instant un thème comme les autres. Plus tard, il préviendra uniquement pour les cartes choisies par le jeune.</p></div>`;
   main.querySelectorAll('[data-ptl]').forEach(e=>e.onchange=()=>{const v=e.value.trim();if(!v)return renderNotifParam(main);L[+e.dataset.ptl].label=v;save(L,'Thème renommé ✓')});
   main.querySelectorAll('[data-pth]').forEach(e=>e.onchange=()=>{L[+e.dataset.pth].hidden=!e.checked;save(L,e.checked?'Thème proposé aux jeunes ✓':'Thème caché aux jeunes ✓')});
   main.querySelectorAll('[data-ptd]').forEach(e=>e.onclick=async()=>{const t=L[+e.dataset.ptd];if(!await confirmBox(`Supprimer le thème « ${t.label} » ? Les jeunes abonnés à ce thème ne le recevront plus.`,{ok:'Supprimer',danger:true}))return;save(L.filter(x=>x!==t),'Thème supprimé')});
