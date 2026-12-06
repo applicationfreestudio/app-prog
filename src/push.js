@@ -6,7 +6,7 @@ export const PUSH_SQL = [
   'CREATE TABLE IF NOT EXISTS push_log (id TEXT PRIMARY KEY, at TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, url TEXT NOT NULL, topics TEXT NOT NULL, total INTEGER NOT NULL, ok INTEGER NOT NULL, gone INTEGER NOT NULL, done INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS push_cfg (k TEXT PRIMARY KEY, v TEXT NOT NULL)',
 ];
-export const TOPICS = ['infos', 'prog', 'vac', 'envies'];
+const TOPIC_RE = /^[a-z0-9-]{1,30}$/; // thèmes réglés par le créateur
 const BATCH = 40; // envois par appel (limite de sous-requêtes d'un Worker)
 
 const JSONH = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
@@ -79,7 +79,7 @@ async function sendOne(v, sub, row, payload) {
 }
 
 const okEndpoint = e => typeof e === 'string' && e.length < 1000 && /^https:\/\/[^\s]+$/.test(e);
-const cleanTopics = t => Array.isArray(t) ? [...new Set(t.filter(x => TOPICS.includes(x)))] : [];
+const cleanTopics = t => Array.isArray(t) ? [...new Set(t.filter(x => typeof x === 'string' && TOPIC_RE.test(x)))].slice(0, 30) : [];
 
 // ---- Routes publiques : /api/push/key, /api/push/sub, /api/push/unsub ----
 export async function pushPublic(request, env, seg) {

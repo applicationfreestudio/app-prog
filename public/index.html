@@ -15,7 +15,9 @@
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))
 // notifications : abonnement de cet appareil (partagé par la page publique et l'espace créateur)
 window.EJ_PUSH=(()=>{
-  const LS='ej-push',TOP=[['infos','informations importantes'],['prog','nouveau programme'],['vac','les vacances'],['envies','mes envies']];
+  const LS='ej-push',DEF=[{id:'infos',label:'informations importantes'},{id:'prog',label:'nouveau programme'},{id:'vac',label:'les vacances'},{id:'envies',label:'mes envies',soon:true},{id:'tests',label:'les tests',hidden:true}];
+  // thèmes : réglés par le créateur (info.pushTopics), sinon ceux par défaut ; format [id, intitulé, {soon, hidden}]
+  const list=info=>(info&&Array.isArray(info.pushTopics)&&info.pushTopics.length?info.pushTopics:DEF).map(t=>[t.id,t.label,t]);
   const st=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')||{topics:['infos','prog','vac']}}catch(e){return {topics:['infos','prog','vac']}}};
   const save=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -35,7 +37,7 @@ window.EJ_PUSH=(()=>{
   }
   async function off(){const sub=await current();const o=st();o.on=false;save(o);if(sub){await post('unsub',{endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe().catch(()=>{})}}
   async function setTopics(t){const o=st();o.topics=t;save(o);const sub=await current();if(sub&&o.on)await post('sub',{sub:sub.toJSON(),topics:t})}
-  return {TOP,st,ok,ios,standalone,current,on,off,setTopics};
+  return {DEF,list,st,ok,ios,standalone,current,on,off,setTopics};
 })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1586,15 +1588,21 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .cr-top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:8px 12px 6px}
 .cr-top .r1{display:flex;align-items:center;gap:10px}
 .crback{border:0;background:none;color:#fff;font:600 30px/1 var(--pf,system-ui);padding:0 4px 4px 0;margin-right:-4px;cursor:pointer}
-.crprev{border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;min-height:38px;padding:0 11px;font-weight:600;font-size:13.5px;white-space:nowrap;cursor:pointer}
-@media (max-width:560px){.cr-top .role{display:none}.cr-top .ver{display:none}.cr-top .crprev{margin-left:auto!important}}
-.crprev{margin-left:auto}.cr-top .role+.crprev{margin-left:0}
+.crprev{border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;min-height:38px;min-width:38px;padding:0 7px;display:inline-grid;place-items:center;cursor:pointer}
+@media (max-width:560px){.cr-top .role{display:none}.cr-top .ver{display:inline!important}}
+.cr-top .r1>.app{margin-right:auto}.cr-top .r1>.role{margin-left:0}
 .crsec{align-self:center;flex:0 0 auto;color:#fff;font-weight:700;font-size:15px;padding:0 4px 0 0}
 .crhome{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:8px auto}
 .crh{aspect-ratio:1/1;border:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-weight:700;font-size:17px;cursor:pointer;box-shadow:3px 3px 0 rgba(20,19,23,.25)}
 .crh.c1{background:#7a1f2b}.crh.c2{background:#b5651d}.crh.c3{background:#1f5f7a}.crh.c4{background:#4b4f58}
 .crh:active{transform:scale(.98)}
 .ntp{padding:14px!important;margin-bottom:12px}.ntp .hint{text-align:left}.ntst{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px}.ntst b{text-align:right}.ntst .sub{color:var(--ink2,#77737d)}
+.ntrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ntrow .in{flex:1;min-width:0}.ntst i{font-style:normal;font-size:12px}
+.dp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dp-h b{text-transform:capitalize}
+.dp-g{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:auto;gap:4px;text-align:center;align-items:center;height:auto!important}.dp-g>span{display:block;height:38px!important;min-height:0!important}.dp-g>i{display:block;height:auto!important}.dp-g i{font-style:normal;font-size:12px;color:var(--ink2,#77737d)}
+.dp-d{position:relative;border:1px solid var(--cr-line,#e5e0d8);background:#fff;border-radius:9px;height:38px!important;min-height:0!important;padding:0!important;display:grid;place-items:center;font-weight:600;cursor:pointer}
+.dp-d.td{border-color:var(--ink,#141317)}.dp-d.on{background:var(--ink,#141317);color:#fff}
+.dp-d.onl::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#1e9e4a}
 .ntlog{border-top:1px solid var(--cr-line,#eee);padding:7px 0;font-size:13.5px}.ntlog:first-of-type{border-top:0}.ntlog b{display:block;font-weight:600}.ntlog span{color:var(--ink2,#77737d);font-size:12.5px}
 .cr-top .app{font-weight:700;font-size:19px;line-height:1;color:#fff;letter-spacing:-.02em}
 .cr-top .ver{font-size:11.5px;font-weight:500;color:#9C98A6;margin-left:7px;vertical-align:1px}
@@ -2782,6 +2790,25 @@ function linkDays(days,lib){lib=lib||libItems();if(!lib.length||!days)return day
   Object.keys(days).forEach(k=>{const d=days[k];out[k]=d&&d.slots?Object.assign({},d,{slots:d.slots.map(sl=>Object.assign({},sl,{acts:(sl.acts||[]).map(a=>linkAct(a,lib))}))}):d});return out}
 // vue jour par jour (glissement horizontal) : mise de côté, code conservé pour un usage futur
 const DV_OFF=window.EJ_DV_OFF=true;
+// calendrier du mois (fenêtre « choisir un jour »), partagé par la page publique et l'espace créateur
+function mcBuild(DAYS,SET,mcY,mcM){const t=iso(new Date()),first=new Date(mcY,mcM,1),off=(first.getDay()+6)%7,nd=new Date(mcY,mcM+1,0).getDate(),P=((SET||{}).periods||[]).filter(q=>q.type==='vacances'&&q.start&&q.end);
+    // jours avec une activité (y compris les jours couverts par un séjour) : ils restent « ouverts » même pendant une fermeture
+    const AD=new Set();Object.values(DAYS).forEach(d=>{if(!d||!d.date)return;(d.slots||[]).forEach(sl=>(sl.acts||[]).forEach(a=>{if(a.pinned)return;let k=d.date;const e=spanOf(a)==='multi'&&a.endDate&&a.endDate>k?a.endDate:k;let n=0;while(k<=e&&n<60){AD.add(k);k=addDays(k,1);n++}}))});
+    const kOf=d=>mcY+'-'+String(mcM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),inV=k=>P.some(q=>k>=q.start&&k<=q.end),wd=k=>{const x=dow(k);return x===2||x===5};
+    // priorités : 1) activité un mercredi, un samedi ou en vacances → ouvert encadré ; 2) activité un autre jour en période scolaire → ouvert sans encadré ;
+    // 3) structure fermée → pastille de fermeture ; sinon texte de base
+    const NC=k=>{const d=DAYS[k];return d?(d.slots||[]).reduce((t,sl)=>t+(sl.acts||[]).filter(a=>!a.pinned).length,0):0},isV=k=>AD.has(k)&&(wd(k)||inV(k)),isO=k=>AD.has(k)&&!isV(k),isC=k=>{const d=DAYS[k];return !AD.has(k)&&!!(d&&d.closed)&&!CLD(k)},CLD=k=>{const d=DAYS[k];return !!d&&(d.slots||[]).some(sl=>(sl.acts||[]).some(a=>a.closedDuring&&!a.pinned))};
+    let h='';for(let i=0;i<off;i++)h+='<span class="mc-e"></span>';
+    for(let d=1;d<=nd;d++){const k=kOf(d),c=(off+d-1)%7,v=isV(k),cl=isC(k),pv=d>1&&isV(kOf(d-1))&&c>0,nv=d<nd&&isV(kOf(d+1))&&c<6,pc=d>1&&isC(kOf(d-1))&&c>0,nc=d<nd&&isC(kOf(d+1))&&c<6;
+      const pub=!!DAYS[k]||AD.has(k);const cls=['mc-d',pub?'':'off',k===t?'today':'',isO(k)||(!v&&CLD(k))?'has':'',(isO(k)&&NC(k)>=2)||(!v&&CLD(k))?'m2':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
+      h+=pub?`<button type="button" class="${cls}" data-mck="${k}"><span>${d}</span></button>`:`<span class="${cls}"><span>${d}</span></span>`}
+    const ks=Object.keys(DAYS).sort(),ym=mcY*12+mcM,ymOf=k=>+k.slice(0,4)*12+(+k.slice(5,7)-1),canP=ks.length&&ymOf(ks[0])<ym,canN=ks.length&&ymOf(ks[ks.length-1])>ym;
+    return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent"${canP?'':' disabled'}>‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant"${canN?'':' disabled'}>›</button></div>
+      <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>
+      <div class="mc-lg" aria-hidden="true">
+        <p><span><span class="mc-d vac vs ve"><span>8</span></span><em>mercredi, samedi, vacances</em></span><span><span class="mc-d has m2"><span>8</span></span><em>événement scolaire</em></span></p>
+        <p><span><span class="mc-d has"><span>8</span></span><em>jour scolaire ouvert</em></span><span><span class="mc-d shut cs ce"><span>8</span></span><em>fermé</em></span><span><span class="mc-d today"><span>8</span></span><em>aujourd'hui</em></span></p>
+      </div>`}
 function mountPublic(root,data,opts){
   opts=opts||{};{const ag=data&&data.settings&&data.settings.info&&data.settings.info.ages;if(Array.isArray(ag)&&ag.length)AGES=ag}if(data&&data.settings&&data.settings.tarifs)TARIFS=data.settings.tarifs;
   const DDATE=opts.hashNav&&/^#jour=\d{4}-\d\d-\d\d$/.test(location.hash)?location.hash.slice(6):'';
@@ -2840,7 +2867,7 @@ function mountPublic(root,data,opts){
   // curseur jeunes : au-delà du réglage créateur, on réduit aussi le blanc mélangé (100 % = couleur pleine)
   function envTI(ti,cb,v){return v>cb&&cb<100?Math.round(ti+(100-ti)*(v-cb)/(100-cb)):ti}
   function envTc(ti,a){return `color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${ti}%,#fff) ${Math.round(a)}%,transparent)`}
-  function enviesHTML(info,base){const m=myTh(),sw=(a,b)=>`<span class="env-sw" style="--a:${a};--b:${b}"></span>`,d0=[(base.theme||{}).color||'#E1306C',(base.themeClosed||{}).color||'#141317'],lb=myBg();
+  function enviesHTML(info,base){if(window.EJ_PUSH)window.EJ_PT=window.EJ_PUSH.list(base);const m=myTh(),sw=(a,b)=>`<span class="env-sw" style="--a:${a};--b:${b}"></span>`,d0=[(base.theme||{}).color||'#E1306C',(base.themeClosed||{}).color||'#141317'],lb=myBg();
     const duos=[`<button class="env-o adm${m.duo?'':' on'}" data-duo="" title="couleurs de l'espace jeunes">${sw(d0[0],d0[1])}</button>`].concat(DUOS.map(([a,b],i)=>{const on=m.duo&&m.duo[0]===a&&m.duo[1]===b;return `<button class="env-o${on?' on':''}" data-duo="${on?'':i}">${sw(a,b)}</button>`})).join('');
     root.__d0=d0;const rl=m.rel==null?/r$/.test((base.theme||{}).style||'gr'):!!m.rel,cur0=m.duo||d0,cur=balDuo(cur0,m.bal),bal=+m.bal||0,it=100,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
     const hs=base.homeBg?hbgSrc(base.homeBg):'',TI0=Math.max(0,Math.min(100,base.tileInt==null?100:+base.tileInt)),CB=base.tileOp==null?48:+base.tileOp,tvB=m.tileOp!=null?+m.tileOp:CB,TI=envTI(TI0,CB,tvB),pvSrc=(m.bg==='none'||m.bg==='local')?lb:hs;
@@ -2872,9 +2899,9 @@ function mountPublic(root,data,opts){
     if(!P.ok()){box.innerHTML=P.ios&&!P.standalone()?tg(false,true)+hint("Sur iPhone, ajoute d'abord l'appli à ton écran d'accueil : bouton Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis l'écran d'accueil."):hint("Ton navigateur ne permet pas de recevoir les notifications.");return}
     if(Notification.permission==='denied'){box.innerHTML=tg(false,true)+hint("Les notifications sont bloquées pour ce site : autorise-les dans les réglages de ton téléphone ou du navigateur.");return}
     const sub=await P.current(),on=!!sub&&Notification.permission==='granted'&&o.on!==false;
-    box.innerHTML=tg(on,busy)+(on?`<p class="nt-q">je veux être prévenu·e pour :</p><div class="nt-chips">${P.TOP.map(([k,l])=>k==='envies'?`<span class="nt-chip off">${l} <i>bientôt</i></span>`:`<button type="button" class="nt-chip${o.topics.includes(k)?' on':''}" data-ntc="${k}">${o.topics.includes(k)?'✓ ':''}${l}</button>`).join('')}</div>`+hint("Tu peux tout couper à tout moment, ici ou dans les réglages de ton téléphone."):'');
+    box.innerHTML=tg(on,busy)+(on?`<p class="nt-q">je veux être prévenu·e pour :</p><div class="nt-chips">${(window.EJ_PT||P.list()).filter(t=>!t[2].hidden).map(([k,l,t])=>t.soon?`<span class="nt-chip off">${l} <i>bientôt</i></span>`:`<button type="button" class="nt-chip${o.topics.includes(k)?' on':''}" data-ntc="${k}">${o.topics.includes(k)?'✓ ':''}${l}</button>`).join('')}</div>`+hint("Tu peux tout couper à tout moment, ici ou dans les réglages de ton téléphone."):'');
     const t=box.querySelector('[data-ntt]');if(t)t.onclick=async()=>{t.disabled=true;try{if(on)await P.off();else await P.on()}catch(e){if(e.message!=='dismissed'&&e.message!=='denied')alert("Impossible d'activer les notifications pour le moment.")}ntPaint()};
-    box.querySelectorAll('[data-ntc]').forEach(c=>c.onclick=async()=>{const k=c.dataset.ntc,cur=P.st().topics,nt=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);c.classList.toggle('on');c.textContent=(nt.includes(k)?'✓ ':'')+P.TOP.find(x=>x[0]===k)[1];try{await P.setTopics(nt)}catch(e){}});
+    box.querySelectorAll('[data-ntc]').forEach(c=>c.onclick=async()=>{const k=c.dataset.ntc,cur=P.st().topics,nt=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);c.classList.toggle('on');c.textContent=(nt.includes(k)?'✓ ':'')+((window.EJ_PT||P.list()).find(x=>x[0]===k)||[k,k])[1];try{await P.setTopics(nt)}catch(e){}});
   }
   function envBind(){if(root.querySelector('[data-nt]'))ntPaint();root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
@@ -3556,24 +3583,7 @@ function mountPublic(root,data,opts){
     if(x){if(!x.offsetParent&&x.id){fvForceK=x.id.slice(2);fvApply()}setTimeout(()=>{fvGoSec(x,false);fvCurReset();fvCalc()},80)}}
   let mcY=0,mcM=0;
   function mcClose(){const m=root.querySelector('.ejmc');if(m){m.classList.remove('on');setTimeout(()=>m.remove(),160)}}
-  function mcHTML(){const t=iso(new Date()),first=new Date(mcY,mcM,1),off=(first.getDay()+6)%7,nd=new Date(mcY,mcM+1,0).getDate(),P=((st.settings||{}).periods||[]).filter(q=>q.type==='vacances'&&q.start&&q.end);
-    // jours avec une activité (y compris les jours couverts par un séjour) : ils restent « ouverts » même pendant une fermeture
-    const AD=new Set();Object.values(st.days).forEach(d=>{if(!d||!d.date)return;(d.slots||[]).forEach(sl=>(sl.acts||[]).forEach(a=>{if(a.pinned)return;let k=d.date;const e=spanOf(a)==='multi'&&a.endDate&&a.endDate>k?a.endDate:k;let n=0;while(k<=e&&n<60){AD.add(k);k=addDays(k,1);n++}}))});
-    const kOf=d=>mcY+'-'+String(mcM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),inV=k=>P.some(q=>k>=q.start&&k<=q.end),wd=k=>{const x=dow(k);return x===2||x===5};
-    // priorités : 1) activité un mercredi, un samedi ou en vacances → ouvert encadré ; 2) activité un autre jour en période scolaire → ouvert sans encadré ;
-    // 3) structure fermée → pastille de fermeture ; sinon texte de base
-    const NC=k=>{const d=st.days[k];return d?(d.slots||[]).reduce((t,sl)=>t+(sl.acts||[]).filter(a=>!a.pinned).length,0):0},isV=k=>AD.has(k)&&(wd(k)||inV(k)),isO=k=>AD.has(k)&&!isV(k),isC=k=>{const d=st.days[k];return !AD.has(k)&&!!(d&&d.closed)&&!CLD(k)},CLD=k=>{const d=st.days[k];return !!d&&(d.slots||[]).some(sl=>(sl.acts||[]).some(a=>a.closedDuring&&!a.pinned))};
-    let h='';for(let i=0;i<off;i++)h+='<span class="mc-e"></span>';
-    for(let d=1;d<=nd;d++){const k=kOf(d),c=(off+d-1)%7,v=isV(k),cl=isC(k),pv=d>1&&isV(kOf(d-1))&&c>0,nv=d<nd&&isV(kOf(d+1))&&c<6,pc=d>1&&isC(kOf(d-1))&&c>0,nc=d<nd&&isC(kOf(d+1))&&c<6;
-      const pub=!!st.days[k]||AD.has(k);const cls=['mc-d',pub?'':'off',k===t?'today':'',isO(k)||(!v&&CLD(k))?'has':'',(isO(k)&&NC(k)>=2)||(!v&&CLD(k))?'m2':'',k<t?'past':'',v?'vac':'',v&&!pv?'vs':'',v&&!nv?'ve':'',cl?'shut':'',cl&&!pc?'cs':'',cl&&!nc?'ce':''].filter(Boolean).join(' ');
-      h+=pub?`<button type="button" class="${cls}" data-mck="${k}"><span>${d}</span></button>`:`<span class="${cls}"><span>${d}</span></span>`}
-    const ks=Object.keys(st.days).sort(),ym=mcY*12+mcM,ymOf=k=>+k.slice(0,4)*12+(+k.slice(5,7)-1),canP=ks.length&&ymOf(ks[0])<ym,canN=ks.length&&ymOf(ks[ks.length-1])>ym;
-    return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent"${canP?'':' disabled'}>‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant"${canN?'':' disabled'}>›</button></div>
-      <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>
-      <div class="mc-lg" aria-hidden="true">
-        <p><span><span class="mc-d vac vs ve"><span>8</span></span><em>mercredi, samedi, vacances</em></span><span><span class="mc-d has m2"><span>8</span></span><em>événement scolaire</em></span></p>
-        <p><span><span class="mc-d has"><span>8</span></span><em>jour scolaire ouvert</em></span><span><span class="mc-d shut cs ce"><span>8</span></span><em>fermé</em></span><span><span class="mc-d today"><span>8</span></span><em>aujourd'hui</em></span></p>
-      </div>`}
+  function mcHTML(){return mcBuild(st.days,st.settings,mcY,mcM)}
   function mcOpen(){let m=root.querySelector('.ejmc');if(m){mcClose();return}const ref=fvCur||iso(new Date()),d=parse(ref);mcY=d.getFullYear();mcM=d.getMonth();
     m=document.createElement('div');m.className='ejmc';m.innerHTML=`<div class="mc-p">${mcHTML()}</div>`;(root.querySelector('.pub')||root).appendChild(m);
     // position : juste sous la barre de titre, centrée entre le bord de la colonne et le bord gauche du cartouche (repère : le conteneur réel du calque, utile dans la vue réelle)
@@ -3792,7 +3802,7 @@ function mountPublic(root,data,opts){
   update(data||{});onbMaybe();startDay();
   return {update};
 }
-window.EJ={perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAges:a=>{if(Array.isArray(a)&&a.length)AGES=a},getAges:()=>AGES,spanOf,isInfo,resolveGrid,setTarifs:t=>{TARIFS=t||[]},qfLine,QF_OPS,gridSummary,isNight,LBL_DEF,LBL_NAMES,setLabels,sepLabel,FONTS,loadFont,fsBtn,rng,MONTHS,MONTHS_S,DAYS,DAYS_S,pad,iso,parse,addDays,dow,cap,fmtLong,fmtShortDate,hoursText,fmtT,esc,euro,CATS,VIS,VIS_LIST,visualSVG,actImage,whenText,priceText,PUBLICS,badgesHTML,cardHTML,periodOf,dayHTML,mountPublic};
+window.EJ={mcBuild,iso,perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAges:a=>{if(Array.isArray(a)&&a.length)AGES=a},getAges:()=>AGES,spanOf,isInfo,resolveGrid,setTarifs:t=>{TARIFS=t||[]},qfLine,QF_OPS,gridSummary,isNight,LBL_DEF,LBL_NAMES,setLabels,sepLabel,FONTS,loadFont,fsBtn,rng,MONTHS,MONTHS_S,DAYS,DAYS_S,pad,iso,parse,addDays,dow,cap,fmtLong,fmtShortDate,hoursText,fmtT,esc,euro,CATS,VIS,VIS_LIST,visualSVG,actImage,whenText,priceText,PUBLICS,badgesHTML,cardHTML,periodOf,dayHTML,mountPublic};
 })();
 </script>
 
@@ -4055,7 +4065,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.17';
+const APP_VERSION='v261206.18';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4149,10 +4159,10 @@ function confirmBox(msg,{ok='Confirmer',no='Annuler',danger=false}={}){
 /* ---------- Rendu principal ---------- */
 function render(){
   if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','notif','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
-  const v=UI.view,sec=CR_SEC[v],back=v==='apercu'?(UI.prevView&&UI.prevView!=='apercu'?UI.prevView:'accueil'):'accueil';
+  const v=UI.view,sec=CR_SEC[v],back='accueil';
   app.innerHTML=`<div class="cr">
-    <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span>${v==='apercu'?'':'<button class="crprev" data-tab="apercu">aperçu réel</button>'}${EJ.fsBtn('dark')}</div>
-      ${sec?`<nav class="tabs"><span class="crsec">${CR_TITLE[sec]}</span>${CR_TABS[sec].map(([k,l])=>tabBtn(k,l)).join('')}</nav>`:v==='apercu'?'<nav class="tabs"><span class="crsec">Aperçu réel</span></nav>':''}</header>
+    <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span><button class="crprev" id="creye" title="Vue réelle" aria-label="Vue réelle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${EJ.fsBtn('dark')}</div>
+      ${sec?`<nav class="tabs">${sec==='cal'?'':`<span class="crsec">${CR_TITLE[sec]}</span>`}${CR_TABS[sec].map(([k,l])=>tabBtn(k,l)).join('')}</nav>`:''}</header>
     <div class="cr-main" id="crmain"></div></div>`;
   const main=document.getElementById('crmain');
   if(v==='accueil')renderCrHome(main);
@@ -4163,15 +4173,16 @@ function render(){
   else if(v==='apercu')renderPreview(main);
   else renderCalendar(main);
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+  const ey=app.querySelector('#creye');if(ey)ey.onclick=()=>openRealView();
   const on=app.querySelector('.tab.on');if(on){const pn=on.parentNode;pn.scrollLeft=Math.max(0,on.offsetLeft+on.offsetWidth-pn.clientWidth+12)}
   syncBars();
 }
 const tabBtn=(k,l)=>`<button class="tab${UI.view===k||(k==='createur'&&UI.view==='programme')?' on':''}" data-tab="${k}">${l}</button>`;
 function go(view){if(location.hash!=='#'+view)location.hash=view;else route()}
 // espace créateur : accueil à 4 boutons, puis une section avec ses onglets
-const CR_SEC={createur:'cal',programme:'cal',activites:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-param':'notif',parametres:'par'};
+const CR_SEC={createur:'cal',programme:'cal',activites:'cal',apercu:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-param':'notif',parametres:'par'};
 const CR_TITLE={cal:'Calendrier',menu:'Menu principal',notif:'Notifications',par:'Paramètres'};
-const CR_TABS={cal:[['createur','calendrier'],['activites','cartes'],['cal-param','paramètres']],menu:[['menu','paramétrage']],notif:[['notif','envoyer'],['notif-param','paramètres']],par:[['parametres','paramètres globaux']]};
+const CR_TABS={cal:[['createur','Le programme'],['activites','Les cartes'],['apercu','Vue réelle'],['cal-param','Paramétrage']],menu:[['menu','Paramétrage']],notif:[['notif','Envoyer'],['notif-param','Paramètres']],par:[['parametres','Paramètres globaux']]};
 const CR_VIEWS=['accueil','createur','activites','cal-param','menu','notif','notif-param','parametres','apercu','programme'];
 function renderCrHome(main){
   const T=[['createur','Calendrier','c1','<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'],['menu','Menu principal','c2','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],['notif','Notifications','c3','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],['parametres','Paramètres','c4','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>']];
@@ -4180,7 +4191,7 @@ function renderCrHome(main){
 // ---------- Notifications ----------
 function ntUrl(f){return f.target==='prog'?'/?n=1#defile':f.target==='day'&&/^\d{4}-\d\d-\d\d$/.test(f.date||'')?'/?n=1#jour='+f.date:'/'}
 async function renderNotif(main){
-  const P=window.EJ_PUSH,TT=P.TOP.filter(t=>t[0]!=='envies');
+  const P=window.EJ_PUSH,ALL=P.list(settings().info),TT=ALL.filter(t=>!t[2].soon);
   if(!window.EJ_CF||!window.EJ_CF.api){main.innerHTML='<div class="note">Les notifications demandent la version en ligne.</div>';return}
   main.innerHTML='<div class="loading">Chargement des notifications…</div>';
   let d;try{d=await window.EJ_CF.api('push/stats')}catch(e){main.innerHTML=`<div class="note">Impossible de charger les notifications : ${esc(e.message)}</div>`;return}
@@ -4188,22 +4199,24 @@ async function renderNotif(main){
   const f=UI.nt=UI.nt||{title:'',body:'',target:'home',date:'',all:true,topics:[]};
   const cnt=k=>d.subs.filter(t=>t.includes(k)).length,n=()=>f.all?d.subs.length:d.subs.filter(t=>t.some(x=>f.topics.includes(x))).length;
   const mine=await P.current();
-  const lab=t=>t==='all'?'tous':(()=>{try{return JSON.parse(t).map(k=>(P.TOP.find(x=>x[0]===k)||[k,k])[1]).join(', ')}catch(e){return t}})();
+  const lab=t=>t==='all'?'tous':(()=>{try{return JSON.parse(t).map(k=>(ALL.find(x=>x[0]===k)||[k,k])[1]).join(', ')}catch(e){return t}})();
   main.innerHTML=`<div class="h-row"><h1>Notifications</h1></div>
-  <div class="panel ntp"><div class="ntst"><span>appareils abonnés</span><b>${d.subs.length}</b>${TT.map(([k,l])=>`<span class="sub">· ${l}</span><b>${cnt(k)}</b>`).join('')}</div></div>
+  <div class="panel ntp"><div class="ntst"><span>appareils abonnés</span><b>${d.subs.length}</b>${TT.map(([k,l,t])=>`<span class="sub">· ${esc(l)}${t.hidden?' <i>(caché)</i>':''}</span><b>${cnt(k)}</b>`).join('')}</div></div>
   <div class="panel ntp">
     <label class="fld"><span>Titre</span><input class="in" id="ntti" maxlength="80" value="${esc(f.title)}" placeholder="ex. Programme des vacances en ligne"></label>
     <label class="fld"><span>Message</span><textarea class="in" id="ntbo" maxlength="240" style="min-height:70px" placeholder="ex. Les activités du 21 au 31 décembre sont dispo, inscris-toi vite !">${esc(f.body)}</textarea></label>
-    <div class="fld"><span>Ouvre au toucher</span><div class="row" style="gap:8px;flex-wrap:wrap"><select class="in" id="ntta" style="flex:1;min-width:180px">${[['home',"la page d'accueil"],['prog','le programme'],['day','le programme à une date']].map(([k,l])=>`<option value="${k}"${f.target===k?' selected':''}>${l}</option>`).join('')}</select>${f.target==='day'?`<input class="in t" type="date" id="ntda" value="${esc(f.date)}">`:''}</div></div>
-    <div class="fld"><span>Destinataires</span><div class="nt-chips"><button type="button" class="nt-chip${f.all?' on':''}" data-nta>${f.all?'✓ ':''}tous (${d.subs.length})</button>${TT.map(([k,l])=>`<button type="button" class="nt-chip${!f.all&&f.topics.includes(k)?' on':''}" data-ntk="${k}">${!f.all&&f.topics.includes(k)?'✓ ':''}${l} (${cnt(k)})</button>`).join('')}</div></div>
+    <div class="fld"><span>Ouvre au toucher</span><div class="row" style="gap:8px;flex-wrap:wrap"><select class="in" id="ntta" style="flex:1;min-width:180px">${[['home',"la page d'accueil"],['prog','le programme'],['day','le programme à une date']].map(([k,l])=>`<option value="${k}"${f.target===k?' selected':''}>${l}</option>`).join('')}</select>${f.target==='day'?`<button type="button" class="btn" id="ntda">${f.date?esc(new Date(f.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric'})):'choisir la date'}</button>`:''}</div></div>
+    <div class="fld"><span>Destinataires</span><div class="nt-chips"><button type="button" class="nt-chip${f.all?' on':''}" data-nta>${f.all?'✓ ':''}tous (${d.subs.length})</button>${TT.map(([k,l])=>`<button type="button" class="nt-chip${!f.all&&f.topics.includes(k)?' on':''}" data-ntk="${k}">${!f.all&&f.topics.includes(k)?'✓ ':''}${esc(l)} (${cnt(k)})</button>`).join('')}</div></div>
     <p class="hint" id="ntn">${n()} appareil${n()>1?'s':''} recevr${n()>1?'ont':'a'} ce message.</p>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn" id="nttest">m'envoyer un test</button><button class="btn pri" id="ntgo" style="flex:1">envoyer maintenant</button></div>
-    <p class="hint" style="margin-top:8px">Cet appareil : ${mine?'abonné, il reçoit les tests.':'pas abonné. Le test l\'abonne d\'abord (ton navigateur va demander l\'autorisation).'}</p>
+    <p class="hint" style="margin-top:8px">Cet appareil : ${mine?'abonné, il reçoit les tests. Ses thèmes :':'pas abonné. Le test l\'abonne d\'abord (ton navigateur va demander l\'autorisation).'}</p>
+    ${mine?`<div class="nt-chips">${TT.map(([k,l])=>`<button type="button" class="nt-chip${P.st().topics.includes(k)?' on':''}" data-ntme="${k}">${P.st().topics.includes(k)?'✓ ':''}${esc(l)}</button>`).join('')}</div>`:''}
   </div>
   <div class="panel ntp"><h2 style="margin:0 0 6px;font-size:16px">Derniers envois</h2>${d.logs.length?d.logs.map(l=>`<div class="ntlog"><b>${esc(new Date(l.at).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}))} · ${esc(l.title)}</b><span>${esc(lab(l.topics))} · ${l.ok} reçu${l.ok>1?'s':''} sur ${l.total}${l.gone?` · ${l.gone} abonnement${l.gone>1?'s':''} périmé${l.gone>1?'s':''} retiré${l.gone>1?'s':''}`:''}${l.done<l.total?' · envoi incomplet':''}</span></div>`).join(''):'<p class="hint" style="margin:0">Aucun envoi pour l\'instant.</p>'}</div>`;
   const q=x=>main.querySelector(x),upd=()=>{const e=q('#ntn');if(e)e.textContent=`${n()} appareil${n()>1?'s':''} recevr${n()>1?'ont':'a'} ce message.`};
   q('#ntti').oninput=e=>f.title=e.target.value;q('#ntbo').oninput=e=>f.body=e.target.value;
-  q('#ntta').onchange=e=>{f.target=e.target.value;renderNotif(main)};const da=q('#ntda');if(da)da.onchange=e=>f.date=e.target.value;
+  q('#ntta').onchange=e=>{f.target=e.target.value;renderNotif(main)};const da=q('#ntda');if(da)da.onclick=()=>datePop(f.date,d=>{f.date=d;renderNotif(main)});
+  main.querySelectorAll('[data-ntme]').forEach(b=>b.onclick=async()=>{const k=b.dataset.ntme,cur=P.st().topics;try{await P.setTopics(cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k))}catch(e){toast('Impossible : '+e.message,true)}renderNotif(main)});
   q('[data-nta]').onclick=()=>{f.all=true;f.topics=[];renderNotif(main)};
   main.querySelectorAll('[data-ntk]').forEach(b=>b.onclick=()=>{const k=b.dataset.ntk;f.all=false;f.topics=f.topics.includes(k)?f.topics.filter(x=>x!==k):f.topics.concat(k);if(!f.topics.length)f.all=true;renderNotif(main)});
   const payload=()=>({title:f.title.trim(),body:f.body.trim(),url:ntUrl(f)});
@@ -4220,10 +4233,32 @@ async function renderNotif(main){
     renderNotif(main)};
 }
 function renderNotifParam(main){
+  const P=window.EJ_PUSH,L=P.list(settings().info).map(([id,label,t])=>({id,label,soon:!!t.soon,hidden:!!t.hidden}));
+  const save=async(list,msg)=>{const base=clone(settings());base.info=base.info||{};base.info.pushTopics=list;base.updatedAt=new Date().toISOString();try{await docSet('config/settings',base);S.settings=base;if(UI.setDraft){UI.setDraft.info=UI.setDraft.info||{};UI.setDraft.info.pushTopics=list}toast(msg)}catch(e){}renderNotifParam(main)};
   main.innerHTML=`<div class="h-row"><h1>Paramètres des notifications</h1></div>
-  <div class="panel ntp"><h2 style="margin:0 0 6px;font-size:16px">Thèmes proposés aux jeunes</h2><div class="nt-chips">${window.EJ_PUSH.TOP.map(([k,l])=>`<span class="nt-chip${k==='envies'?' off':''}">${l}${k==='envies'?' <i>bientôt</i>':''}</span>`).join('')}</div>
-  <p class="hint" style="margin-top:10px;text-align:left">« mes envies » préviendra plus tard uniquement pour les cartes choisies par le jeune.</p></div>
-  <p class="hint">Rien d'autre à régler pour l'instant.</p>`;
+  <div class="panel ntp"><h2 style="margin:0 0 4px;font-size:16px">Thèmes</h2><p class="hint" style="margin:0 0 10px">Les jeunes choisissent parmi les thèmes proposés. Un thème caché n'est pas proposé aux jeunes : seuls les appareils de l'équipe s'y abonnent, depuis la page Envoyer.</p>
+  ${L.map((t,i)=>`<div class="ntrow"><input class="in" data-ptl="${i}" value="${esc(t.label)}" maxlength="40" ${t.soon?'disabled':''}>${t.soon?'<span class="nt-chip off">bientôt</span>':`<label class="sw" style="margin:0"><input type="checkbox" data-pth="${i}" ${t.hidden?'':'checked'}> proposé</label>`}${t.soon?'':`<button class="ico" data-ptd="${i}" title="Supprimer ce thème">✕</button>`}</div>`).join('')}
+  <div class="row" style="gap:8px;margin-top:10px"><input class="in" id="ptnew" maxlength="40" placeholder="nouveau thème, ex. les sorties" style="flex:1"><button class="btn" id="ptadd">Ajouter</button></div>
+  <p class="hint" style="margin-top:10px">« mes envies » préviendra plus tard uniquement pour les cartes choisies par le jeune.</p></div>`;
+  main.querySelectorAll('[data-ptl]').forEach(e=>e.onchange=()=>{const v=e.value.trim();if(!v)return renderNotifParam(main);L[+e.dataset.ptl].label=v;save(L,'Thème renommé ✓')});
+  main.querySelectorAll('[data-pth]').forEach(e=>e.onchange=()=>{L[+e.dataset.pth].hidden=!e.checked;save(L,e.checked?'Thème proposé aux jeunes ✓':'Thème caché aux jeunes ✓')});
+  main.querySelectorAll('[data-ptd]').forEach(e=>e.onclick=async()=>{const t=L[+e.dataset.ptd];if(!await confirmBox(`Supprimer le thème « ${t.label} » ? Les jeunes abonnés à ce thème ne le recevront plus.`,{ok:'Supprimer',danger:true}))return;save(L.filter(x=>x!==t),'Thème supprimé')});
+  const add=()=>{const v=main.querySelector('#ptnew').value.trim();if(!v)return;const id=(v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,20)||'theme')+'-'+Math.random().toString(36).slice(2,6);L.push({id,label:v});save(L,'Thème ajouté ✓')};
+  main.querySelector('#ptadd').onclick=add;main.querySelector('#ptnew').onkeydown=e=>{if(e.key==='Enter')add()};
+}
+// choisir une date : le même calendrier en fenêtre que sur la page du programme (jours en ligne seulement)
+function datePop(cur,done){
+  const info=settings().info||{},D=Object.assign({},S.pub),base=cur||EJ.iso(new Date());let y=+base.slice(0,4),m=+base.slice(5,7)-1;
+  const ks=Object.keys(D).sort();if(ks.length&&!D[base]){const near=ks.find(k=>k>=base)||ks[ks.length-1];y=+near.slice(0,4);m=+near.slice(5,7)-1}
+  const ov=document.createElement('div');ov.className='ejmc';
+  ov.setAttribute('style',(EJ.themeVars?EJ.themeVars(info.theme||{}):'')+';--pf:'+(EJ.FONTS&&info.font?`'${info.font}',system-ui,sans-serif`:'system-ui,sans-serif'));
+  ov.innerHTML=`<div class="mc-p">${EJ.mcBuild(D,{periods:settings().periods},y,m)}</div>`;document.body.appendChild(ov);
+  const p=ov.querySelector('.mc-p');ov.style.setProperty('--mct',Math.max(60,Math.round((innerHeight-p.offsetHeight)/2))+'px');ov.style.setProperty('--mcl',Math.max(12,Math.round((innerWidth-p.offsetWidth)/2))+'px');
+  const close=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),160)};
+  requestAnimationFrame(()=>ov.classList.add('on'));
+  ov.addEventListener('click',e=>{const nv=e.target.closest('[data-mcn]');if(nv){if(nv.disabled)return;m+=+nv.dataset.mcn;if(m<0){m=11;y--}if(m>11){m=0;y++}p.innerHTML=EJ.mcBuild(D,{periods:settings().periods},y,m);return}
+    const dk=e.target.closest('[data-mck]');if(dk){close();done(dk.dataset.mck);return}
+    if(!e.target.closest('.mc-p'))close()});
 }
 // paramètres : on construit la page de la section avec les rubriques existantes (déplacées, leurs réglages restent branchés)
 function setReorg(main,page){
@@ -4245,7 +4280,6 @@ function setReorg(main,page){
 }
 function route(){
   const h=(location.hash||'').replace('#','');
-  if(UI.view&&UI.view!=='apercu')UI.prevView=UI.view;
   UI.view=CR_VIEWS.includes(h)?h:(S.canEdit?'accueil':'programme');
   if(UI.drawer&&UI.view!=='createur')closeDrawer(true);
   render();
@@ -5436,6 +5470,17 @@ function bindSettings(main,st){
 }
 
 /* ---------- Aperçu mobile ---------- */
+// vue réelle : la page publique complète (accueil compris), avec les brouillons selon le choix de « Vue réelle »
+function openRealView(){
+  const PM=UI.pvMode||'all';
+  const days=PM==='pub'?Object.assign({},S.pub):PM==='draft'?Object.fromEntries(Object.keys(S.drafts).filter(k=>!S.pub[k]||status(k)==='mod').map(k=>[k,S.drafts[k]])):Object.assign({},S.pub,S.drafts);
+  const ov=document.createElement('div');ov.className='realview';
+  ov.innerHTML='<div class="rv-root"></div><button class="rv-exit">Quitter la vue réelle</button>';
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  EJ.resetVisitor();ov.querySelector('.rv-root').scrollTop=0;
+  mountPublic(ov.querySelector('.rv-root'),{days,settings:{info:settings().info,periods:settings().periods}},{home:true});
+  ov.querySelector('.rv-exit').onclick=()=>{ov.remove();document.body.style.overflow=''};
+}
 function renderPreview(main){
   const PM=UI.pvMode||'all';
   const src=PM==='pub'?S.pub:PM==='draft'?Object.fromEntries(Object.keys(S.drafts).filter(k=>!S.pub[k]||status(k)==='mod').map(k=>[k,S.drafts[k]])):Object.assign({},S.pub,S.drafts);
@@ -5451,14 +5496,7 @@ function renderPreview(main){
     </div><div id="pvroot"></div>`;
   mountPublic(main.querySelector('#pvroot'),{days,settings:{info:settings().info,periods:settings().periods}},{allDays:true,noFs:true,periodTitles:true});
   syncBars();
-  main.querySelector('#realview').onclick=()=>{
-    const ov=document.createElement('div');ov.className='realview';
-    ov.innerHTML='<div class="rv-root"></div><button class="rv-exit">Quitter la vue réelle</button>';
-    document.body.appendChild(ov);document.body.style.overflow='hidden';
-    EJ.resetVisitor();ov.querySelector('.rv-root').scrollTop=0;
-    mountPublic(ov.querySelector('.rv-root'),{days,settings:{info:settings().info,periods:settings().periods}},{home:true});
-    ov.querySelector('.rv-exit').onclick=()=>{ov.remove();document.body.style.overflow=''};
-  };
+  main.querySelector('#realview').onclick=()=>openRealView();
   main.querySelector('#pvseg').onclick=()=>{UI.pvMode=({all:'draft',draft:'pub',pub:'all'})[UI.pvMode||'all'];render()};
 
   // clic sur un jour ou une activité de l'aperçu : ouvre l'édition correspondante
