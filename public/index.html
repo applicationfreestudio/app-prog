@@ -751,6 +751,8 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .card.zoomed .rib-w:not(.r){display:none!important}
 .zwrap{display:flex;flex-direction:column;align-items:stretch;gap:.45em;width:min(560px,100%);max-width:640px}
 .zwrap .card.zoomed{width:100%!important}
+.zwrap>.dnote.ztop{align-self:flex-start}
+.zwrap .dnote{background:#fff!important}
 .zwrap .ztop{margin:0;opacity:0;transform:scale(.92);transition:transform .22s cubic-bezier(.2,.9,.3,1.15),opacity .18s}
 .zoom-bg.on .zwrap .ztop{opacity:1;transform:none}
 .cal-ico.shut{background:linear-gradient(#fff,#fff) padding-box,var(--shg,linear-gradient(45deg,#141317 0%,#3A3320 45%,#F5B800 100%)) border-box!important;box-shadow:var(--shs,var(--lift))!important}
@@ -3046,10 +3048,12 @@ function mountPublic(root,data,opts){
   function zoom(card){
     const ov=document.createElement('div');ov.className='zoom-bg';
     const cl=card.cloneNode(true);cl.classList.add('zoomed');cl.classList.remove('fold','nofold');cl.querySelectorAll('[style]').forEach(e=>{if(e.matches('h3,.desc'))e.style.fontSize=''});
-    const top=card.previousElementSibling&&card.previousElementSibling.classList.contains('ctop')?card.previousElementSibling.cloneNode(true):null;
-    if(top){const wr=document.createElement('div');wr.className='zwrap';top.classList.add('ztop');wr.appendChild(top);wr.appendChild(cl);ov.appendChild(wr)}else ov.appendChild(cl);
+    // cartouches repris dans l'agrandissement : info du jour, puis info / fermeture / complet de la carte
+    const pv=card.previousElementSibling,sec=card.closest('section.day'),dn=sec&&sec.querySelector('.acts>.dnote'),
+      tops=[dn&&dn.cloneNode(true),pv&&(pv.classList.contains('cpre')||pv.classList.contains('ctop'))?pv.cloneNode(true):null].filter(Boolean);
+    if(tops.length){const wr=document.createElement('div');wr.className='zwrap';tops.forEach(t=>{t.classList.add('ztop');wr.appendChild(t)});wr.appendChild(cl);ov.appendChild(wr)}else ov.appendChild(cl);
     root.querySelector('.pub').appendChild(ov);
-    if(top)requestAnimationFrame(()=>{const k=cl.offsetWidth/(card.offsetWidth||cl.offsetWidth);top.style.fontSize=(11*k)+'px'});
+    if(tops.length)requestAnimationFrame(()=>{const k=cl.offsetWidth/(card.offsetWidth||cl.offsetWidth);tops.forEach(t=>{t.style.zoom=k})});
     requestAnimationFrame(()=>ov.classList.add('on'));fitStay();setTimeout(fitStay,260);
     ov.addEventListener('click',()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),200)});
   }
@@ -3958,7 +3962,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.6';
+const APP_VERSION='v261206.7';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
