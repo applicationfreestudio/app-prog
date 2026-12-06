@@ -1128,7 +1128,7 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .fvb.on{background:var(--fvc);border-color:var(--fvc);color:#fff}
 .fvb.today.on{background:#fff;border-color:var(--fvc);color:color-mix(in srgb,var(--caln,#141317) 90%,#fff)}
 .fvb.off{opacity:.35;filter:grayscale(1);pointer-events:none;cursor:default}
-.fvb.today.dim{cursor:default;color:#fff;border:0;background:var(--fvc);box-shadow:none;opacity:.82;font-size:13px;letter-spacing:0;font-weight:600}
+.fvb.today.dim{cursor:default;color:#fff;border:0;background:var(--fvc);box-shadow:none;opacity:1;font-size:13px;letter-spacing:0;font-weight:600}
 .fvb.mark{animation:fvmark .55s ease-out}
 /* espace entre les journées : fine barre verticale, date ; espace réduit de moitié sous la date */
 .pub.fview .days>section.day:is([id^="j-"],.stay)::before{content:attr(data-fvd);display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:30px 0 18px;margin:-14px 0 0;font-size:12px;font-weight:400;line-height:16px;letter-spacing:.04em;color:#77737d;background:linear-gradient(#d9d5dc,#d9d5dc) center bottom/1px 10px no-repeat}
@@ -1370,8 +1370,9 @@ a.fs-btn.insc-ext{text-decoration:none}
 .mc-d.ve::before,.mc-d.ce::before{right:calc(50% - 18px);border-top-right-radius:18px;border-bottom-right-radius:18px}
 .mc-d.m2::before{content:"";position:absolute;top:1px;bottom:1px;left:calc(50% - 18px);right:calc(50% - 18px);border-radius:18px;box-sizing:border-box}
 .mc-d.m2::before{background:color-mix(in srgb,var(--caln,#700000) 10%,#fff)}
-.mc-lg{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 10px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(20,19,23,.08)}
-.mc-lg>div{display:flex;align-items:center;gap:5px;min-width:0}
+.mc-lg{display:flex;flex-direction:column;gap:3px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(20,19,23,.08)}
+.mc-lg>p{display:flex;justify-content:space-between;gap:8px;margin:0}.mc-lg>p>span{display:flex;align-items:center;gap:5px;min-width:0}
+.mc-lg .mc-d.today>span{width:20px;height:20px;font-size:11px}
 .mc-lg .mc-d{flex:0 0 22px;width:22px;height:20px;font-size:11px;cursor:default;pointer-events:none}
 .mc-lg .mc-d::before{top:0!important;bottom:0!important}
 .mc-lg .mc-d.vs::before,.mc-lg .mc-d.cs::before{left:calc(50% - 10px)}.mc-lg .mc-d.ve::before,.mc-lg .mc-d.ce::before{right:calc(50% - 10px)}.mc-lg .mc-d.m2::before{left:calc(50% - 10px);right:calc(50% - 10px)}
@@ -1484,6 +1485,15 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .dnote .warn rect,.dnote .warn circle{fill:var(--fvc)!important}
 .dnote.cnote{background:var(--shn,#065e00)!important}
 .dnote.cnote .warn rect,.dnote.cnote .warn circle{fill:var(--shn,#065e00)!important}
+/* v261206.1 : info importante / établissement fermé en contour simple, « complet » plein ; même hauteur, relief selon le thème */
+.dnote,.ctop .ctfull{height:24px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important;box-shadow:none!important}
+.dnote{--c:var(--fvc);font-size:13px!important;font-weight:600!important;padding-left:.45em!important;padding-right:.75em!important;gap:5px!important;border-radius:8px!important;background:#fff!important;color:var(--c)!important;border:1.5px solid var(--c)!important}
+.dnote.cnote{--c:var(--shn,#065e00);font-weight:500!important;background:#fff!important}
+.dnote .warn{width:15px!important;height:15px!important;flex-basis:15px!important}
+.dnote .warn path,.dnote.cnote .warn path{fill:var(--c)!important;stroke:var(--c)!important}
+.dnote .warn rect,.dnote .warn circle,.dnote.cnote .warn rect,.dnote.cnote .warn circle{fill:#fff!important}
+.ctop .ctfull{font-size:11.5px!important;letter-spacing:.06em!important;padding-left:.8em!important;padding-right:.8em!important;border-radius:8px!important;background:#E0262F!important;color:#fff!important;border:0!important}
+.pub.rel .dnote,.pub.rel .ctop .ctfull{box-shadow:2px 2px 0 rgba(20,19,23,.14)!important}
 /* v261129.13 : activité complète, mise en évidence couleur « complet » */
 /* v261129.15 : textes d'information des cartes justifiés (la dernière ligne et les lignes avant un saut de ligne restent à gauche) */
 .card :is(.about,.bring>span,.imp>span,.night-foot,.sj-where,.card-head>.desc){text-align:justify!important;text-align-last:left!important;-webkit-hyphens:manual!important;hyphens:manual!important}
@@ -2515,14 +2525,14 @@ function cardHTML(a,opts){
   if(a.full&&(a.alwaysOpen||a.autoUnfold))a=Object.assign({},a,{alwaysOpen:false,autoUnfold:false});
   const fk=(a.id||a.title||'')+'|'+(opts.date||''),fold=!opts.nofold&&!a.alwaysOpen&&(UNFOLD_ALL&&!a.full?CLOSED_CARDS.has(fk):!OPEN_CARDS.has(fk));
   const ctop=a.full?`<div class="ctop">${''}${a.full?`<span class="ctfull">${esc(LBL.full).toUpperCase()}</span>`:''}</div>`:'';
-  const cnote=a.closedDuring&&LBL.closed?`<div class="dnote cnote">${DN_WARN}<span>${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(String(LBL.closed).trim()))}</span></div>`:'';
+  const cnote=a.closedDuring&&LBL.closed?`<div class="dnote cnote">${DN_WARN}<span>${esc(String(LBL.closed).trim())}</span></div>`:'';
   return `${cnote}${ctop}<article data-aid="${esc(a.id||'')}" data-fk="${esc(fk)}"${a.autoUnfold?' data-au="1"':''} class="card${a.full?' isfull':''}${a.alwaysOpen?' aopen':''}${fold?' fold':''}${CARD_MODE==='demi'?' demi':''}${opts.une?' une':''}${a.morning?' morning':''}${info2?'':' noinfo'}${a.full?' hasrib':''}${a.highlight?' hl':''}${a.booking&&a.booking.on?' resa':''}${a.desc?' hasdesc':''}" style="--ac:${v.c1};--hlx:${a.full?mx('#E0262F',.22):mx(v.c1,.2)}">${a.full?`<span class="rib-w" aria-label="${esc(LBL.full)}"><span class="rib">${esc(LBL.full).toUpperCase()}</span></span>`:''}${(()=>{const g=[];return g.length?`<span class="rib-w r" aria-label="${esc(g.join(', '))}"><span class="rib blue${g.join(' · ').length>12?' long':''}">${esc(g.join(' · ')).toUpperCase()}</span></span>`:''})()}
     <button class="fold-ar" type="button" aria-label="${fold?'Déplier':'Replier'} la carte" aria-expanded="${!fold}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="card-img">${actImage(a,opts)}</div>
     <div class="card-head">
       ${a.morning?`<span class="tag-morning">${esc(LBL.morning)}</span>`:''}${a.nightAct?`<span class="tag-night"><svg class="moon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="currentColor"/></svg>${esc(LBL.nightAct||'nocturne')}</span>`:''}
       ${pj&&(opts.dateLine||opts.date)&&!untilHr?`<span class="pj-from">${opts.dateLine||(untilUne?'jusqu\'au '+DT(a.endDate)+', '+fmtT((a.timing||{}).end):spanOf(a)==='until'&&a.endDate?'jusqu\'au '+DT(a.endDate):'à partir du '+DT(opts.date))}</span>`:''}
-      <h3>${esc(cap(a.title||'activité'))}</h3>
+      <h3>${esc(a.title||'activité')}</h3>
       ${(stay||a.cat==='projet')&&(a.place||a.full)?`<div class="sj-where"><span>${a.place?esc(a.place):''}</span>${false?`<span class="full-tag">${esc(LBL.full)}</span>`:''}</div>`:''}
       ${stayW}
       ${a.desc?`<p class="desc${jc(a.desc)}">${esc(a.desc)}</p>`:''}
@@ -2621,7 +2631,7 @@ function dayHTML(day,settings,opts){
       return ims.length?`<div class="slot-ims n${Math.min(ims.length,3)}">${ims.map(x=>`<span class="si">${actImage({visual:x.visual,asset:x.asset},opts)}</span>`).join('')}</div>`:''})()}${(day.slots||[]).some(x=>(x.acts||[]).some(a=>a.transport&&a.cat!=='sejour'&&!badgesHTML(a)&&!(a.place&&a.cat!=='projet')))?`<span class="dbus" title="transport assuré">${BUS_SVG}</span>`:''}${isNight(day)?`<span class="night"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#FCD34D"/></svg>${esc(cap(LBL.night))}</span>`:''}</aside>`;
   let r='';
   if(opts&&opts.statusOf)r+=`<div class="stl">${opts.statusOf(day.date)}</div>`;
-  if(day.note)r+=`<div class="dnote">${DN_WARN}<span>${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(String(day.note).trim()))}</span></div>`;
+  if(day.note)r+=`<div class="dnote">${DN_WARN}<span>${esc(String(day.note).trim())}</span></div>`;
   // journée fermée : seules les cartes « établissement fermé pendant l'activité » restent affichées
   const slots=day.closed?(day.slots||[]).map(x=>Object.assign({},x,{acts:(x.acts||[]).filter(a=>a.closedDuring)})):(day.slots||[]);
   const hasCl=!!day.closed&&slots.some(x=>x.acts.length);
@@ -3446,10 +3456,8 @@ function mountPublic(root,data,opts){
     return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent"${canP?'':' disabled'}>‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant"${canN?'':' disabled'}>›</button></div>
       <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>
       <div class="mc-lg" aria-hidden="true">
-        <div><span class="mc-d vac vs ve"><span>8</span></span><em>mercredi, samedi, vacances</em></div>
-        <div><span class="mc-d shut cs ce"><span>8</span></span><em>fermé</em></div>
-        <div><span class="mc-d has"><span>8</span></span><em>jour scolaire ouvert</em></div>
-        <div><span class="mc-d has m2"><span>8</span></span><em>événement scolaire</em></div>
+        <p><span><span class="mc-d vac vs ve"><span>8</span></span><em>mercredi, samedi, vacances</em></span><span><span class="mc-d has m2"><span>8</span></span><em>événement scolaire</em></span></p>
+        <p><span><span class="mc-d has"><span>8</span></span><em>jour scolaire ouvert</em></span><span><span class="mc-d shut cs ce"><span>8</span></span><em>fermé</em></span><span><span class="mc-d today"><span>8</span></span><em>aujourd'hui</em></span></p>
       </div>`}
   function mcOpen(){let m=root.querySelector('.ejmc');if(m){mcClose();return}const ref=fvCur||iso(new Date()),d=parse(ref);mcY=d.getFullYear();mcM=d.getMonth();
     m=document.createElement('div');m.className='ejmc';m.innerHTML=`<div class="mc-p">${mcHTML()}</div>`;(root.querySelector('.pub')||root).appendChild(m);
@@ -3927,7 +3935,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261205.2';
+const APP_VERSION='v261206.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
