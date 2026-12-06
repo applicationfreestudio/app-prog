@@ -1326,7 +1326,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .env-pvw{position:relative;height:172px;aspect-ratio:3/5;border-radius:12px;overflow:hidden;background:var(--cream,#F4F2EE);border:1.5px solid #ECE8E2}
 .env-pbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .env-pg{position:absolute;inset:22% 8% 25%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px}
-.env-pg i{border-radius:6px;background:linear-gradient(145deg,var(--pa),var(--pb));border:1.5px solid color-mix(in srgb,var(--caln,#C13584) 70%,transparent);box-shadow:1px 2px 0 rgba(20,19,23,.15);-webkit-backdrop-filter:blur(1.5px) saturate(1.3);backdrop-filter:blur(1.5px) saturate(1.3)}
+.env-pg i{border-radius:6px;background:linear-gradient(145deg,var(--pa),var(--pb));border:1.5px solid color-mix(in srgb,var(--caln,#C13584) 60%,rgba(255,255,255,.7));box-shadow:1px 2px 0 rgba(20,19,23,.15);-webkit-backdrop-filter:blur(1.5px) saturate(1.3);backdrop-filter:blur(1.5px) saturate(1.3)}
 .env-pvw small{position:absolute;top:5%;left:0;right:0;text-align:center;font:600 10.5px var(--pf);color:#3e3b44}
 .env-reset.env-pers{text-decoration:none;cursor:default;text-align:center}
 .env-hr{border:0;border-top:1px solid #F1EEEA;margin:12px 0 4px}
@@ -2788,7 +2788,7 @@ function mountPublic(root,data,opts){
   function myInfo(info){const m=myTh(),tO=!info.forceTheme&&(m.duo||m.bal||m.grad!=null||m.rel!=null),bO=!info.forceHomeBg&&(m.bg!=null||m.bgOp!=null);if(!tO&&!bO&&(info.forceTheme||m.tileOp==null))return info;const o=Object.assign({},info);
     if(tO){const d=balDuo(m.duo||[(info.theme||{}).color||'#E1306C',(info.themeClosed||{}).color||'#141317'],m.bal),it=100,sty=(t,g)=>{const b=(t||{}).style||'gr',G=g==null?b[0]==='g':!!g,Rl=m.rel==null?/r$/.test(b):!!m.rel;return (G?'g':'f')+(Rl?'r':'')};
       o.theme={color:tone(d[0],it),style:sty(info.theme,m.grad)};o.themeClosed={color:tone(d[1],it),style:sty(info.themeClosed,m.grad)}}
-    if(!info.forceTheme&&m.tileOp!=null)o.tileOp=+m.tileOp;if(bO){if(m.bg==='none'||m.bg==='local')o.homeBg=myBg()||'';if(m.bgOp!=null)o.homeBgOp=+m.bgOp}return o}
+    if(!info.forceTheme&&m.tileOp!=null){const v=+m.tileOp,cb=info.tileOp==null?48:+info.tileOp,ti=info.tileInt==null?100:+info.tileInt;o.tileOp=v;o.tileInt=envTI(ti,cb,v)}if(bO){if(m.bg==='none'||m.bg==='local')o.homeBg=myBg()||'';if(m.bgOp!=null)o.homeBgOp=+m.bgOp}return o}
   // logo de « mon thème » : palette de peintre aux couleurs choisies
   function envIco(a,b){return `<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M32 6C17 6 6 16.5 6 30c0 12.5 10 22 22.5 22 3.6 0 5.5-2 5.5-4.6 0-1.4-.6-2.4-1.3-3.3-.7-.9-1.2-1.8-1.2-3 0-2.5 2-4.3 4.6-4.3H42c9 0 16-6.4 16-15.2C58 13.6 46.5 6 32 6z" fill="#fff" stroke="rgba(20,19,23,.18)" stroke-width="1.5"/><circle cx="19" cy="27" r="5.2" fill="${a}"/><circle cx="27" cy="16.5" r="5.2" fill="${b}"/><circle cx="40" cy="16.5" r="5.2" fill="${a}" opacity=".55"/><circle cx="48" cy="27" r="4.6" fill="${b}" opacity=".55"/></svg>`}
   // page « l'inscription » : formulaire affiché dans un cadre sous le bandeau
@@ -2796,16 +2796,18 @@ function mountPublic(root,data,opts){
   function inscHTML(u,t,z){u=u===undefined?INSC_URL:u;return u?`<main class="inscv"><iframe class="insc-fr" src="${esc(inscEmbed(u))}" title="${t||'inscription'}" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe></main>`:`<main class="home"><p class="env-hint" style="text-align:center;margin-top:30px">${z||'L\'inscription arrive bientôt.'}</p></main>`}
   function balBg(v){const p=(+v+10)*5,a=Math.min(p,50),b=Math.max(p,50);return `background:linear-gradient(to right,#E3DED6 ${a}%,var(--caln,#700000) ${a}%,var(--caln,#700000) ${b}%,#E3DED6 ${b}%)`}
   function envSq(i,c){const h=hex2hsl(c);return `<div class="env-sq" data-sq="${i}" role="slider" aria-label="${i?'couleur des jours fermés':'couleur des jours ouverts'}"><i style="left:${(h[0]/360*100).toFixed(1)}%;top:${(100-h[2]).toFixed(1)}%;background:${c}"></i></div>`}
+  // curseur jeunes : au-delà du réglage créateur, on réduit aussi le blanc mélangé (100 % = couleur pleine)
+  function envTI(ti,cb,v){return v>cb&&cb<100?Math.round(ti+(100-ti)*(v-cb)/(100-cb)):ti}
   function envTc(ti,a){return `color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${ti}%,#fff) ${Math.round(a)}%,transparent)`}
   function enviesHTML(info,base){const m=myTh(),sw=(a,b)=>`<span class="env-sw" style="--a:${a};--b:${b}"></span>`,d0=[(base.theme||{}).color||'#E1306C',(base.themeClosed||{}).color||'#141317'],lb=myBg();
     const duos=[`<button class="env-o adm${m.duo?'':' on'}" data-duo="" title="couleurs de l'espace jeunes">${sw(d0[0],d0[1])}</button>`].concat(DUOS.map(([a,b],i)=>{const on=m.duo&&m.duo[0]===a&&m.duo[1]===b;return `<button class="env-o${on?' on':''}" data-duo="${on?'':i}">${sw(a,b)}</button>`})).join('');
     root.__d0=d0;const rl=m.rel==null?/r$/.test((base.theme||{}).style||'gr'):!!m.rel,cur0=m.duo||d0,cur=balDuo(cur0,m.bal),bal=+m.bal||0,it=100,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
-    const hs=base.homeBg?hbgSrc(base.homeBg):'',TI=Math.max(0,Math.min(100,base.tileInt==null?100:+base.tileInt)),tvB=m.tileOp!=null?+m.tileOp:(base.tileOp==null?48:+base.tileOp),pvSrc=(m.bg==='none'||m.bg==='local')?lb:hs;
+    const hs=base.homeBg?hbgSrc(base.homeBg):'',TI0=Math.max(0,Math.min(100,base.tileInt==null?100:+base.tileInt)),CB=base.tileOp==null?48:+base.tileOp,tvB=m.tileOp!=null?+m.tileOp:CB,TI=envTI(TI0,CB,tvB),pvSrc=(m.bg==='none'||m.bg==='local')?lb:hs;
     const mine=m.bg==='local'||m.bg==='none';
     const bgs=`<div class="env-ch"><button class="env-c${!mine?' on':''}" data-hbg=""><span class="th"${hs?` style="background-image:url('${hs}')"`:''}></span>celle de l'espace jeunes</button>`
       +`<button class="env-c${mine?' on':''}" data-hbg="local"><span class="th"${lb?` style="background-image:url('${lb}')"`:''}></span><span>${lb?'mon image':'sans image'}</span></button>`
       +`<div class="env-reps"><label class="env-rep"><input type="file" accept="image/*" class="env-file" hidden>${lb?'remplacer':'+ choisir une photo'}</label>${lb?`<button type="button" class="env-del" data-mydel aria-label="supprimer ma photo">×</button>`:''}</div></div>`
-      +`<div class="env-pvw" data-ti="${TI}" style="--pa:${envTc(TI,tvB)};--pb:${envTc(TI,tvB*.62)}"><span class="env-pbg">${pvSrc?`<img src="${pvSrc}" alt="" style="opacity:${op/100}">`:''}</span><div class="env-pg"><i></i><i></i><i></i><i></i></div></div>`;
+      +`<div class="env-pvw" data-ti="${TI0}" data-cb="${CB}" style="--pa:${envTc(TI,tvB)};--pb:${envTc(TI,tvB*.62)}"><span class="env-pbg">${pvSrc?`<img src="${pvSrc}" alt="" style="opacity:${op/100}">`:''}</span><div class="env-pg"><i></i><i></i><i></i><i></i></div></div>`;
     const closed=sessionStorage.getItem('ej-envc')!=='0';
     return `<main class="home envies"><section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><span class="env-img">${envIco(tone(cur[0],it),tone(cur[1],it))}</span><span class="env-ht"><h2>Mon thème</h2><small>Ça ne change que sur ton appareil</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="env-bd"><hr class="env-hr">
@@ -2819,10 +2821,10 @@ function mountPublic(root,data,opts){
         ${(m.duo||m.bal||m.grad!=null||m.rel!=null||m.tileOp!=null)?`<button type="button" class="env-reset" data-myreset>revenir aux couleurs de l'espace jeunes</button>`:`<p class="env-reset env-pers">personnalise ton thème</p>`}</div>
       <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
       <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs2">${bgs}</div><p class="env-hint env-hint2">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p>
-      <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label></div>
+      <label class="env-rg${pvSrc?'':' lock'}"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label></div>
       ${(()=>{const cb=base.tileOp==null?48:+base.tileOp,mn=Math.min(40,Math.floor(cb/5)*5),tv=Math.max(mn,m.tileOp!=null?+m.tileOp:cb);return `<label class="env-rg env-top${base.forceTheme?' lock':''}"><span>intensité des boutons <b>${tv} %</b></span><input type="range" min="${mn}" max="100" step="1" value="${tv}" data-mytop></label>`})()}
       </div></section></main>`}
-  function envBind(){root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=+pv.dataset.ti;pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
+  function envBind(){root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
       c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=window.scrollY;mySet('duo',a);render();window.scrollTo(0,y)}});
     const sty=()=>{const g=root.querySelector('[data-mygrad]'),r=root.querySelector('[data-myrel]');return (g&&g.classList.contains('on')?'g':'f')+(r&&r.classList.contains('on')?'r':'')};
@@ -3999,7 +4001,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.14';
+const APP_VERSION='v261206.15';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
