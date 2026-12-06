@@ -4070,7 +4070,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.22';
+const APP_VERSION='v261206.23';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4251,7 +4251,8 @@ async function renderNotifLog(main,more){
     ${l.body?`<p class="ntj-b">${esc(l.body)}</p>`:''}
     <div class="ntj-m"><span>Lien</span><a href="${esc(org+l.url)}" target="_blank" rel="noopener">${esc(ntWhere(l.url))}</a>
     <span>Destinataires</span><span>${esc(lab(l.topics))}</span>
-    <span>Envoi</span><span>${l.ok} accepté${l.ok>1?'s':''} sur ${l.total}${l.gone?` · ${l.gone} abonnement${l.gone>1?'s':''} périmé${l.gone>1?'s':''} retiré${l.gone>1?'s':''}`:''}${l.done<l.total?' · envoi incomplet':''}</span></div></div>`).join(''):'<p class="hint">Aucune notification envoyée pour l\'instant.</p>'}
+    <span>Envoi</span><span>${l.ok} accepté${l.ok>1?'s':''} sur ${l.total}${l.gone?` · ${l.gone} abonnement${l.gone>1?'s':''} périmé${l.gone>1?'s':''} retiré${l.gone>1?'s':''}`:''}${l.done<l.total?' · envoi incomplet':''}</span>
+    <span>Reçus</span><span>${l.seen||0} appareil${(l.seen||0)>1?'s':''} · ouverte${(l.opened||0)>1?'s':''} ${l.opened||0} fois</span></div></div>`).join(''):'<p class="hint">Aucune notification envoyée pour l\'instant.</p>'}
   ${d.more?'<button class="btn" id="ntmore" style="width:100%">Afficher les envois plus anciens</button>':''}`;
   const mb=main.querySelector('#ntmore');if(mb)mb.onclick=()=>renderNotifLog(main,true);
 }

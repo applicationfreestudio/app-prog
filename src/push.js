@@ -1,6 +1,12 @@
 // Notifications (Web Push) : abonnements des appareils, clés VAPID, envoi chiffré (RFC 8291, aes128gcm) depuis le Worker.
 // Pas de bibliothèque : tout passe par WebCrypto.
 
+// colonnes ajoutées après coup (sans effet si elles existent déjà)
+export async function pushMigrate(env) {
+  for (const c of ['seen', 'opened']) {
+    try { await env.DB.prepare(`ALTER TABLE push_log ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`).run(); } catch (e) {}
+  }
+}
 export const PUSH_SQL = [
   'CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, topics TEXT NOT NULL, created TEXT NOT NULL, seen TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS push_log (id TEXT PRIMARY KEY, at TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, url TEXT NOT NULL, topics TEXT NOT NULL, total INTEGER NOT NULL, ok INTEGER NOT NULL, gone INTEGER NOT NULL, done INTEGER NOT NULL)',
@@ -95,6 +101,13 @@ export async function pushPublic(request, env, seg) {
       .bind(s.endpoint, k.p256dh, k.auth, t, now).run();
     return json({ ok: true });
   }
+  // accusés anonymes : notification affichée (seen) ou touchée (open)
+  if (a === 'ack' && m === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    if (typeof b.id === 'string' && /^[0-9a-f-]{36}$/.test(b.id) && (b.k === 'seen' || b.k === 'open'))
+      await env.DB.prepare(`UPDATE push_log SET ${b.k === 'seen' ? 'seen = seen + 1' : 'opened = opened + 1'} WHERE id = ?1`).bind(b.id).run();
+    return json({ ok: true });
+  }
   if (a === 'unsub' && m === 'POST') {
     const b = await request.json().catch(() => ({}));
     if (okEndpoint(b.endpoint)) await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?1').bind(b.endpoint).run();
@@ -114,7 +127,7 @@ export async function pushAdmin(request, env, seg) {
   }
   if (a === 'log' && m === 'GET') {
     const off = Math.max(0, +new URL(request.url).searchParams.get('offset') || 0);
-    const { results } = await env.DB.prepare('SELECT id, at, title, body, url, topics, total, ok, gone, done FROM push_log ORDER BY at DESC LIMIT 51 OFFSET ?1').bind(off).all();
+    const { results } = await env.DB.prepare('SELECT id, at, title, body, url, topics, total, ok, gone, done, seen, opened FROM push_log ORDER BY at DESC LIMIT 51 OFFSET ?1').bind(off).all();
     return json({ logs: results.slice(0, 50), more: results.length > 50 });
   }
   if (a === 'send' && m === 'POST') {
@@ -127,7 +140,9 @@ export async function pushAdmin(request, env, seg) {
     const info = ((sr ? JSON.parse(sr.data) : {}) || {}).info || {};
     const mail = ((info.contact || {}).mail || (info.contact || {}).email || '').trim();
     const subj = /^[^\s@]+@[^\s@]+$/.test(mail) ? 'mailto:' + mail : new URL(request.url).origin;
-    const payload = JSON.stringify({ title, body, url, tag: 'ej-' + Date.now() });
+    let id = typeof b.id === 'string' && /^[0-9a-f-]{36}$/.test(b.id) ? b.id : null;
+    const mk = lid => JSON.stringify({ title, body, url, tag: 'ej-' + (lid || Date.now()), lid: lid || undefined });
+    const payload = mk(null);
     // test : un seul appareil (celui de l'éditeur)
     if (b.test) {
       if (!okEndpoint(b.endpoint)) return bad('Cet appareil n\'est pas abonné.');
@@ -141,7 +156,7 @@ export async function pushAdmin(request, env, seg) {
     if (!b.all && !topics.length) return bad('Choisis au moins un thème.');
     const where = b.all ? '' : ' WHERE ' + topics.map((_, i) => `topics LIKE ?${i + 1}`).join(' OR ');
     const args = topics.map(t => '%"' + t + '"%');
-    let id = typeof b.id === 'string' ? b.id : null, offset = Math.max(0, +b.offset || 0);
+    let offset = Math.max(0, +b.offset || 0);
     if (!id) {
       const tot = await env.DB.prepare('SELECT COUNT(*) AS n FROM push_subs' + where).bind(...args).first();
       id = crypto.randomUUID();
@@ -150,7 +165,7 @@ export async function pushAdmin(request, env, seg) {
       offset = 0;
     }
     const { results } = await env.DB.prepare('SELECT endpoint, p256dh, auth FROM push_subs' + where + ' ORDER BY created, endpoint LIMIT ' + BATCH + ' OFFSET ' + offset).bind(...args).all();
-    const st = await Promise.all(results.map(r => sendOne(v, subj, r, payload).catch(() => 0)));
+    const st = await Promise.all(results.map(r => sendOne(v, subj, r, mk(id)).catch(() => 0)));
     const gone = results.filter((r, i) => st[i] === 404 || st[i] === 410);
     const ok = st.filter(x => x >= 200 && x < 300).length;
     const q = [env.DB.prepare('UPDATE push_log SET ok = ok + ?2, gone = gone + ?3, done = done + ?4 WHERE id = ?1').bind(id, ok, gone.length, results.length)];

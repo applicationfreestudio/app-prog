@@ -2,7 +2,7 @@
 // Liaisons attendues : D1 « DB », secret « APP_TOKEN ».
 import SEED from './seed.js';
 import { ACCES_SQL, accesPublic, accesAdmin, delegue } from './acces.js';
-import { PUSH_SQL, pushPublic, pushAdmin } from './push.js';
+import { PUSH_SQL, pushPublic, pushAdmin, pushMigrate } from './push.js';
 
 const JSONH = { 'content-type': 'application/json; charset=utf-8' };
 const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), { status, headers: { ...JSONH, ...extra } });
@@ -20,6 +20,7 @@ async function init(env) {
       env.DB.prepare(ACCES_SQL),
       ...PUSH_SQL.map(q => env.DB.prepare(q)),
     ]);
+    await pushMigrate(env);
     const now = new Date().toISOString();
     await env.DB.batch(Object.entries(SEED).map(([p, d]) =>
       env.DB.prepare('INSERT OR IGNORE INTO docs (path, data, updated_at) VALUES (?1, ?2, ?3)').bind(p, JSON.stringify(d), now)));
@@ -92,7 +93,7 @@ export async function handleApi(request, env) {
   }
 
   // ----- Utilisateurs externes -----
-  if (route === 'push' && ['key', 'sub', 'unsub'].includes(seg[1])) {
+  if (route === 'push' && ['key', 'sub', 'unsub', 'ack'].includes(seg[1])) {
     const pp = await pushPublic(request, env, seg);
     if (pp) return pp;
   }
