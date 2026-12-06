@@ -2,6 +2,7 @@
 // Liaisons attendues : D1 « DB », secret « APP_TOKEN ».
 import SEED from './seed.js';
 import { ACCES_SQL, accesPublic, accesAdmin, delegue } from './acces.js';
+import { PUSH_SQL, pushPublic, pushAdmin } from './push.js';
 
 const JSONH = { 'content-type': 'application/json; charset=utf-8' };
 const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), { status, headers: { ...JSONH, ...extra } });
@@ -17,6 +18,7 @@ async function init(env) {
       env.DB.prepare('CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT NOT NULL)'),
       env.DB.prepare('CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT NOT NULL, data TEXT NOT NULL, created_at TEXT NOT NULL)'),
       env.DB.prepare(ACCES_SQL),
+      ...PUSH_SQL.map(q => env.DB.prepare(q)),
     ]);
     const now = new Date().toISOString();
     await env.DB.batch(Object.entries(SEED).map(([p, d]) =>
@@ -90,6 +92,10 @@ export async function handleApi(request, env) {
   }
 
   // ----- Utilisateurs externes -----
+  if (route === 'push' && ['key', 'sub', 'unsub'].includes(seg[1])) {
+    const pp = await pushPublic(request, env, seg);
+    if (pp) return pp;
+  }
   if (!isAdmin(request, env)) {
     const pa = await accesPublic(request, env, seg);
     if (pa) return pa;
@@ -109,6 +115,8 @@ export async function handleApi(request, env) {
   if (!isAdmin(request, env)) return bad('Jeton non reconnu.', 401);
   const aa = await accesAdmin(request, env, seg);
   if (aa) return aa;
+  const pu = await pushAdmin(request, env, seg);
+  if (pu) return pu;
 
   if (route === 'me' && m === 'GET') return json({ ok: true });
   if (route === 'all' && m === 'GET') return json(await allDocs(env), 200, { 'cache-control': 'no-store' });

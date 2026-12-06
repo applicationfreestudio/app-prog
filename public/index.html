@@ -12,7 +12,31 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Espace jeunes de Selles/Cher">
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))
+// notifications : abonnement de cet appareil (partagé par la page publique et l'espace créateur)
+window.EJ_PUSH=(()=>{
+  const LS='ej-push',TOP=[['infos','informations importantes'],['prog','nouveau programme'],['vac','les vacances'],['envies','mes envies']];
+  const st=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')||{topics:['infos','prog','vac']}}catch(e){return {topics:['infos','prog','vac']}}};
+  const save=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ok=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  const u8=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b.length+3)%4)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+  async function reg(){return navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready)}
+  async function current(){if(!ok())return null;try{return await (await reg()).pushManager.getSubscription()}catch(e){return null}}
+  async function post(path,b){const r=await fetch('/api/push/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'API '+r.status)}
+  async function on(topics){
+    if(!ok())throw new Error('unsupported');
+    const p=await Notification.requestPermission();if(p!=='granted')throw new Error(p==='denied'?'denied':'dismissed');
+    const r=await reg();let sub=await r.pushManager.getSubscription();
+    if(!sub){const k=await (await fetch('/api/push/key',{cache:'no-store'})).json();sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.key)})}
+    const o=st();if(topics)o.topics=topics;o.on=true;save(o);
+    await post('sub',{sub:sub.toJSON(),topics:o.topics});return sub;
+  }
+  async function off(){const sub=await current();const o=st();o.on=false;save(o);if(sub){await post('unsub',{endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe().catch(()=>{})}}
+  async function setTopics(t){const o=st();o.topics=t;save(o);const sub=await current();if(sub&&o.on)await post('sub',{sub:sub.toJSON(),topics:t})}
+  return {TOP,st,ok,ios,standalone,current,on,off,setTopics};
+})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -814,7 +838,7 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .hcol>.ht.hfam .kic{width:24px!important;height:24px!important}
 .hcol>.ht.hfam .ktx{white-space:nowrap;text-align:left;line-height:1}
 .hftx{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.hcol>.ht.hfam .hfs{font-size:.66em;letter-spacing:.06em}
-.hflogo{width:clamp(28px,4.65vh,38px);height:clamp(28px,4.65vh,38px);border-radius:50%;flex:0 0 auto;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.hflogo{height:clamp(28px,4.65vh,38px);width:auto;max-width:clamp(40px,7vh,60px);object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}
 .ishome .contact{flex:0 0 auto;margin:12px 0 0}
 .ishome .pub-foot{flex:0 0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .ishome .pub-foot .partners-box{margin:0}
@@ -1314,6 +1338,12 @@ a.fs-btn.insc-ext{text-decoration:none}
 .env-pk input::-webkit-color-swatch-wrapper{padding:0}.env-pk input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #DCD6DF}
 .env-reset.hid{visibility:hidden}
 .env-rg.env-top{margin-top:12px}
+.nt-card{margin-top:14px}.nt-hd{cursor:default!important}.nt-body{padding-top:12px;border-top:1px solid #E3DED6}
+.nt-tgw{display:flex;justify-content:center}.nt-tgw .env-tg{margin:0}.env-tg[disabled]{opacity:.5}
+.nt-q{font:600 13px var(--pf);color:#5d5864;margin:14px 2px 8px}.nt-h{margin-top:12px!important}
+.nt-chips{display:flex;flex-wrap:wrap;gap:7px}.nt-chip{padding:6px 11px;border-radius:999px;border:1.5px solid #ECE8E2;font:500 13px var(--pf);color:#5d5864;background:#fff;cursor:pointer}
+.nt-chip.on{border-color:var(--caln,#700000);color:var(--caln,#700000);background:color-mix(in srgb,var(--caln,#700000) 8%,#fff);font-weight:600}
+.nt-chip.off{opacity:.55;cursor:default}.nt-chip i{font-style:normal;font-size:11px}
 .env-hint.env-hint2{margin:8px 2px 0}
 .env-bgs2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
 .env-ch{display:flex;flex-direction:column;gap:6px}
@@ -1555,6 +1585,17 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .cr{font-size:15px}
 .cr-top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:8px 12px 6px}
 .cr-top .r1{display:flex;align-items:center;gap:10px}
+.crback{border:0;background:none;color:#fff;font:600 30px/1 var(--pf,system-ui);padding:0 4px 4px 0;margin-right:-4px;cursor:pointer}
+.crprev{border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;min-height:38px;padding:0 11px;font-weight:600;font-size:13.5px;white-space:nowrap;cursor:pointer}
+@media (max-width:560px){.cr-top .role{display:none}.cr-top .ver{display:none}.cr-top .crprev{margin-left:auto!important}}
+.crprev{margin-left:auto}.cr-top .role+.crprev{margin-left:0}
+.crsec{align-self:center;flex:0 0 auto;color:#fff;font-weight:700;font-size:15px;padding:0 4px 0 0}
+.crhome{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:8px auto}
+.crh{aspect-ratio:1/1;border:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-weight:700;font-size:17px;cursor:pointer;box-shadow:3px 3px 0 rgba(20,19,23,.25)}
+.crh.c1{background:#7a1f2b}.crh.c2{background:#b5651d}.crh.c3{background:#1f5f7a}.crh.c4{background:#4b4f58}
+.crh:active{transform:scale(.98)}
+.ntp{padding:14px!important;margin-bottom:12px}.ntp .hint{text-align:left}.ntst{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px}.ntst b{text-align:right}.ntst .sub{color:var(--ink2,#77737d)}
+.ntlog{border-top:1px solid var(--cr-line,#eee);padding:7px 0;font-size:13.5px}.ntlog:first-of-type{border-top:0}.ntlog b{display:block;font-weight:600}.ntlog span{color:var(--ink2,#77737d);font-size:12.5px}
 .cr-top .app{font-weight:700;font-size:19px;line-height:1;color:#fff;letter-spacing:-.02em}
 .cr-top .ver{font-size:11.5px;font-weight:500;color:#9C98A6;margin-left:7px;vertical-align:1px}
 .role{margin-left:auto;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.28);color:#fff;white-space:nowrap}
@@ -2824,8 +2865,18 @@ function mountPublic(root,data,opts){
       <label class="env-rg${pvSrc?'':' lock'}"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label></div>
       ${(()=>{const cb=base.tileOp==null?48:+base.tileOp,mn=Math.min(40,Math.floor(cb/5)*5),tv=Math.max(mn,m.tileOp!=null?+m.tileOp:cb);return `<label class="env-rg env-top${base.forceTheme?' lock':''}"><span>intensité des boutons <b>${tv} %</b></span><input type="range" min="${mn}" max="100" step="1" value="${tv}" data-mytop></label>`})()}
       <p class="env-hint env-hint2">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p>
-      </div></section></main>`}
-  function envBind(){root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
+      </div></section>${window.EJ_PUSH&&!opts.noPush?`<section class="env-card nt-card"><div class="env-hd nt-hd"><span class="env-img"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--caln,#700000)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="env-ht"><h2>Mes notifications</h2><small>On te prévient sur ton téléphone</small></span><span></span></div><div class="nt-body" data-nt></div></section>`:''}</main>`}
+  // carte « Mes notifications » : état réel de l'abonnement de l'appareil
+  async function ntPaint(busy){const box=root.querySelector('[data-nt]');if(!box)return;const P=window.EJ_PUSH,o=P.st();
+    const hint=t=>`<p class="env-hint nt-h">${t}</p>`,tg=(on,dis)=>`<div class="nt-tgw"><button type="button" class="env-tg${on?' on':''}" data-ntt ${dis?'disabled':''} aria-pressed="${on}"><span class="env-sw2"></span>recevoir les notifications</button></div>`;
+    if(!P.ok()){box.innerHTML=P.ios&&!P.standalone()?tg(false,true)+hint("Sur iPhone, ajoute d'abord l'appli à ton écran d'accueil : bouton Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis l'écran d'accueil."):hint("Ton navigateur ne permet pas de recevoir les notifications.");return}
+    if(Notification.permission==='denied'){box.innerHTML=tg(false,true)+hint("Les notifications sont bloquées pour ce site : autorise-les dans les réglages de ton téléphone ou du navigateur.");return}
+    const sub=await P.current(),on=!!sub&&Notification.permission==='granted'&&o.on!==false;
+    box.innerHTML=tg(on,busy)+(on?`<p class="nt-q">je veux être prévenu·e pour :</p><div class="nt-chips">${P.TOP.map(([k,l])=>k==='envies'?`<span class="nt-chip off">${l} <i>bientôt</i></span>`:`<button type="button" class="nt-chip${o.topics.includes(k)?' on':''}" data-ntc="${k}">${o.topics.includes(k)?'✓ ':''}${l}</button>`).join('')}</div>`+hint("Tu peux tout couper à tout moment, ici ou dans les réglages de ton téléphone."):'');
+    const t=box.querySelector('[data-ntt]');if(t)t.onclick=async()=>{t.disabled=true;try{if(on)await P.off();else await P.on()}catch(e){if(e.message!=='dismissed'&&e.message!=='denied')alert("Impossible d'activer les notifications pour le moment.")}ntPaint()};
+    box.querySelectorAll('[data-ntc]').forEach(c=>c.onclick=async()=>{const k=c.dataset.ntc,cur=P.st().topics,nt=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);c.classList.toggle('on');c.textContent=(nt.includes(k)?'✓ ':'')+P.TOP.find(x=>x[0]===k)[1];try{await P.setTopics(nt)}catch(e){}});
+  }
+  function envBind(){if(root.querySelector('[data-nt]'))ntPaint();root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
       c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=window.scrollY;mySet('duo',a);render();window.scrollTo(0,y)}});
     const sty=()=>{const g=root.querySelector('[data-mygrad]'),r=root.querySelector('[data-myrel]');return (g&&g.classList.contains('on')?'g':'f')+(r&&r.classList.contains('on')?'r':'')};
@@ -2845,7 +2896,7 @@ function mountPublic(root,data,opts){
     return `<main class="home"><div class="hgrid">${[['informations','les informations'],['programme','le programme'],['horaires','mes envies'],['inscription','l\'inscription']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&INSC_URL?(()=>{const it=`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`,fu=RESA_URL;if(!fu)return it;
           // portail famille : bouton à part sous l'inscription, même rendu que les tuiles, couleur du logo du portail
           const fc='#1CB8CF',TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),fm=a=>`color-mix(in srgb,color-mix(in srgb,${fc} ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
-          return `<div class="hcol">${it}<a class="ht on hfam" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" style="--caln:${fc};--t1:${fm(TA)};--t2:${fm(TA*.62)}"><img class="hflogo" src="/famlogo.png" alt=""><span class="hftx"><span class="ktx hfs">L'ESPACE</span><span class="ktx">FAMILLE</span></span></a></div>`})():`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
+          return `<div class="hcol">${it}<a class="ht on hfam" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" style="--caln:${fc};--t1:${fm(TA)};--t2:${fm(TA*.62)}">${(()=>{const t1=(info.famTop==null||info.famTop==='')?"L'ESPACE":info.famTop.trim()==='-'?'':info.famTop,t2=(info.famMain||'').trim()||'FAMILLE',lg=info.famLogo&&!opts.noAssets?(window.EJ_ASSET_BASE||'/_blob/')+esc(info.famLogo):'/famlogo.png';return `<img class="hflogo" src="${lg}" alt=""><span class="hftx">${t1?`<span class="ktx hfs">${esc(t1)}</span>`:''}<span class="ktx">${esc(t2)}</span></span>`})()}</a></div>`})():`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
   function logoHTML(info){
     if(info.logo&&!opts.noAssets)return `<span class="logo img"><img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.logo)}" alt=""></span>`;
     const ini=(info.name||'Espace jeunes').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
@@ -3131,7 +3182,7 @@ function mountPublic(root,data,opts){
      if(e.target.closest('[data-mydel]')){try{localStorage.removeItem(MYBG_LS)}catch(_){}render();return}
      if(e.target.closest('[data-myrel]')){const b=e.target.closest('[data-myrel]');mySet('rel',!b.classList.contains('on'));render();return}
      if(e.target.closest('[data-mygrad]')){const b=e.target.closest('[data-mygrad]');mySet('grad',!b.classList.contains('on'));render();return}
-     const eh=e.target.closest('.env-hd');if(eh){const c=eh.closest('.env-card'),o=c.classList.toggle('shut');eh.setAttribute('aria-expanded',String(!o));try{sessionStorage.setItem('ej-envc',o?'1':'0')}catch(_){}return}}
+     const eh=e.target.closest('.env-hd:not(.nt-hd)');if(eh){const c=eh.closest('.env-card'),o=c.classList.toggle('shut');eh.setAttribute('aria-expanded',String(!o));try{sessionStorage.setItem('ej-envc',o?'1':'0')}catch(_){}return}}
     const go=e.target.closest('[data-go],[data-home]');
     if(go&&go.dataset.home&&!go.classList.contains('out')){go.classList.remove('anim');go.removeAttribute('style');void go.offsetWidth;go.classList.add('out');let done=false;const fin=()=>{if(done)return;done=true;go.click()};go.addEventListener('animationend',fin,{once:true});setTimeout(fin,700);return}
     if(go){if(go.tagName==='A')e.preventDefault();const prev=st.view,sc0=root.closest('.realview')||document.scrollingElement;
@@ -3852,6 +3903,8 @@ window.EJ={perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAge
       ['settings','library','drafts','public'].forEach(notify);return true}catch(e){return false}finally{refreshing=null}})();return refreshing}
   window.EJ_REFRESH=refresh;
   window.EJ_CF={
+    async api(path,body){const r=await fetch('/api/'+path,body===undefined?{headers:auth(),cache:'no-store'}:{method:'POST',headers:Object.assign({'Content-Type':'application/json'},auth()),body:JSON.stringify(body)});
+      const j=await r.json().catch(()=>({}));if(r.status===401)window.EJ_CF.expired();if(!r.ok)throw new Error(j.error||('API '+r.status));return j},
     logout(){try{localStorage.removeItem(LS)}catch(e){}location.hash='';location.reload()},
     expired(){if(!window.EJ_CF._warned){window.EJ_CF._warned=true;try{localStorage.removeItem(LS)}catch(e){}alert('Le jeton n\'est plus valide : reconnecte-toi.');location.reload()}},
     async backup(){
@@ -3891,7 +3944,7 @@ window.EJ={perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAge
         try{
           const r=await fetch('/api/me',{headers:{'Authorization':'Bearer '+t},cache:'no-store'});
           if(!r.ok){const j=await r.json().catch(()=>({}));out.textContent=j.error||'Jeton non reconnu.';return}
-          try{localStorage.setItem(LS,t)}catch(e){}location.hash='createur';location.reload();
+          try{localStorage.setItem(LS,t)}catch(e){}location.hash='accueil';location.reload();
         }catch(e){out.textContent='Serveur injoignable.'}
       };
       const af=app.querySelector('#askf');
@@ -4002,7 +4055,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.16';
+const APP_VERSION='v261206.17';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4095,26 +4148,105 @@ function confirmBox(msg,{ok='Confirmer',no='Annuler',danger=false}={}){
 
 /* ---------- Rendu principal ---------- */
 function render(){
-  if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['createur','activites','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
-  const v=UI.view;
+  if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','notif','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
+  const v=UI.view,sec=CR_SEC[v],back=v==='apercu'?(UI.prevView&&UI.prevView!=='apercu'?UI.prevView:'accueil'):'accueil';
   app.innerHTML=`<div class="cr">
-    <header class="cr-top"><div class="r1"><span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span>${EJ.fsBtn('dark')}</div>
-      <nav class="tabs">${tabBtn('createur','Calendrier')}${tabBtn('activites','les Cartes')}${tabBtn('parametres','Paramètres')}${tabBtn('apercu','Aperçu public')}</nav></header>
+    <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span>${v==='apercu'?'':'<button class="crprev" data-tab="apercu">aperçu réel</button>'}${EJ.fsBtn('dark')}</div>
+      ${sec?`<nav class="tabs"><span class="crsec">${CR_TITLE[sec]}</span>${CR_TABS[sec].map(([k,l])=>tabBtn(k,l)).join('')}</nav>`:v==='apercu'?'<nav class="tabs"><span class="crsec">Aperçu réel</span></nav>':''}</header>
     <div class="cr-main" id="crmain"></div></div>`;
   const main=document.getElementById('crmain');
-  if(v==='activites')renderLibrary(main);
-  else if(v==='parametres')renderSettings(main);
+  if(v==='accueil')renderCrHome(main);
+  else if(v==='activites')renderLibrary(main);
+  else if(v==='parametres'||v==='cal-param'||v==='menu'){renderSettings(main);setReorg(main,v)}
+  else if(v==='notif')renderNotif(main);
+  else if(v==='notif-param')renderNotifParam(main);
   else if(v==='apercu')renderPreview(main);
   else renderCalendar(main);
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
-  const on=app.querySelector('.tab.on');if(on&&on.scrollIntoView)on.parentNode.scrollLeft=on.offsetLeft-12;
+  const on=app.querySelector('.tab.on');if(on){const pn=on.parentNode;pn.scrollLeft=Math.max(0,on.offsetLeft+on.offsetWidth-pn.clientWidth+12)}
   syncBars();
 }
 const tabBtn=(k,l)=>`<button class="tab${UI.view===k||(k==='createur'&&UI.view==='programme')?' on':''}" data-tab="${k}">${l}</button>`;
 function go(view){if(location.hash!=='#'+view)location.hash=view;else route()}
+// espace créateur : accueil à 4 boutons, puis une section avec ses onglets
+const CR_SEC={createur:'cal',programme:'cal',activites:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-param':'notif',parametres:'par'};
+const CR_TITLE={cal:'Calendrier',menu:'Menu principal',notif:'Notifications',par:'Paramètres'};
+const CR_TABS={cal:[['createur','calendrier'],['activites','cartes'],['cal-param','paramètres']],menu:[['menu','paramétrage']],notif:[['notif','envoyer'],['notif-param','paramètres']],par:[['parametres','paramètres globaux']]};
+const CR_VIEWS=['accueil','createur','activites','cal-param','menu','notif','notif-param','parametres','apercu','programme'];
+function renderCrHome(main){
+  const T=[['createur','Calendrier','c1','<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'],['menu','Menu principal','c2','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],['notif','Notifications','c3','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],['parametres','Paramètres','c4','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>']];
+  main.innerHTML=`<div class="crhome">${T.map(([k,l,c,ic])=>`<button class="crh ${c}" data-tab="${k}"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
+}
+// ---------- Notifications ----------
+function ntUrl(f){return f.target==='prog'?'/?n=1#defile':f.target==='day'&&/^\d{4}-\d\d-\d\d$/.test(f.date||'')?'/?n=1#jour='+f.date:'/'}
+async function renderNotif(main){
+  const P=window.EJ_PUSH,TT=P.TOP.filter(t=>t[0]!=='envies');
+  if(!window.EJ_CF||!window.EJ_CF.api){main.innerHTML='<div class="note">Les notifications demandent la version en ligne.</div>';return}
+  main.innerHTML='<div class="loading">Chargement des notifications…</div>';
+  let d;try{d=await window.EJ_CF.api('push/stats')}catch(e){main.innerHTML=`<div class="note">Impossible de charger les notifications : ${esc(e.message)}</div>`;return}
+  if(UI.view!=='notif')return;
+  const f=UI.nt=UI.nt||{title:'',body:'',target:'home',date:'',all:true,topics:[]};
+  const cnt=k=>d.subs.filter(t=>t.includes(k)).length,n=()=>f.all?d.subs.length:d.subs.filter(t=>t.some(x=>f.topics.includes(x))).length;
+  const mine=await P.current();
+  const lab=t=>t==='all'?'tous':(()=>{try{return JSON.parse(t).map(k=>(P.TOP.find(x=>x[0]===k)||[k,k])[1]).join(', ')}catch(e){return t}})();
+  main.innerHTML=`<div class="h-row"><h1>Notifications</h1></div>
+  <div class="panel ntp"><div class="ntst"><span>appareils abonnés</span><b>${d.subs.length}</b>${TT.map(([k,l])=>`<span class="sub">· ${l}</span><b>${cnt(k)}</b>`).join('')}</div></div>
+  <div class="panel ntp">
+    <label class="fld"><span>Titre</span><input class="in" id="ntti" maxlength="80" value="${esc(f.title)}" placeholder="ex. Programme des vacances en ligne"></label>
+    <label class="fld"><span>Message</span><textarea class="in" id="ntbo" maxlength="240" style="min-height:70px" placeholder="ex. Les activités du 21 au 31 décembre sont dispo, inscris-toi vite !">${esc(f.body)}</textarea></label>
+    <div class="fld"><span>Ouvre au toucher</span><div class="row" style="gap:8px;flex-wrap:wrap"><select class="in" id="ntta" style="flex:1;min-width:180px">${[['home',"la page d'accueil"],['prog','le programme'],['day','le programme à une date']].map(([k,l])=>`<option value="${k}"${f.target===k?' selected':''}>${l}</option>`).join('')}</select>${f.target==='day'?`<input class="in t" type="date" id="ntda" value="${esc(f.date)}">`:''}</div></div>
+    <div class="fld"><span>Destinataires</span><div class="nt-chips"><button type="button" class="nt-chip${f.all?' on':''}" data-nta>${f.all?'✓ ':''}tous (${d.subs.length})</button>${TT.map(([k,l])=>`<button type="button" class="nt-chip${!f.all&&f.topics.includes(k)?' on':''}" data-ntk="${k}">${!f.all&&f.topics.includes(k)?'✓ ':''}${l} (${cnt(k)})</button>`).join('')}</div></div>
+    <p class="hint" id="ntn">${n()} appareil${n()>1?'s':''} recevr${n()>1?'ont':'a'} ce message.</p>
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn" id="nttest">m'envoyer un test</button><button class="btn pri" id="ntgo" style="flex:1">envoyer maintenant</button></div>
+    <p class="hint" style="margin-top:8px">Cet appareil : ${mine?'abonné, il reçoit les tests.':'pas abonné. Le test l\'abonne d\'abord (ton navigateur va demander l\'autorisation).'}</p>
+  </div>
+  <div class="panel ntp"><h2 style="margin:0 0 6px;font-size:16px">Derniers envois</h2>${d.logs.length?d.logs.map(l=>`<div class="ntlog"><b>${esc(new Date(l.at).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}))} · ${esc(l.title)}</b><span>${esc(lab(l.topics))} · ${l.ok} reçu${l.ok>1?'s':''} sur ${l.total}${l.gone?` · ${l.gone} abonnement${l.gone>1?'s':''} périmé${l.gone>1?'s':''} retiré${l.gone>1?'s':''}`:''}${l.done<l.total?' · envoi incomplet':''}</span></div>`).join(''):'<p class="hint" style="margin:0">Aucun envoi pour l\'instant.</p>'}</div>`;
+  const q=x=>main.querySelector(x),upd=()=>{const e=q('#ntn');if(e)e.textContent=`${n()} appareil${n()>1?'s':''} recevr${n()>1?'ont':'a'} ce message.`};
+  q('#ntti').oninput=e=>f.title=e.target.value;q('#ntbo').oninput=e=>f.body=e.target.value;
+  q('#ntta').onchange=e=>{f.target=e.target.value;renderNotif(main)};const da=q('#ntda');if(da)da.onchange=e=>f.date=e.target.value;
+  q('[data-nta]').onclick=()=>{f.all=true;f.topics=[];renderNotif(main)};
+  main.querySelectorAll('[data-ntk]').forEach(b=>b.onclick=()=>{const k=b.dataset.ntk;f.all=false;f.topics=f.topics.includes(k)?f.topics.filter(x=>x!==k):f.topics.concat(k);if(!f.topics.length)f.all=true;renderNotif(main)});
+  const payload=()=>({title:f.title.trim(),body:f.body.trim(),url:ntUrl(f)});
+  q('#nttest').onclick=async()=>{if(!f.title.trim())return toast('Écris un titre',true);if(f.target==='day'&&!f.date)return toast('Choisis la date',true);
+    try{let sub=await P.current();if(!sub)sub=await P.on();const r=await window.EJ_CF.api('push/send',Object.assign(payload(),{test:true,endpoint:sub.endpoint}));toast(r.ok?'Test envoyé ✓':'Le service de notification a refusé ('+r.status+')',!r.ok)}catch(e){toast(e.message==='denied'?'Notifications bloquées sur cet appareil':'Test impossible : '+e.message,true)}
+    renderNotif(main)};
+  q('#ntgo').onclick=async()=>{if(!f.title.trim())return toast('Écris un titre',true);if(f.target==='day'&&!f.date)return toast('Choisis la date',true);
+    const nb=n();if(!nb)return toast('Aucun appareil abonné pour ces destinataires',true);
+    if(!await confirmBox(`Envoyer « ${f.title.trim()} » à ${nb} appareil${nb>1?'s':''} ?`,{ok:'Envoyer'}))return;
+    const b=q('#ntgo');b.disabled=true;b.textContent='envoi…';let ok=0,tot=0;
+    try{const base=Object.assign(payload(),f.all?{all:true}:{topics:f.topics});let r=await window.EJ_CF.api('push/send',base);ok+=r.ok;tot+=r.sent;
+      while(r.next!=null){b.textContent=`envoi… ${tot}`;r=await window.EJ_CF.api('push/send',Object.assign({},base,{id:r.id,offset:r.next}));ok+=r.ok;tot+=r.sent}
+      toast(`Envoyé : ${ok} reçu${ok>1?'s':''} sur ${tot} ✓`);UI.nt=null}catch(e){toast('Envoi interrompu : '+e.message,true)}
+    renderNotif(main)};
+}
+function renderNotifParam(main){
+  main.innerHTML=`<div class="h-row"><h1>Paramètres des notifications</h1></div>
+  <div class="panel ntp"><h2 style="margin:0 0 6px;font-size:16px">Thèmes proposés aux jeunes</h2><div class="nt-chips">${window.EJ_PUSH.TOP.map(([k,l])=>`<span class="nt-chip${k==='envies'?' off':''}">${l}${k==='envies'?' <i>bientôt</i>':''}</span>`).join('')}</div>
+  <p class="hint" style="margin-top:10px;text-align:left">« mes envies » préviendra plus tard uniquement pour les cartes choisies par le jeune.</p></div>
+  <p class="hint">Rien d'autre à régler pour l'instant.</p>`;
+}
+// paramètres : on construit la page de la section avec les rubriques existantes (déplacées, leurs réglages restent branchés)
+function setReorg(main,page){
+  const setx=main.querySelector('.setx');if(!setx)return;
+  const pick=k=>main.querySelector(`details[data-fold="${k}"]`);
+  const kids=k=>{const t=pick(k),b=t&&t.querySelector('.tsb');return b?[...b.childNodes]:[]};
+  const nh=[...main.querySelectorAll('h3.thh')].find(h=>/nocturne/i.test(h.textContent)),nl=nh&&nh.nextElementSibling;
+  const mk=(key,title,nodes)=>{const d=document.createElement('details');d.className='panel fold';d.dataset.fold=key;if(UI.open[key])d.open=true;d.innerHTML=`<summary><h2>${title}</h2></summary><div class="fbody"></div>`;const b=d.querySelector('.fbody');nodes.forEach(n=>{if(n)b.appendChild(n)});d.addEventListener('toggle',()=>{UI.open[key]=d.open});return d};
+  let L=[],title='Paramètres globaux',intro='';
+  if(page==='cal-param'){title='Paramètres du calendrier';intro='Ces réglages pré-remplissent le calendrier. Les journées déjà construites ne sont pas modifiées.';
+    L=[pick('periodes'),pick('fermeture'),pick('aff-cal'),pick('aff-cal-def'),pick('aff-cal-jour'),mk('cal-cartes','Cartes : intitulés et nocturne',[...kids('th-intitules'),nh,nl]),mk('cal-icones',"Kit d'icônes de l'éditeur",kids('th-icones'))]}
+  else if(page==='menu'){title='Menu principal';
+    L=[mk('menu-theme','Thème',kids('th-couleurs').filter(n=>n!==nh&&n!==nl)),mk('menu-police','Police',kids('th-police')),pick('aff-home')]}
+  else L=[pick('aff-global'),pick('tarifs'),pick('ages'),pick('inscription'),pick('autorisation'),pick('acces'),pick('token')];
+  const out=document.createElement('div');out.className='setx';L.filter(Boolean).forEach(n=>out.appendChild(n));
+  setx.style.display='none';setx.after(out);
+  const h1=main.querySelector('.h-row h1');if(h1)h1.textContent=title;
+  const kb=main.querySelector('.h-row+.kbd');if(kb){if(intro)kb.textContent=intro;else kb.remove()}
+}
 function route(){
   const h=(location.hash||'').replace('#','');
-  UI.view=['createur','activites','parametres','apercu','programme'].includes(h)?h:(S.canEdit?'createur':'programme');
+  if(UI.view&&UI.view!=='apercu')UI.prevView=UI.view;
+  UI.view=CR_VIEWS.includes(h)?h:(S.canEdit?'accueil':'programme');
   if(UI.drawer&&UI.view!=='createur')closeDrawer(true);
   render();
 }
@@ -5149,8 +5281,14 @@ function renderSettings(main){ensureAppIcons();
       ${(st.info.ages||[]).map((g,i)=>`<div class="row" data-agi="${i}"><input class="in" data-agf="${i}" value="${esc(g.label)}" placeholder="ex. pré-ados, 11-14 ans…"><button class="ico" data-agdel="${i}" aria-label="Supprimer">✕</button></div>`).join('')}
       <button class="btn sm" id="agadd">＋ Catégorie</button>`,(st.info.ages||[]).length+' catégorie(s)')}
     ${fold('inscription','Inscription et réservation',`<label class="fld"><span>Lien de réservation (portail famille) : le cartouche « sur réservation » des cartes ouvre ce lien dans un nouvel onglet, ainsi que la tuile « l'espace famille » de l'accueil. Vide = cartouche non cliquable et tuile masquée.</span><input class="in" data-if="resaUrl" placeholder="https://…" value="${esc(st.info.resaUrl==null?window.EJ_RESA_DEF:st.info.resaUrl)}"></label>
-<p class="hint">Les éléments « à prévoir » affichés en bouton se choisissent dans Paramétrage de l'affichage → Paramétrage du calendrier → Éléments à prévoir.</p>
+<p class="hint">Les éléments « à prévoir » affichés en bouton se choisissent dans Calendrier → paramètres → Paramétrage du calendrier → Éléments à prévoir.</p>
       <label class="fld" ><span>Lien du bouton (temporaire, s'ouvre dans un nouvel onglet)</span><input class="in" data-if="inscUrl" placeholder="https://…" value="${esc(st.info.inscUrl||'')}"></label>
+      <h4 class="tsh">Tuile « l'espace famille » de l'accueil</h4>
+      <div class="row" style="align-items:center;gap:10px"><span class="logo-prev" style="background:#1CB8CF22"><img src="${st.info.famLogo?esc((window.EJ_ASSET_BASE||'/_blob/')+st.info.famLogo):'/famlogo.png'}" alt="" style="object-fit:contain"></span>
+        ${S.assets?`<label class="btn sm"><input type="file" accept="image/*" id="famup" hidden>Changer le logo</label>`:''}${st.info.famLogo?'<button class="btn sm ghost" id="famdel">Logo d\'origine</button>':''}</div>
+      <p class="hint">Un PNG garde sa transparence.</p>
+      <label class="fld"><span>Intitulé, petite ligne (vide = « L'ESPACE », un tiret « - » seul pour ne rien afficher)</span><input class="in" data-if="famTop" placeholder="L'ESPACE" value="${esc(st.info.famTop||'')}"></label>
+      <label class="fld"><span>Intitulé, grande ligne (vide = « FAMILLE »)</span><input class="in" data-if="famMain" placeholder="FAMILLE" value="${esc(st.info.famMain||'')}"></label>
 `)}
     ${fold('autorisation','Autorisation parentale',`<p class="hint">Document à télécharger ou à pré-remplir depuis les cartes qui demandent une autorisation parentale.</p>
       <h4 class="tsh">Document PDF</h4>
@@ -5186,6 +5324,10 @@ function renderSettings(main){ensureAppIcons();
   if(lu)lu.onchange=async()=>{const f=lu.files[0];lu.value='';if(!f)return;toast('Envoi du logo…');
     try{const r=await S.assets.upload(f,{logo:true});await saveInfo(i=>{i.logo=r.id},'Logo enregistré ✓')}catch(e){toast('Envoi du logo impossible',true)}};
   const ld=main.querySelector('#logodel');if(ld)ld.onclick=()=>saveInfo(i=>{delete i.logo},'Logo retiré');
+  const fu=main.querySelector('#famup');
+  if(fu)fu.onchange=async()=>{const f=fu.files[0];fu.value='';if(!f)return;toast('Envoi du logo…');
+    try{const r=await S.assets.upload(f,{logo:true});await saveInfo(i=>{i.famLogo=r.id},'Logo de l\'espace famille enregistré ✓')}catch(e){toast('Envoi du logo impossible',true)}};
+  const fd=main.querySelector('#famdel');if(fd)fd.onclick=()=>saveInfo(i=>{delete i.famLogo},'Logo d\'origine rétabli');
   const wu=main.querySelector('#wmup');
   if(wu)wu.onchange=async()=>{const f=wu.files[0];wu.value='';if(!f)return;toast('Envoi…');
     try{const r=await S.assets.upload(f,{logo:true});await saveInfo(i=>{i.watermark=r.id},'Filigrane enregistré ✓')}catch(e){toast('Envoi impossible',true)}};
@@ -5364,7 +5506,7 @@ async function boot(){
   const timer=setTimeout(()=>{S.stale=true;Object.keys(S.ready).forEach(k=>S.ready[k]=true);render()},10000);
   const done=()=>{if(S.ready.settings&&S.ready.pub&&(!S.canEdit||(S.ready.drafts&&S.ready.library)))clearTimeout(timer)};
   const err=k=>e=>{S.ready[k]=true;if(e&&e.code!=='revoked')S.stale=true;render()};
-  db.doc('config/settings').onSnapshot(s=>{S.settings=s.exists?s.data():null;S.ready.settings=true;done();if(UI.view!=='parametres'||!UI.setDraft)rerenderSoft()},err('settings'));
+  db.doc('config/settings').onSnapshot(s=>{S.settings=s.exists?s.data():null;S.ready.settings=true;done();if(!['parametres','cal-param','menu'].includes(UI.view)||!UI.setDraft)rerenderSoft()},err('settings'));
   db.collection('public').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S.pub=o;S.ready.pub=true;done();rerenderSoft()},err('pub'));
   if(S.canEdit){
     db.collection('drafts').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S.drafts=o;S.ready.drafts=true;done();rerenderSoft()},err('drafts'));
