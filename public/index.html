@@ -1170,7 +1170,7 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .ext-chip{--fvc:color-mix(in srgb,var(--caln,#141317) 82%,#fff);display:inline-flex!important;align-items:center;height:21px;box-sizing:border-box;padding:0 .8em!important;font:700 13px/1 var(--pf)!important;letter-spacing:0!important;border-radius:.6em!important;background:var(--fvc)!important;color:#fff!important;box-shadow:1px 1px 0 rgba(20,19,23,.18)!important;top:0!important;vertical-align:middle!important}
 .card.zoomed .ext-chip{height:25px;font-size:15px!important}
 .pdfdoc .ext,.pdfdoc .ext-chip,.pdfdoc .ext2{display:none}
-.ext2{--fvc:color-mix(in srgb,var(--caln,#141317) 82%,#fff);border-top:0;margin:12px -13px -12px;padding:0;display:flex;min-width:0;background:var(--fvc);border-radius:0 0 var(--crad,16px) var(--crad,16px)}
+.ext2{--fvc:color-mix(in srgb,var(--caln,#141317) 82%,#fff);border-top:0;margin:12px -13px -12px;padding:0;display:flex;min-width:0;background:var(--fvc);border-radius:0}
 .ext2 .ext-l{float:none!important;margin:0!important;top:0!important;width:100%;max-width:100%;min-width:0;gap:6px;height:25px!important;box-sizing:border-box;padding:0 14px!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#fff!important;font-weight:500!important;font-size:13px!important;line-height:1!important}
 .ext2 .ext-l svg{flex:0 0 auto}
 .ext2 .ext-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -3958,7 +3958,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.5';
+const APP_VERSION='v261206.6';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
