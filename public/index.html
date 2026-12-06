@@ -1502,6 +1502,9 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .cpre:has(+.card.hl) .dnote::after{content:"";position:absolute;inset:-1.5px;border-radius:8px;padding:2px;background:var(--calg,var(--ig));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .cpre:has(+.card.hl) .dnote.cnote::after{background:var(--shg,var(--shn,#065e00))!important}
 .pub .cpre:has(+.card.hl) .dnote{box-shadow:none!important}
+/* info du jour : mise en évidence si la première carte de la journée est mise en évidence */
+.acts>.dnote:is(:has(+.cards>.card.hl:first-child),:has(+.cards>.cpre:first-child+.card.hl),:has(+.slot .cards>.card.hl:first-child),:has(+.slot .cards>.cpre:first-child+.card.hl)){position:relative;border-color:transparent!important;box-shadow:none!important}
+.acts>.dnote:is(:has(+.cards>.card.hl:first-child),:has(+.cards>.cpre:first-child+.card.hl),:has(+.slot .cards>.card.hl:first-child),:has(+.slot .cards>.cpre:first-child+.card.hl))::after{content:"";position:absolute;inset:-1.5px;border-radius:8px;padding:2px;background:var(--calg,var(--ig));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .dnote .warn{width:15px!important;height:15px!important;flex-basis:15px!important}
 .dnote .warn path,.dnote.cnote .warn path{fill:var(--c)!important;stroke:var(--c)!important}
 .dnote .warn rect,.dnote .warn circle,.dnote.cnote .warn rect,.dnote.cnote .warn circle{fill:#fff!important}
@@ -3951,7 +3954,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.3';
+const APP_VERSION='v261206.4';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
