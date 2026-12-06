@@ -808,6 +808,13 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .ishome .home{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:14px 16px 0}
 .ishome .hgrid{flex:1 1 auto;min-height:0;grid-template-rows:1fr 1fr}
 .ishome .ht{aspect-ratio:auto;min-height:0;height:100%}
+.hcol{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%}.hcol>.ht{height:auto!important;flex:1 1 auto}
+.hcol>.ht.hfam{flex:0 0 27%;border-radius:14px!important;flex-direction:row!important;gap:8px!important;font-size:clamp(11px,1.75vh,14px)!important}
+.hcol>.ht.hfam .kicw{flex:0 0 auto;width:auto!important;height:auto!important;margin:0!important}
+.hcol>.ht.hfam .kic{width:24px!important;height:24px!important}
+.hcol>.ht.hfam .ktx{white-space:nowrap;text-align:left;line-height:1}
+.hftx{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.hcol>.ht.hfam .hfs{font-size:.66em;letter-spacing:.06em}
+.hflogo{width:clamp(24px,3.6vh,30px);height:clamp(24px,3.6vh,30px);border-radius:50%;flex:0 0 auto;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .ishome .contact{flex:0 0 auto;margin:12px 0 0}
 .ishome .pub-foot{flex:0 0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .ishome .pub-foot .partners-box{margin:0}
@@ -1306,11 +1313,12 @@ a.fs-btn.insc-ext{text-decoration:none}
 .env-pk input{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .env-pk input::-webkit-color-swatch-wrapper{padding:0}.env-pk input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #DCD6DF}
 .env-reset.hid{visibility:hidden}
+.env-reset.env-pers{text-decoration:none;cursor:default;text-align:center}
 .env-hr{border:0;border-top:1px solid #F1EEEA;margin:12px 0 4px}
 .env-tgs{display:flex;flex-direction:column;gap:6px}
 .env-reps{display:flex;align-items:center;justify-content:center;gap:12px}
 .env-del{width:22px;height:22px;border:0;border-radius:50%;background:#EDEAE5;color:#5d5864;font:600 15px/1 var(--pf);cursor:pointer;padding:0}
-.env-reset{display:block;margin:8px auto 0;padding:4px 10px;border:0;background:none;font:500 12.5px var(--pf);color:#77737d;text-decoration:underline;cursor:pointer}
+.env-reset{display:block;margin:4px auto 0;padding:2px 10px;line-height:1.2;border:0;background:none;font:500 12.5px var(--pf);color:#77737d;text-decoration:underline;cursor:pointer}
 .env-duos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .env-o{position:relative;display:grid;place-items:center;padding:8px 0;border:1.5px solid #ECE8E2;border-radius:12px;background:#fff;cursor:pointer}
 .env-o.adm::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#C9C4CC}
@@ -2724,7 +2732,7 @@ function mountPublic(root,data,opts){
   const DIRECT=DDATE?'':opts.hashNav&&(location.hash==='#jour'||location.hash==='#defile'||location.hash==='#filtre')?location.hash.slice(1):'';
   const st={animT:performance.now(),days:{},settings:{},sheet:false,past:false,view:opts.home&&!DIRECT&&!DDATE&&!(opts.hashNav&&location.hash==='#programme')?(opts.hashNav&&location.hash==='#envies'?'envies':opts.hashNav&&location.hash==='#inscription'?'insc':opts.hashNav&&location.hash==='#reservation'?'resa':'home'):'prog'};
   if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;const v=location.hash==='#programme'?'prog':location.hash==='#envies'?'envies':location.hash==='#inscription'?'insc':location.hash==='#reservation'?'resa':'home';if(v!==st.view){const bk=v==='prog'&&st.back;st.back=null;st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();if(bk){const sc=root.closest('.realview')||document.scrollingElement;[0,120,350,700].forEach(t=>setTimeout(()=>{sc.scrollTop=bk.y},t))}else window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH()}});
-  const HICO={horaires:'<path d="M12 19.6c-1.1-.7-8.4-5.1-8.4-10.2A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.4 2.8c0 5.1-7.3 9.5-8.4 10.2z"/>',programme:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',informations:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',inscription:'<path d="M9 4h6l1 2h2.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H8z"/><path d="M9 13l2 2 4-4"/>'};
+  const HICO={famille:'<circle cx="8" cy="7.5" r="2.6"/><path d="M3.5 18.5v-1.3a4.5 4.5 0 0 1 9 0v1.3"/><circle cx="16.5" cy="8.5" r="2.2"/><path d="M14.2 13.1a3.8 3.8 0 0 1 6.3 2.9v1.5"/>',horaires:'<path d="M12 19.6c-1.1-.7-8.4-5.1-8.4-10.2A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.4 2.8c0 5.1-7.3 9.5-8.4 10.2z"/>',programme:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',informations:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',inscription:'<path d="M9 4h6l1 2h2.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H8z"/><path d="M9 13l2 2 4-4"/>'};
   const kico=(k,info)=>{const sv=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${info.tileBold?3.1:2.6}" stroke-linecap="round" stroke-linejoin="round">${HICO[k]}</svg>`,u=`url('data:image/svg+xml,${encodeURIComponent(sv)}')`;return `<span class="kicw" aria-hidden="true"><i class="kic ktx" style="-webkit-mask-image:${u};mask-image:${u}"></i></span>`};
   // lettrage « découpé » : on y voit le fond (photo ou couleur) exactement aligné
   function knock(){const pub=root.querySelector('.pub.ishome');if(!pub)return;const pr=pub.getBoundingClientRect(),img=pub.querySelector('.hbg');
@@ -2790,7 +2798,7 @@ function mountPublic(root,data,opts){
           <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:cur[1],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">${DAYS_S[(dow(iso(new Date()))+1)%7]}</div></div></div>
         ${envSq(1,cur[1])}</div>
       <div class="env-row"><div class="env-tgs"><button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button><button type="button" class="env-tg${rl?' on':''}" data-myrel aria-pressed="${rl}"><span class="env-sw2"></span>relief</button></div></div>
-        ${(()=>{const ch=m.duo||m.bal||m.grad!=null||m.rel!=null;return `<button type="button" class="env-reset${ch?'':' hid'}" data-myreset${ch?'':' tabindex="-1" aria-hidden="true"'}>`})()}revenir aux couleurs de l'espace jeunes</button></div>
+        ${(m.duo||m.bal||m.grad!=null||m.rel!=null)?`<button type="button" class="env-reset" data-myreset>revenir aux couleurs de l'espace jeunes</button>`:`<p class="env-reset env-pers">personnalise ton thème</p>`}</div>
       <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
       <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs">${bgs}</div>
       <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label>
@@ -2812,7 +2820,10 @@ function mountPublic(root,data,opts){
   async function envPhoto(f){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}localStorage.setItem(MYBG_LS,d);mySet('bg','local');render()}catch(e){alert("Impossible d'enregistrer cette photo sur l'appareil.")}}
   function homeHTML(info){
-    return `<main class="home"><div class="hgrid">${[['inscription','l\'inscription'],['programme','le programme'],['horaires','mes envies'],['informations','les informations']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&INSC_URL?`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
+    return `<main class="home"><div class="hgrid">${[['inscription','l\'inscription'],['programme','le programme'],['horaires','mes envies'],['informations','les informations']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&INSC_URL?(()=>{const it=`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`,fu=RESA_URL;if(!fu)return it;
+          // portail famille : bouton à part sous l'inscription, même rendu que les tuiles, couleur du logo du portail
+          const fc='#1CB8CF',TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),fm=a=>`color-mix(in srgb,color-mix(in srgb,${fc} ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
+          return `<div class="hcol">${it}<a class="ht on hfam" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" style="--caln:${fc};--t1:${fm(TA)};--t2:${fm(TA*.62)}"><img class="hflogo" src="/famlogo.png" alt=""><span class="hftx"><span class="ktx hfs">L'ESPACE</span><span class="ktx">FAMILLE</span></span></a></div>`})():`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
   function logoHTML(info){
     if(info.logo&&!opts.noAssets)return `<span class="logo img"><img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.logo)}" alt=""></span>`;
     const ini=(info.name||'Espace jeunes').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
@@ -3969,7 +3980,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.9';
+const APP_VERSION='v261206.10';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -5115,7 +5126,7 @@ function renderSettings(main){ensureAppIcons();
     ${fold('ages','Catégories de participants',`<p class="hint">Affichées en ruban bleu sur les cartes concernées. Aucune cochée sur une carte = tout public.</p>
       ${(st.info.ages||[]).map((g,i)=>`<div class="row" data-agi="${i}"><input class="in" data-agf="${i}" value="${esc(g.label)}" placeholder="ex. pré-ados, 11-14 ans…"><button class="ico" data-agdel="${i}" aria-label="Supprimer">✕</button></div>`).join('')}
       <button class="btn sm" id="agadd">＋ Catégorie</button>`,(st.info.ages||[]).length+' catégorie(s)')}
-    ${fold('inscription','Inscription et réservation',`<label class="fld"><span>Lien de réservation (portail famille) : le cartouche « sur réservation » des cartes ouvre ce lien dans un nouvel onglet. Vide = cartouche non cliquable.</span><input class="in" data-if="resaUrl" placeholder="https://…" value="${esc(st.info.resaUrl==null?window.EJ_RESA_DEF:st.info.resaUrl)}"></label>
+    ${fold('inscription','Inscription et réservation',`<label class="fld"><span>Lien de réservation (portail famille) : le cartouche « sur réservation » des cartes ouvre ce lien dans un nouvel onglet, ainsi que la tuile « l'espace famille » de l'accueil. Vide = cartouche non cliquable et tuile masquée.</span><input class="in" data-if="resaUrl" placeholder="https://…" value="${esc(st.info.resaUrl==null?window.EJ_RESA_DEF:st.info.resaUrl)}"></label>
 <p class="hint">Les éléments « à prévoir » affichés en bouton se choisissent dans Paramétrage de l'affichage → Paramétrage du calendrier → Éléments à prévoir.</p>
       <label class="fld" ><span>Lien du bouton (temporaire, s'ouvre dans un nouvel onglet)</span><input class="in" data-if="inscUrl" placeholder="https://…" value="${esc(st.info.inscUrl||'')}"></label>
 `)}
