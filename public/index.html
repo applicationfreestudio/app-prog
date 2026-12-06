@@ -1314,17 +1314,18 @@ a.fs-btn.insc-ext{text-decoration:none}
 .env-pk input::-webkit-color-swatch-wrapper{padding:0}.env-pk input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #DCD6DF}
 .env-reset.hid{visibility:hidden}
 .env-rg.env-top{margin-top:12px}
+.env-hint.env-hint2{margin:8px 2px 0}
 .env-bgs2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
 .env-ch{display:flex;flex-direction:column;gap:6px}
 .env-c{flex:0 0 auto;height:auto!important;box-sizing:border-box;display:flex;align-items:center;gap:9px;padding:5px 7px!important;border:1.5px solid #ECE8E2;border-radius:10px;background:#F4F2EE;font:600 12px/1.15 var(--pf);color:#3e3b44;text-align:left;cursor:pointer;min-height:56px!important}
 .env-c.on{border-color:var(--caln,#700000);box-shadow:inset 0 0 0 1px var(--caln,#700000)}
-.env-c .th{width:22px;height:42px;flex:0 0 auto;border-radius:7px;background:#E9E5DF center/cover no-repeat;display:grid;place-items:center;font:300 24px/1 var(--pf);color:#9a95a0}
+.env-c .th{width:30px;height:44px;flex:0 0 auto;border-radius:7px;background:#E9E5DF center/cover no-repeat;display:grid;place-items:center;font:300 24px/1 var(--pf);color:#9a95a0}
 .env-c.add{border-style:dashed}
 .env-ch .env-reps{margin-top:-1px}
 .env-c small{display:block;font:500 11px var(--pf);color:#8a8590;margin-top:2px}
-.env-pvw{position:relative;height:172px;aspect-ratio:390/844;border-radius:12px;overflow:hidden;background:var(--cream,#F4F2EE);border:1.5px solid #ECE8E2}
+.env-pvw{position:relative;height:172px;aspect-ratio:3/5;border-radius:12px;overflow:hidden;background:var(--cream,#F4F2EE);border:1.5px solid #ECE8E2}
 .env-pbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.env-pg{position:absolute;inset:16% 8% 12%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px}
+.env-pg{position:absolute;inset:22% 8% 25%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px}
 .env-pg i{border-radius:6px;background:linear-gradient(145deg,var(--pa),var(--pb));border:1.5px solid color-mix(in srgb,var(--caln,#C13584) 70%,transparent);box-shadow:1px 2px 0 rgba(20,19,23,.15);-webkit-backdrop-filter:blur(1.5px) saturate(1.3);backdrop-filter:blur(1.5px) saturate(1.3)}
 .env-pvw small{position:absolute;top:5%;left:0;right:0;text-align:center;font:600 10.5px var(--pf);color:#3e3b44}
 .env-reset.env-pers{text-decoration:none;cursor:default;text-align:center}
@@ -2802,7 +2803,7 @@ function mountPublic(root,data,opts){
     const hs=base.homeBg?hbgSrc(base.homeBg):'',TI=Math.max(0,Math.min(100,base.tileInt==null?100:+base.tileInt)),tvB=m.tileOp!=null?+m.tileOp:(base.tileOp==null?48:+base.tileOp),pvSrc=(m.bg==='none'||m.bg==='local')?lb:hs;
     const mine=m.bg==='local'||m.bg==='none';
     const bgs=`<div class="env-ch"><button class="env-c${!mine?' on':''}" data-hbg=""><span class="th"${hs?` style="background-image:url('${hs}')"`:''}></span>celle de l'espace jeunes</button>`
-      +`<button class="env-c${mine?' on':''}" data-hbg="local"><span class="th"${lb?` style="background-image:url('${lb}')"`:''}></span><span>mon image<small>${lb?'ma photo':'sans image'}</small></span></button>`
+      +`<button class="env-c${mine?' on':''}" data-hbg="local"><span class="th"${lb?` style="background-image:url('${lb}')"`:''}></span><span>${lb?'mon image':'sans image'}</span></button>`
       +`<div class="env-reps"><label class="env-rep"><input type="file" accept="image/*" class="env-file" hidden>${lb?'remplacer':'+ choisir une photo'}</label>${lb?`<button type="button" class="env-del" data-mydel aria-label="supprimer ma photo">×</button>`:''}</div></div>`
       +`<div class="env-pvw" data-ti="${TI}" style="--pa:${envTc(TI,tvB)};--pb:${envTc(TI,tvB*.62)}"><span class="env-pbg">${pvSrc?`<img src="${pvSrc}" alt="" style="opacity:${op/100}">`:''}</span><div class="env-pg"><i></i><i></i><i></i><i></i></div></div>`;
     const closed=sessionStorage.getItem('ej-envc')!=='0';
@@ -2817,10 +2818,10 @@ function mountPublic(root,data,opts){
       <div class="env-row"><div class="env-tgs"><button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button><button type="button" class="env-tg${rl?' on':''}" data-myrel aria-pressed="${rl}"><span class="env-sw2"></span>relief</button></div></div>
         ${(m.duo||m.bal||m.grad!=null||m.rel!=null||m.tileOp!=null)?`<button type="button" class="env-reset" data-myreset>revenir aux couleurs de l'espace jeunes</button>`:`<p class="env-reset env-pers">personnalise ton thème</p>`}</div>
       <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
-      <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs2">${bgs}</div>
+      <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs2">${bgs}</div><p class="env-hint env-hint2">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p>
       <label class="env-rg"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label></div>
       ${(()=>{const cb=base.tileOp==null?48:+base.tileOp,mn=Math.min(40,Math.floor(cb/5)*5),tv=Math.max(mn,m.tileOp!=null?+m.tileOp:cb);return `<label class="env-rg env-top${base.forceTheme?' lock':''}"><span>intensité des boutons <b>${tv} %</b></span><input type="range" min="${mn}" max="100" step="1" value="${tv}" data-mytop></label>`})()}
-      <p class="env-hint${base.forceHomeBg?' lock':''}">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p></div></section></main>`}
+      </div></section></main>`}
   function envBind(){root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=+pv.dataset.ti;pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
       c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=window.scrollY;mySet('duo',a);render();window.scrollTo(0,y)}});
@@ -3998,7 +3999,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.13';
+const APP_VERSION='v261206.14';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
