@@ -1137,7 +1137,19 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .pub.fview.fv-u0 .days>.pinned{display:none!important}
 .pub.pub.fview.fv-u0 .days>.past-btn,.pub.pub.fview.fv-st .days>.pinned:not(.pinfix):not(:has(.card.hl))+.past-btn{margin-top:22px!important}
 /* lundi, mardi, jeudi, vendredi hors vacances : masqués si « scolaire » n'est pas sélectionné, sauf les journées avec une carte mise en évidence (affichées en entier) */
-.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce){display:none!important}
+/* jours scolaires non sélectionnés : version courte, la date puis l'intitulé des cartes dans la même police */
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;min-height:0!important;height:auto!important;margin:0!important;display:block!important;overflow:visible!important;opacity:1!important}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card::before,.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card::after{display:none!important}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card>:not(.card-head),.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card-head>:not(h3),.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .acts>:not(.cards),.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .cards>:not(.card){display:none!important}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card-head{padding:0!important;margin:0!important;display:block!important}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card-head h3{font-size:12px!important;font-weight:400!important;line-height:16px!important;letter-spacing:.04em;color:#77737d!important;background:none!important;text-decoration:none!important;text-align:center;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .cards{display:flex!important;flex-direction:column;align-items:stretch;gap:0!important;width:100%}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card-head h3{display:block!important;width:100%}.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .acts{width:100%}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce)::before{background:none!important;padding-bottom:0!important}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .dgrid{margin:0!important;padding:0!important}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce)::before{padding-top:12px!important}.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce){padding-bottom:0!important;margin-bottom:0!important}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card-head h3{cursor:pointer}
+.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce) .card-head h3::after{content:'';display:inline-block;width:12px;height:12px;margin-left:5px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
 /* … sauf la carte « établissement fermé », seule affichée */
 .pub.fview.fv-s0:not(.fv-st) .days>section.day.fvcl:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvforce) :is(.acts>:not(.cards):not(.dnote),.cards>.card:not(.cpre:has(.cnote)+.card),.cards>.cpre:not(:has(.cnote))){display:none!important}
 /* étoile : uniquement les cartes mises en évidence et les cartes sur réservation, à la une comprises */
@@ -3254,6 +3266,8 @@ function mountPublic(root,data,opts){
     const t=e.target.closest('[data-info],[data-close],[data-past]');
     if(!t){const c=e.target.closest('.card');if(!c||c.closest('.zoom-bg'))return;
       const fa=e.target.closest('.fold-ar');
+      // jour scolaire en version courte : toucher l'intitulé affiche la journée en entier, carte dépliée
+      {const cs=c.closest('section.day');if(cs&&cs.id&&cs.id.startsWith('j-')&&cs.matches(FV_LITE)){fvForceK=cs.id.slice(2);fvApply();if(c.classList.contains('fold'))toggleFold(c);return}}
       if(c.classList.contains('nofold')){zoom(c);return}
       if(c.classList.contains('fold')||fa){toggleFold(c);return}
       zoom(c);return}
@@ -3618,6 +3632,7 @@ function mountPublic(root,data,opts){
     root.addEventListener('pointerup',swEnd,true);root.addEventListener('pointercancel',swEnd,true);
     root.addEventListener('click',e=>{if(performance.now()-swAt<400){e.stopPropagation();e.preventDefault()}},true)}
   // ---------- vue filtrée : défilement vertical, date dans le bandeau, cartes sur toute la largeur, menu de filtres ----------
+  const FV_LITE='.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce)';
   let fv=false,fvCur=null,fvKey=null,fvForceK=null,fvCS=null,fvF={une:true,scol:false,star:false},unDis=new Set();
   const unApply=()=>root.querySelectorAll('.pinned .card').forEach(c=>c.classList.toggle('undis',unDis.has(c.dataset.fk)));
   const FV_TODAY=`<svg viewBox="0 0 24 24" width="0" height="0" aria-hidden="true"></svg>`;
@@ -4070,7 +4085,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261206.24';
+const APP_VERSION='v261207.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
