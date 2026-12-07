@@ -1547,6 +1547,32 @@ a.fs-btn.insc-ext{text-decoration:none}
 .authp .ap-chk input,.authp .ap-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;box-sizing:border-box;width:16px!important;height:16px!important;min-width:16px;min-height:0!important;max-height:16px;padding:0!important;align-self:center;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
 .authp .ap-chk input:checked,.authp .ap-keep input:checked{background:var(--caln,#700000)}
 .authp .ap-chk input:checked::after,.authp .ap-keep input:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.insc-ask{border:0;background:none;font:inherit;cursor:pointer}.insc-ask svg{transition:transform .2s}.insc-ask.on svg{transform:rotate(90deg)}
+.inscp{flex:0 0 100%;margin:8px 0 0;font-size:14px;line-height:1.35;cursor:default}
+.card .bbrow>.inscp{margin-top:-3px}
+.inscp .ip-box{margin:0 -13px;padding:9px 13px 10px;background:#F7F5F2;animation:ipin .2s ease-out}
+@keyframes ipin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.inscp .ip-t{margin:0 0 4px;font-weight:600}.inscp .ip-l{display:flex;align-items:center;gap:8px;padding:4px 0;color:var(--caln,#700000);font-weight:600;text-decoration:none}
+.inscp .ip-chk{display:flex;align-items:center;gap:7px;margin:9px 0 0 2px;padding-top:9px;border-top:1px solid #E6E1E8;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.inscp .ip-chk input{-webkit-appearance:none;appearance:none;flex:0 0 16px;box-sizing:border-box;width:16px!important;height:16px!important;min-height:0!important;padding:0!important;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.inscp .ip-chk input:checked{background:var(--caln,#700000)}
+.inscp .ip-chk input:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.inscp .ip-f{display:flex;flex-direction:column;gap:4px;margin-top:8px}.inscp .ip-f[hidden],.inscp .ip-in[hidden]{display:none!important}
+.inscp .ip-ff{display:flex;flex-direction:column;gap:4px}
+.inscp .ip-in{height:32px;padding:0 10px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:400 14px var(--pf);color:var(--ink);outline:none}
+.inscp .ip-in:focus{border-color:#BDB6C2}
+.inscp .ip-tel,.inscp .ip-ml{padding-left:33px}
+.inscp .ip-tel{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E") no-repeat 10px 50%/15px 15px}
+.inscp .ip-ml{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E") no-repeat 10px 50%/15px 15px}
+.inscp .ip-tg{display:flex;align-items:center;gap:6px;width:100%;margin:9px 0 0;padding:9px 0 0 2px;border:0;border-top:1px solid #E6E1E8;background:none;font:600 13.5px var(--pf);color:var(--ink);cursor:pointer;text-align:left}
+.inscp .ip-tg svg{transition:transform .2s}.inscp .ip-tg.on svg{transform:rotate(90deg)}
+.inscp .ip-pf{color:#9a94a0;transition:color .15s}.inscp .ip-pf:has(input:checked){color:var(--ink)}
+.inscp .ip-pf input:not(:checked){border-color:#BDB6C2}
+.inscp .ip-chk.ip-pf{margin:6px 0 0 2px;padding-top:0;border-top:0;font-weight:400;font-size:13.5px}
+.inscp .ip-btns{display:flex;margin:7px 0 0}
+.inscp .ip-go{display:inline-flex;align-items:center;padding:7px 12px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
+.inscp .ip-go:disabled{background:#CFCAD2;cursor:default}
+.inscp .ip-ico{display:inline-grid;place-items:center;margin:0 7px 0 0}
 .authp .ap-go .ap-ico{display:inline-grid;place-items:center;margin:0 7px 0 0}
 .authp .ap-go{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;padding:7px 12px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
 .authp .ap-keep{display:flex;align-items:center;gap:7px;margin:6px 0 0 2px;line-height:1.25;font-size:13px;color:#5d5864}
@@ -2604,6 +2630,9 @@ function apPartRow(v){const d=document.createElement('div');d.className='ap-pr';
 function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON.parse(localStorage.getItem(AP_LS)||'null')}catch(e){}
   if(!d)return;const set=(k,v)=>{const e=p.querySelector(`[data-k="${k}"]`);if(e)e.value=v||''};set('sig',d.sig);set('mail',d.mail);set('urg',d.urg);
   const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apSaved(p,true);apLabel(p)}
+const IP_SUB="Nouvelle inscription à l'Espace jeunes de Selles-sur-Cher";
+function ipRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {tel:v('tel'),mail:v('mail')}}
+function ipLabel(p){const g=p.querySelector('.ip-go');if(!g)return;const d=ipRead(p),tOk=d.tel.replace(/\D/g,'').length>=10,mOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail);g.disabled=!((tOk||mOk)&&(!d.tel||tOk)&&(!d.mail||mOk))}
 function apSaved(p,on){p.querySelector('.ap-keep').hidden=on;p.querySelector('.ap-del').hidden=!on}
 function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;p.querySelector('.ap-ok').checked=false;delete p.dataset.gen;apSaved(p,false);apLabel(p);
   // retour à la situation initiale : formulaire replié, bouton « l'autorisation parentale › »
@@ -2650,7 +2679,7 @@ function cardHTML(a,opts){
     return `<div class="sj-when"><div class="sj1">${a.transport?BUS_SVG:''}<span class="sjm">${dep}<span><i class="w">retour le </i>${DT(end,opts.date)}${t.end?' à '+fmtT(t.end):''}</span></span>${full}</div></div>`})():'';
   const info=(BB=>BB[0]&&BB[1]?`<div class="bbrow${/^<p class="bring[^>]*data-io/.test(BB[1])?' ionly':''}">${BB[0]}${BB[1]}</div>`:BB[0]+BB[1])([badgesHTML(a),(()=>{const it0=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(Boolean), au=auth&&!opts.noAuthBtn, A="l'autorisation parentale à faire signer";
       // éléments choisis dans les paramètres (« Bouton inscription ») : boutons sur leur propre ligne, vers la page inscription (lien à venir)
-      const isB=x=>INSC_ITEMS.has(x.toLowerCase()),bt=it0.filter(isB),BT=x=>`<a class="insc-btn"${INSC_URL?(INAPP&&window.EJ_INSC_DEV?` href="#inscription" data-go="insc"`:` href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer"`):' role="button" aria-disabled="true"'}>${esc(x)}${CHEV_SVG}</a>`;
+      const isB=x=>INSC_ITEMS.has(x.toLowerCase()),bt=it0.filter(isB),BT=x=>window.EJ_INSC_DEV&&INSC_URL?`<a class="insc-btn"${INAPP?` href="#inscription" data-go="insc"`:` href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer"`}>${esc(x)}${CHEV_SVG}</a>`:`<button type="button" class="insc-btn insc-ask" aria-expanded="false">${esc(x)}${CHEV_SVG}</button>`;
       // éléments séparés par des virgules ; « et » devant le dernier (remplacé par une virgule s'il passe à la ligne, voir lastSep)
       if(!it0.length&&!au)return '';
       const btn=au&&opts.date&&!opts.noAssets;
@@ -3157,7 +3186,7 @@ function mountPublic(root,data,opts){
   const fitFold=()=>{markFoldable();root.querySelectorAll('.card').forEach(fitCard)};
   function fitStay(){fitFold();fitPlaces();fitPrices();
     frTypo(root);
-    if(!root.__apIn){root.__apIn=1;['input','change'].forEach(t=>root.addEventListener(t,e=>{const p=e.target.closest&&e.target.closest('.authp');if(p)apLabel(p)}))}
+    if(!root.__apIn){root.__apIn=1;['input','change'].forEach(t=>root.addEventListener(t,e=>{const p=e.target.closest&&e.target.closest('.authp');if(p)apLabel(p);const q=e.target.closest&&e.target.closest('.inscp');if(q)ipLabel(q)}))}
     if(window.ResizeObserver){const RO=root.__bbRO||(root.__bbRO=new ResizeObserver(es=>es.forEach(e=>bbFit(e.target))));root.querySelectorAll('.bbrow.ionly').forEach(r=>RO.observe(r));const RL=root.__lsRO||(root.__lsRO=new ResizeObserver(es=>es.forEach(e=>lastSep(e.target))));root.querySelectorAll('.bring .lsep').forEach(x=>RL.observe(x.closest('.bring')))}
     requestAnimationFrame(()=>root.querySelectorAll('.sj-when,.card:not(.fold) .card-head .when,.card.fold.demi .card-head .when,.card-head .pj-from').forEach(w=>{
       w.style.fontSize='';w.classList.remove('noa','nowd','now');const base=parseFloat(getComputedStyle(w).fontSize)||14;
@@ -3302,6 +3331,14 @@ function mountPublic(root,data,opts){
     const ci=e.target.closest('.days .cal-ico');
     if(ci&&((st.settings||{}).info||{}).dayByDay&&ci.closest('section.day[id^="j-"]')){dvToggle(ci.closest('section.day'));return}
     if(ci){const sec=ci.closest('section.day');if(sec){const cs=[...sec.querySelectorAll('.card:not(.nofold)')];const anyF=cs.some(c=>c.classList.contains('fold'));cs.filter(c=>c.classList.contains('fold')===anyF).forEach(toggleFold)}return}
+    const ipn=e.target.closest('.inscp');if(ipn){e.stopPropagation();if(e.target.closest('a[href]'))return;
+      const tg=e.target.closest('.ip-tg');if(tg){const f=ipn.querySelector('.ip-f'),o=f.hidden;f.hidden=!o;tg.setAttribute('aria-expanded',o);tg.classList.toggle('on',o);ipLabel(ipn);return}
+      const go=e.target.closest('.ip-go');if(go&&!go.disabled){const d=ipRead(ipn),c=((st.settings||{}).info||{}).contact||{},to=String(c.email||'').trim(),cd=ipn.closest('.card'),reg=ACTS_REG[cd&&cd.dataset.aid]||{},a=reg.a||{};
+        const hh=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));return m?(+m[1])+'h'+(m[2]==='00'?'':m[2]):''},tm=a.timing||{},t0=hh(tm.start),t1=hh(tm.end),hrs=t0&&t1?'de '+t0+' à '+t1:t0?'à partir de '+t0:t1?'jusqu\'à '+t1:'';
+        const dt=reg.date?'le '+fmtLong(reg.date).toLowerCase()+' '+parse(reg.date).getFullYear():'';
+        const body='Je souhaite être contacté pour une inscription.\n'+[d.tel&&'Par téléphone : '+d.tel,d.mail&&'Par mail : '+d.mail].filter(Boolean).join('\n')+(ipn.querySelector('.ip-acc').checked?'\n\n☑ J\'ai déjà un compte sur l\'espace famille':'')+'\n\nActivité demandée : '+noEmo(a.title||'activité').trim()+(dt||hrs?'\n'+[dt,hrs].filter(Boolean).join(', '):'');
+        location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(IP_SUB)+'&body='+encodeURIComponent(body)}
+      return}
     const apn=e.target.closest('.authp');if(apn){e.stopPropagation();
       if(e.target.closest('.ap-add')){const r=apPartRow('');apn.querySelector('.ap-parts').appendChild(r);r.firstChild.focus();return}
       const rm=e.target.closest('.ap-rm');if(rm){rm.parentElement.remove();return}
@@ -3332,6 +3369,17 @@ function mountPublic(root,data,opts){
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
     if(e.target.closest('.card a[href]'))return;
+    {const ia=e.target.closest('.insc-ask');if(ia){e.stopPropagation();const p=ia.closest('p.bring');if(!p)return;let pn=p.nextElementSibling&&p.nextElementSibling.classList.contains('inscp')?p.nextElementSibling:null;
+      if(pn){pn.remove();ia.setAttribute('aria-expanded','false');ia.classList.remove('on');return}
+      const c=((st.settings||{}).info||{}).contact||{},tel=String(c.phone||'').trim(),ml=String(c.email||'').trim();
+      pn=document.createElement('div');pn.className='inscp';
+      const IC_TEL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',IC_ML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+      pn.innerHTML=`<div class="ip-box"><p class="ip-t">Pour une nouvelle inscription, contactez l'équipe :</p>${tel?`<a class="ip-l" href="tel:${esc(tel.replace(/[^+\d]/g,''))}">${IC_TEL}${esc(tel)}</a>`:''}${ml?`<a class="ip-l" href="mailto:${esc(ml)}?subject=${encodeURIComponent(IP_SUB)}">${IC_ML}${esc(ml)}</a>`:''}${ml?`<button type="button" class="ip-tg" aria-expanded="false">Je souhaite être contacté${CHEV_SVG}</button>
+        <div class="ip-f" hidden><form class="ip-ff" autocomplete="on" onsubmit="return false"><input class="ip-in ip-tel" data-k="tel" name="tel" type="tel" inputmode="tel" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone" autocomplete="tel"><input class="ip-in ip-ml" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" aria-label="Adresse mail" autocomplete="email"></form>
+        <label class="ip-chk ip-pf"><input type="checkbox" class="ip-acc"> J'ai déjà un compte sur l'espace famille</label>
+        <div class="ip-btns"><button type="button" class="ip-go" disabled><span class="ip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>envoyer</button></div></div>`:''}</div>`;
+      {let d=null;try{d=JSON.parse(localStorage.getItem(AP_LS)||'null')}catch(e){}if(d){const sv=(k,v)=>{const e=pn.querySelector('[data-k="'+k+'"]');if(e&&v)e.value=v};sv('tel',d.urg);sv('mail',d.mail)}}
+      p.after(pn);ia.setAttribute('aria-expanded','true');ia.classList.add('on');return}}
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
       if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer l'autorisation vide";apFill(pn);apLabel(pn);return}
       if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
@@ -3655,7 +3703,7 @@ function mountPublic(root,data,opts){
       const copy=()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(()=>toast('Lien du '+lab+' copié'),()=>toast(url));else toast(url)};
       if(navigator.share)navigator.share({url}).catch(e=>{if(!e||e.name!=='AbortError')copy()});else copy()};
     let lpC=null;const lpOff=()=>{if(lpC)lpC.classList.remove('lpon');lpC=null};
-    root.addEventListener('pointerdown',e=>{const c=e.target.closest('.days .card');if(!c||e.button>0||e.target.closest('.authp'))return;lpP={x:e.clientX,y:e.clientY};clearTimeout(lpT);lpOff();
+    root.addEventListener('pointerdown',e=>{const c=e.target.closest('.days .card');if(!c||e.button>0||e.target.closest('.authp,.inscp'))return;lpP={x:e.clientX,y:e.clientY};clearTimeout(lpT);lpOff();
       // appui long : retour visuel, puis partage au relâchement (le navigateur n'autorise le partage que sur un geste terminé)
       lpT=setTimeout(()=>{lpT=null;lpC=c;c.classList.add('lpon');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}},520)},true);
     root.addEventListener('pointermove',e=>{if(!lpP)return;if(Math.abs(e.clientX-lpP.x)+Math.abs(e.clientY-lpP.y)>10){clearTimeout(lpT);lpT=null;lpOff()}},true);
@@ -4158,7 +4206,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.10';
+const APP_VERSION='v261207.11';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
