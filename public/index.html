@@ -2984,7 +2984,7 @@ function mountPublic(root,data,opts){
     let pd=null;m.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY}});
     m.addEventListener('pointerup',e=>{e.stopPropagation();const tap=pd&&Math.abs(e.clientX-pd.x)<10&&Math.abs(e.clientY-pd.y)<10;pd=null;if(tap&&(e.target.closest('.lg-x')||!e.target.closest('.mc-p')))close()});
     m.addEventListener('click',e=>{e.stopPropagation();const q=e.target.closest('.inscp');if(q){ipHandle(e,q);return}if(e.target.closest('.lg-x')||!e.target.closest('.mc-p'))close()});
-    m.addEventListener('input',()=>ipLabel(pn));
+    ['input','change'].forEach(t=>m.addEventListener(t,()=>ipLabel(pn)));setTimeout(()=>ipLabel(pn),700);
     requestAnimationFrame(()=>m.classList.add('on'))}
   function legalOpen(at){const tl=x=>String(x||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).join('\n'),info=(st.settings||{}).info||{},g=info.legal||{},c=info.contact||{},v=(x,d)=>(x&&String(x).trim())?nlb(String(x).trim()):d,miss='<i>à compléter dans les paramètres</i>';
     const fu=RESA_URL||RESA_DEF;
@@ -3427,7 +3427,7 @@ function mountPublic(root,data,opts){
     {const ia=e.target.closest('.insc-ask');if(ia){e.stopPropagation();const p=ia.closest('p.bring');if(!p)return;let pn=p.nextElementSibling&&p.nextElementSibling.classList.contains('inscp')?p.nextElementSibling:null;
       if(pn){pn.remove();ia.setAttribute('aria-expanded','false');ia.classList.remove('on');return}
       pn=document.createElement('div');pn.className='inscp';pn.innerHTML=ipHTML(false);
-      ipFill(pn);
+      ipFill(pn);ipLabel(pn);setTimeout(()=>ipLabel(pn),700);
       p.after(pn);ia.setAttribute('aria-expanded','true');ia.classList.add('on');return}}
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
       if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer l'autorisation vide";apFill(pn);apLabel(pn);return}
@@ -4259,7 +4259,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.17';
+const APP_VERSION='v261207.18';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
