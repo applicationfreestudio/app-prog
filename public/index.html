@@ -1435,12 +1435,12 @@ a.fs-btn.insc-ext{text-decoration:none}
 .ejmc,.ejmc *,.pub-head .dvdate,.pub-head .dvdate *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .ejmc{position:fixed;inset:0;z-index:60;background:rgba(20,19,23,0);transition:background .16s}
 .ejmc.on{background:rgba(20,19,23,.18)}
-.ejlg .lg-p{top:50%!important;left:50%!important;width:min(380px,calc(100vw - 24px));max-height:min(78vh,640px);overflow-y:auto;padding:16px 18px 14px!important;transform:translate(-50%,-48%) scale(.98)!important;font:400 13.5px/1.45 var(--pf,system-ui);color:#3e3b44}
+.ejlg .lg-p{top:50%!important;left:50%!important;width:min(380px,calc(100vw - 24px));max-height:min(78vh,640px);overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:16px 18px 14px!important;transform:translate(-50%,-48%) scale(.98)!important;font:400 13.5px/1.45 var(--pf,system-ui);color:#3e3b44}
 .ejlg.on .lg-p{transform:translate(-50%,-50%)!important}
 .lg-p h3{font:700 15px var(--pf,system-ui);color:var(--caln,#700000);margin:14px 0 6px}.lg-p h3:first-of-type{margin-top:0}
 .lg-p p{margin:0 0 8px}.lg-p b{font-weight:600;color:#141317}.lg-p a{color:var(--caln,#700000);font-weight:600}
 .lg-x{position:sticky;top:-4px;float:right;margin:-6px -8px 0 6px;width:32px;height:32px;border:0;border-radius:50%;background:#F1EEEA;font:400 22px/1 var(--pf,system-ui);color:#5d5864;cursor:pointer}
-.contact .ctlg button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.contact .ctlg button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:none;cursor:pointer;text-align:left}
 .ejmc .mc-p{position:absolute;top:inherit;left:12px;width:min(340px,calc(100vw - 24px));background:#fff;border-radius:16px;box-shadow:0 18px 40px -14px rgba(20,19,23,.45),0 0 0 1px rgba(20,19,23,.06);padding:12px 12px 10px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:20px 0;transition:opacity .16s,transform .16s;touch-action:pan-y;overflow:hidden}
 .ejmc{top:0!important}.ejmc .mc-p{top:var(--mct,96px);left:var(--mcl,12px)}
 .ejmc.on .mc-p{opacity:1;transform:none}
@@ -2864,7 +2864,7 @@ function mountPublic(root,data,opts){
     if(c.email)L.push(`<li>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`);
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
     if(c.text)L.push(`<li class="ctx">${nlb(c.text)}</li>`);
-    L.push(`<li class="ctlg">${ic('<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>')}<button type="button" data-legal>mentions légales, confidentialité et cookies</button></li>`);
+    L.push(`<li class="ctlg">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>')}<button type="button" data-legal>mentions légales, confidentialité et cookies</button></li>`);
     return `<section class="contact"><b class="cn">${esc(c.name||info.name||'Espace jeunes')}</b><ul>${L.join('')}</ul></section>`}
   // fenêtre « mentions légales, confidentialité et cookies » (même style que le calendrier en fenêtre)
   function legalOpen(){const info=(st.settings||{}).info||{},g=info.legal||{},c=info.contact||{},v=(x,d)=>(x&&String(x).trim())?nlb(String(x).trim()):d,miss='<i>à compléter dans les paramètres</i>';
@@ -2882,7 +2882,11 @@ function mountPublic(root,data,opts){
       <p>${v(g.a11y,nlb(LEGAL_A11Y))}</p></div>`;
     (root.querySelector('.pub')||root).appendChild(m);
     const close=()=>{m.classList.remove('on');setTimeout(()=>m.remove(),160)};
-    m.addEventListener('click',e=>{if(e.target.closest('.lg-x')||!e.target.closest('.mc-p'))close()});
+    // la fenêtre garde ses gestes pour elle (défilement du texte) ; fermeture au relâchement, même si un clic est absorbé ailleurs
+    ['touchstart','touchmove','pointerdown','pointermove','wheel'].forEach(t=>m.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+    let pd=null;m.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY}});
+    m.addEventListener('pointerup',e=>{e.stopPropagation();const tap=pd&&Math.abs(e.clientX-pd.x)<10&&Math.abs(e.clientY-pd.y)<10;pd=null;if(tap&&(e.target.closest('.lg-x')||!e.target.closest('.mc-p')))close()});
+    m.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.lg-x')||!e.target.closest('.mc-p'))close()});
     requestAnimationFrame(()=>m.classList.add('on'))}
   // ---------- page « mes envies » : thème personnel (sur cet appareil) ----------
   const MYTH_LS='ej-mytheme',MYBG_LS='ej-mybg',DUOS=[['#7B1FA2','#00897B'],['#1565C0','#E65100'],['#C2185B','#283593'],['#2E7D32','#6D4C41'],['#EF6C00','#37474F'],['#00838F','#AD1457'],['#141317','#C9A227'],['#D84315','#1B5E20'],['#5E35B1','#F9A825'],['#0277BD','#C62828'],['#6A1B9A','#558B2F']];
@@ -4116,7 +4120,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.2';
+const APP_VERSION='v261207.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
