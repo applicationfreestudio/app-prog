@@ -648,6 +648,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .card-info .badges+.bring,.card-info .badges+.about{margin-top:12px}
 .pj-from{display:block;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px}
 .card.zoomed .pj-from{font-size:15px}
+.about .abl{display:flex;gap:7px;text-align:left}.about .abl>i{font-style:normal;flex:0 0 auto;color:var(--caln,#700000)}.about .abl>span{flex:1 1 auto;min-width:0}
 .about{margin:8px 0 0;font-size:14px;line-height:1.5;color:#3E3B44}
 .card-info .about{margin-left:-72px}
 @media (max-width:430px){.card-info .about{margin-left:-64px}}
@@ -780,6 +781,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .zwrap{gap:8px!important}.zwrap>*{margin-top:0!important;margin-bottom:0!important}
 /* même espace (8 px) entre un cartouche et la carte, qu'il s'agisse de l'info du jour, de la fermeture ou de « complet » */
 .cards>.cpre{margin-bottom:-4px!important}
+.acts>.csep{flex:0 0 auto;align-self:center;width:1px;height:10px;margin:-2px auto;background:#d9d5dc}
 .acts>.dnote+.cards,.acts>.dnote+.slot{margin-top:-4px!important}
 .zwrap .ztop{margin:0;opacity:0;transform:scale(.92);transition:transform .22s cubic-bezier(.2,.9,.3,1.15),opacity .18s}
 .zoom-bg.on .zwrap .ztop{opacity:1;transform:none}
@@ -2584,6 +2586,8 @@ const DN_WARN=`<svg class="warn" viewBox="0 0 24 24" width="22" height="22" aria
 const lc1=t=>{t=String(t||'').trim();return t.charAt(0).toLowerCase()+t.slice(1)};
 const AUTH_RE=/autorisation\s+parentale/i;
 // texte sur plusieurs lignes : une ligne vide ne compte que pour une demi-ligne
+// description : une ligne qui commence par un tiret devient une ligne à puce (les tirets dans les mots, « pré-ados », restent)
+function aboutHTML(t){return String(t).split('\n').map(l=>{const m=/^[ \t]*[-–—][ \t]*(\S.*)$/.exec(l);return m?'\u0001'+esc(m[1])+'\u0002':l}).join('\n').replace(/[^\u0001\u0002]+/g,x=>nlb(x).replace(/^<br>|<br>$/g,'')).replace(/\u0001/g,'<span class="abl"><i aria-hidden="true">•</i><span>').replace(/\u0002/g,'</span></span>')}
 function nlb(t){return esc(t).replace(/\n[ \t]*(\n[ \t]*)+/g,'<span class="pgap"></span>').replace(/\n/g,'<br>')}
 // lien externe d'une carte : http(s) uniquement, « https:// » ajouté s'il manque
 // catégories + « à prévoir » réduit au bouton inscription : si la ligne ne tient pas, on retire « 📣 à prévoir : » pour tenir sur une ligne
@@ -2711,7 +2715,7 @@ function cardHTML(a,opts){
       const body=n>1?parts.slice(0,-1).map((x,i)=>i<n-2?x+(isL(x)?' ':', '):x).join('')+`<span class="lsep"${isL(parts[n-2])?' data-nc="1"':''}> et </span><span class="lst">${parts[n-1]}</span>`:parts[0];
       return `<p class="bring${jc(it0.join(', '))}"${!au&&it0.every(isB)?' data-io="1"':''}><span class="em">${it0.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${body}</span></p>`+(btn?authPanel(a.id||''):'')})()])
 
-    +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${nlb(String(a.about).trim())}</p>`:'')
+    +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${aboutHTML(String(a.about).trim())}</p>`:'')
     +((a.gallery||[]).length&&!opts.noAssets&&!opts.noAuthBtn?`<div class="gal">${a.gallery.map(id=>`<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt="" loading="lazy">`).join('')}</div>`:'')
 ;
   // bouton « Lien » (même gabarit que le bouton PDF) : calé à droite sur la dernière ligne de la carte s'il y a la place, sinon juste en dessous
@@ -2841,9 +2845,13 @@ function dayHTML(day,settings,opts){
   if(opts&&opts.statusOf)r+=`<div class="stl">${opts.statusOf(day.date)}</div>`;
   if(day.note)r+=`<div class="dnote">${DN_WARN}<span>${esc(String(day.note).trim())}</span></div>`;
   // journée fermée : seules les cartes « établissement fermé pendant l'activité » restent affichées
-  const slots=day.closed?(day.slots||[]).map(x=>Object.assign({},x,{acts:(x.acts||[]).filter(a=>a.closedDuring)})):(day.slots||[]);
-  const hasCl=!!day.closed&&slots.some(x=>x.acts.length);
-  const total=slots.reduce((n,s)=>n+(s.acts||[]).length,0);
+  const slots0=day.closed?(day.slots||[]).map(x=>Object.assign({},x,{acts:(x.acts||[]).filter(a=>a.closedDuring)})):(day.slots||[]);
+  // cartes sans horaire : en premier dans la journée ; celles sans horaire ni date tout en haut, séparées des autres par un petit trait vertical
+  const noT=a=>{const t=a.timing||{};return !t.start&&!t.end},bare=a=>noT(a)&&spanOf(a)==='none';
+  const topBare=[],topNoT=[];slots0.forEach(x=>(x.acts||[]).forEach(a=>{if(bare(a))topBare.push(a);else if(noT(a)&&!(spanOf(a)==='multi'&&a.endDate>day.date))topNoT.push(a)}));
+  const slots=slots0.map(x=>Object.assign({},x,{acts:(x.acts||[]).filter(a=>!topBare.includes(a)&&!topNoT.includes(a))}));
+  const hasCl=!!day.closed&&slots0.some(x=>x.acts.length);
+  const total=slots0.reduce((n,s)=>n+(s.acts||[]).length,0);
   const dayHasActs=(day.slots||[]).some(x=>(x.acts||[]).length);
   const imgSlot=x=>!dayHasActs&&(x.visual||x.asset)&&(x.start||x.end)&&!day.closed;
   const lblSlot=x=>!dayHasActs&&!(x.visual||x.asset)&&(x.start||x.end)&&(x.label||'').trim()&&!day.closed;
@@ -2859,6 +2867,10 @@ function dayHTML(day,settings,opts){
   blocks.sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:x.e<y.e?-1:x.e>y.e?1:x.n-y.n);
   const hasFree=blocks.some(b=>b.free);
   const multi=slots.filter(x=>!x.free&&((x.acts||[]).length||imgSlot(x)||lblSlot(x))).length+(hasFree?1:0)>1;
+  {const C=L=>`<div class="cards">${L.map(a=>cardHTML(a,Object.assign({},opts,{date:day.date}))).join('')}</div>`;
+    if(topBare.length)r+=C(topBare).replace('class="cards"','class="cards cbare"');
+    if(topBare.length&&(topNoT.length||blocks.some(b=>b.free||(b.s.acts||[]).length||imgSlot(b.s)||lblSlot(b.s))))r+='<div class="csep" aria-hidden="true"></div>';
+    if(topNoT.length)r+=C(topNoT)}
   let freeRun=[];const flush=()=>{if(freeRun.length)r+=`<div class="cards">${freeRun.map(a=>cardHTML(a,Object.assign({},opts,{date:day.date}))).join('')}</div>`;freeRun=[]};
   blocks.forEach(b=>{if(b.free){freeRun.push(b.free);return}flush();const s=b.s;
     if(lblSlot(s)){r+=`<div class="lblcard fbar">${s.visual||s.asset?`<span class="fbi">${actImage({visual:s.visual,asset:s.asset},opts)}</span>`:''}<span class="fbt"><b>${esc(cap(lc1(s.label)))}</b></span></div>`;return}
@@ -4247,7 +4259,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.16';
+const APP_VERSION='v261207.17';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
