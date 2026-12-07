@@ -2566,8 +2566,8 @@ const AP_LS='ej-auth-form';
 const RESA_DEF='https://espacefamille.aiga.fr/index.html?dossier=11696191';window.EJ_RESA_DEF=RESA_DEF;
 const MAIL_RESA_DEF='La réservation est définitive quand celle-ci a été réglée sur le portail famille.';
 const LEGAL_HOST='Cloudflare, Inc.\n101 Townsend Street, San Francisco, CA 94107, États-Unis\n+1 888 993 5273';
-const LEGAL_PRIV="Les inscriptions et les réservations, avec les données personnelles qu'elles contiennent, sont gérées sur le portail famille. Consulte ses conditions et sa politique de confidentialité :";
-const LEGAL_COOK="Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience. Il garde seulement sur ton appareil tes réglages (thème, image de fond, choix des notifications, autorisation parentale pré-remplie) : ils ne sont envoyés nulle part. Si tu t'abonnes aux notifications, ton appareil est enregistré de façon anonyme ; tu peux te désabonner à tout moment.";
+const LEGAL_PRIV="Les inscriptions et les réservations, ainsi que les données personnelles qu'elles contiennent, sont gérées sur le portail famille, dont les conditions d'utilisation et la politique de confidentialité sont consultables ici :";
+const LEGAL_COOK="Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience. Les réglages d'affichage, les choix de notifications et l'autorisation parentale pré-remplie sont conservés uniquement sur l'appareil utilisé et ne sont transmis à aucun serveur. L'abonnement aux notifications est enregistré de façon anonyme et peut être arrêté à tout moment.";
 const LEGAL_A11Y="Ce site est non conforme au référentiel général d'amélioration de l'accessibilité (RGAA) : aucun audit n'a été réalisé à ce jour.";
 window.EJ_LEGAL={host:LEGAL_HOST,priv:LEGAL_PRIV,cook:LEGAL_COOK,a11y:LEGAL_A11Y};
 window.EJ_MAIL_RESA_DEF=MAIL_RESA_DEF;
@@ -2867,12 +2867,12 @@ function mountPublic(root,data,opts){
     L.push(`<li class="ctlg">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>')}<button type="button" data-legal>mentions légales, confidentialité et cookies</button></li>`);
     return `<section class="contact"><b class="cn">${esc(c.name||info.name||'Espace jeunes')}</b><ul>${L.join('')}</ul></section>`}
   // fenêtre « mentions légales, confidentialité et cookies » (même style que le calendrier en fenêtre)
-  function legalOpen(){const info=(st.settings||{}).info||{},g=info.legal||{},c=info.contact||{},v=(x,d)=>(x&&String(x).trim())?nlb(String(x).trim()):d,miss='<i>à compléter dans les paramètres</i>';
+  function legalOpen(){const tl=x=>String(x||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).join('\n'),info=(st.settings||{}).info||{},g=info.legal||{},c=info.contact||{},v=(x,d)=>(x&&String(x).trim())?nlb(String(x).trim()):d,miss='<i>à compléter dans les paramètres</i>';
     const fu=RESA_URL||RESA_DEF;
     const m=document.createElement('div');m.className='ejmc ejlg';m.innerHTML=`<div class="mc-p lg-p" role="dialog" aria-label="Mentions légales, confidentialité et cookies"><button type="button" class="lg-x" aria-label="Fermer">×</button>
       <h3>Mentions légales</h3>
-      <p><b>Éditeur</b><br>${v(g.ed,miss)}${g.edAddr?'<br>'+nlb(g.edAddr):''}${g.edTel?'<br>'+esc(g.edTel):''}</p>
-      <p><b>${esc((g.dirLabel||'').trim()||'Directeur de la publication')}</b><br>${v(g.dir,miss)}</p>
+      <p><b>Éditeur</b><br>${v(g.ed,miss)}${tl(g.edAddr)?'<br>'+nlb(tl(g.edAddr)):''}${tl(g.edTel)?'<br>'+esc(tl(g.edTel)):''}${tl(g.edWeb)?`<br><a href="${esc(/^https?:/.test(tl(g.edWeb))?tl(g.edWeb):'https://'+tl(g.edWeb))}" target="_blank" rel="noopener noreferrer">${esc(tl(g.edWeb).replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:''}</p>
+      <p><b>${esc((g.dirLabel||'').trim()||'Directeur de la publication')}</b><br>${tl(g.dir)?nlb(tl(g.dir)):miss}${tl(g.dirMail)?`<br><a href="mailto:${esc(tl(g.dirMail))}">${esc(tl(g.dirMail))}</a>`:''}</p>
       <p><b>Hébergeur</b><br>${v(g.host,nlb(LEGAL_HOST))}</p>
       <h3>Données personnelles</h3>
       <p>${v(g.privacy,nlb(LEGAL_PRIV))}${fu?`<br><a href="${esc(fu)}" target="_blank" rel="noopener noreferrer">portail famille</a>`:''}</p>
@@ -4120,7 +4120,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.3';
+const APP_VERSION='v261207.4';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -5390,8 +5390,8 @@ function renderSettings(main){ensureAppIcons();
       <button class="btn sm" id="agadd">＋ Catégorie</button>`,(st.info.ages||[]).length+' catégorie(s)')}
     ${(()=>{const g=st.info.legal||{},D=window.EJ_LEGAL,f=(k,l,ph,ta)=>`<label class="fld"><span>${l}</span>${ta?`<textarea class="in" data-lg="${k}" rows="${ta}" placeholder="${esc(ph)}">${esc(g[k]||'')}</textarea>`:`<input class="in" data-lg="${k}" placeholder="${esc(ph)}" value="${esc(g[k]||'')}">`}</label>`;
       return fold('legal','Mentions légales et accessibilité',`<p class="hint">Affiché sur l'accueil (lien « mentions légales, confidentialité et cookies » en bas du cartouche contact). Un champ vide reprend le texte grisé.</p>
-      <h4 class="tsh">Éditeur</h4>${f('ed','Nom de l\'éditeur','ex. Communauté de communes du Val de Cher Controis')}${f('edAddr','Adresse','adresse du siège',2)}${f('edTel','Téléphone','numéro de téléphone')}
-      <h4 class="tsh">Publication</h4>${f('dirLabel','Intitulé','Directeur de la publication')}${f('dir','Nom','nom et fonction, ex. le président')}
+      <h4 class="tsh">Éditeur</h4>${f('ed','Nom de l\'éditeur','ex. Communauté de communes du Val de Cher Controis')}${f('edAddr','Adresse','adresse du siège',2)}${f('edTel','Téléphone','numéro de téléphone')}${f('edWeb','Site internet','ex. www.val2c.fr')}
+      <h4 class="tsh">Publication</h4>${f('dirLabel','Intitulé','Directeur de la publication')}${f('dir','Nom (plusieurs lignes possibles)','nom et fonction, ex. le président',2)}${f('dirMail','Adresse mail','ex. contact@…')}
       <h4 class="tsh">Hébergeur</h4>${f('host','Hébergeur',D.host,3)}
       <h4 class="tsh">Données personnelles</h4>${f('privacy','Texte (suivi du lien vers le portail famille réglé dans Inscription et réservation)',D.priv,3)}
       <h4 class="tsh">Cookies</h4>${f('cookies','Texte',D.cook,4)}
