@@ -1661,7 +1661,13 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .dnote.cnote,.pub .dnote.cnote,.pub.rel .dnote.cnote{border:0!important;box-shadow:inset 0 0 0 1.5px var(--shn,#065e00)!important;background:var(--cream,#F5F4F1)!important;color:var(--shn,#065e00)!important;font-size:12px!important;font-weight:400!important;letter-spacing:.02em!important;padding:0 14px!important;border-radius:14px!important}
 .ctop .ctfull,.pub .ctop .ctfull,.pub.rel .ctop .ctfull{height:24px!important;padding:0 14px!important;border-radius:14px!important;background:#E0262F!important;color:#fff!important;font:400 12px/1 var(--pf,'Poppins'),sans-serif!important;letter-spacing:.02em!important;text-shadow:none!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important}
 .cpre:has(+.card.hl) .dnote::after,.acts>.dnote::after{border-radius:inherit!important}
-.pub .cpre:has(+.card.hl) .dnote.cnote,.pub.rel .cpre:has(+.card.hl) .dnote.cnote{box-shadow:none!important}
+.pub .cpre:has(+.card.hl) .dnote.cnote,.pub.rel .cpre:has(+.card.hl) .dnote.cnote,.pub .acts>.dnote.dnote.cnote{box-shadow:inset 0 0 0 1.5px var(--shn,#065e00)!important}
+/* pas de contour dégradé (carte mise en évidence) : même cartouche que dans le déroulé */
+.dnote.dnote::after{display:none!important}
+.pub .cpre:has(+.card.hl) .dnote:not(.cnote),.pub .acts>.dnote:not(.cnote),.zwrap .dnote:not(.cnote){border-color:var(--caln,#700000)!important}
+/* centrés : seuls, côte à côte avec « complet », et en carte agrandie */
+.cpre>.dnote,.acts>.dnote{align-self:center!important}
+.zwrap>.dnote.ztop,.zwrap>.dnote,.zwrap>.cpre{align-self:center!important}
 .zwrap .dnote.dnote.dnote,.pub .zwrap .dnote,.pub.rel .zwrap .dnote,.pub .zwrap .dnote.cnote,.pub.rel .zwrap .dnote.cnote{background:var(--paper,#fff)!important} /* carte agrandie : cartouches sur le fond de la carte */
 </style>
 
@@ -4283,7 +4289,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.22';
+const APP_VERSION='v261207.23';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
