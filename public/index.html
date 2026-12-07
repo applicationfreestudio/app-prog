@@ -2621,7 +2621,8 @@ const lc1=t=>{t=String(t||'').trim();return t.charAt(0).toLowerCase()+t.slice(1)
 const AUTH_RE=/autorisation\s+parentale/i;
 // texte sur plusieurs lignes : une ligne vide ne compte que pour une demi-ligne
 // description : une ligne qui commence par un tiret devient une ligne à puce (les tirets dans les mots, « pré-ados », restent)
-function aboutHTML(t){return String(t).split('\n').map(l=>{const m=/^[ \t]*[-–—][ \t]*(\S.*)$/.exec(l);return m?'\u0001'+esc(m[1])+'\u0002':l}).join('\n').replace(/[^\u0001\u0002]+/g,x=>nlb(x).replace(/^<br>|<br>$/g,'')).replace(/\u0001/g,'<span class="abl"><i aria-hidden="true">•</i><span>').replace(/\u0002/g,'</span></span>')}
+function aboutHTML(t){const out=[];let buf=[];const fl=()=>{if(buf.length){const gap=out.length&&!String(buf[0]).trim(),h=nlb(buf.join('\n').replace(/^\s*\n|\n\s*$/g,'')).replace(/^(<br>)+|(<br>)+$/g,'');if(gap)out.push('<span class="pgap"></span>');if(h.trim())out.push(h);buf=[]}};
+  String(t).split('\n').forEach(l=>{const m=/^[ \t]*[-–—][ \t]*(\S.*)$/.exec(l);if(m){fl();out.push('<span class="abl"><i aria-hidden="true">•</i><span>'+esc(m[1])+'</span></span>')}else buf.push(l)});fl();return out.join('')}
 function nlb(t){return esc(t).replace(/\n[ \t]*(\n[ \t]*)+/g,'<span class="pgap"></span>').replace(/\n/g,'<br>')}
 // lien externe d'une carte : http(s) uniquement, « https:// » ajouté s'il manque
 // catégories + « à prévoir » réduit au bouton inscription : si la ligne ne tient pas, on retire « 📣 à prévoir : » pour tenir sur une ligne
@@ -4293,7 +4294,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.28';
+const APP_VERSION='v261207.29';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
