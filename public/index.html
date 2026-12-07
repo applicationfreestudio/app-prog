@@ -1653,6 +1653,16 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 /* v261129.15 : textes d'information des cartes justifiés (la dernière ligne et les lignes avant un saut de ligne restent à gauche) */
 .card :is(.about,.bring>span,.imp>span,.night-foot,.sj-where,.card-head>.desc){text-align:justify!important;text-align-last:left!important;-webkit-hyphens:manual!important;hyphens:manual!important}
 .card.isfull.hl{background:linear-gradient(#fff,#fff) padding-box,#E0262F border-box!important;box-shadow:0 10px 26px -12px rgba(224,38,47,.45)!important}
+
+/* v261207.22 : cartouches dans le style du déroulé — info importante (jour ou carte) comme le cartouche « vacances » mais transparent ;
+   établissement fermé comme le cartouche de fermeture ; « complet » au même format, plein rouge, texte blanc ; sans icône */
+.dnote .warn{display:none!important}
+.dnote,.pub.rel .dnote,.pub .dnote{height:24px!important;padding:0 12px!important;gap:0!important;border-radius:999px!important;border:1.5px solid var(--caln,#700000)!important;background:transparent!important;color:var(--caln,#700000)!important;font-size:13px!important;font-weight:600!important;letter-spacing:0!important;box-shadow:none!important}
+.dnote.cnote,.pub .dnote.cnote,.pub.rel .dnote.cnote{border:0!important;box-shadow:inset 0 0 0 1.5px var(--shn,#065e00)!important;background:var(--cream,#F5F4F1)!important;color:var(--shn,#065e00)!important;font-size:12px!important;font-weight:400!important;letter-spacing:.02em!important;padding:0 14px!important;border-radius:14px!important}
+.ctop .ctfull,.pub .ctop .ctfull,.pub.rel .ctop .ctfull{height:24px!important;padding:0 14px!important;border-radius:14px!important;background:#E0262F!important;color:#fff!important;font:400 12px/1 var(--pf,'Poppins'),sans-serif!important;letter-spacing:.02em!important;text-shadow:none!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important}
+.cpre:has(+.card.hl) .dnote::after,.acts>.dnote::after{border-radius:inherit!important}
+.pub .cpre:has(+.card.hl) .dnote.cnote,.pub.rel .cpre:has(+.card.hl) .dnote.cnote{box-shadow:none!important}
+.zwrap .dnote.dnote.dnote,.pub .zwrap .dnote,.pub.rel .zwrap .dnote,.pub .zwrap .dnote.cnote,.pub.rel .zwrap .dnote.cnote{background:var(--paper,#fff)!important} /* carte agrandie : cartouches sur le fond de la carte */
 </style>
 
 <style>
@@ -2746,7 +2756,7 @@ function cardHTML(a,opts){
   // carte complète : jamais déployée automatiquement (ni « toujours déployée », ni déploiement automatique) — on la déploie à la main
   if(a.full&&(a.alwaysOpen||a.autoUnfold))a=Object.assign({},a,{alwaysOpen:false,autoUnfold:false});
   const fk=(a.id||a.title||'')+'|'+(opts.date||''),fold=!opts.nofold&&!a.alwaysOpen&&(UNFOLD_ALL&&!a.full?CLOSED_CARDS.has(fk):!OPEN_CARDS.has(fk));
-  const ctop=a.full?`<div class="ctop">${''}${a.full?`<span class="ctfull">${esc(LBL.full).toUpperCase()}</span>`:''}</div>`:'';
+  const ctop=a.full?`<div class="ctop">${''}${a.full?`<span class="ctfull">${esc(LBL.full)}</span>`:''}</div>`:'';
   const inote=String(a.important||'').trim()?`<div class="dnote inote">${DN_WARN}<span>${esc(String(a.important).trim())}</span></div>`:'';
   const cnote=a.closedDuring&&LBL.closed?`<div class="dnote cnote">${DN_WARN}<span>${esc(String(LBL.closed).trim())}</span></div>`:'';
   // cartouches au-dessus de la carte, regroupés ; le dernier partage la ligne de « complet » (qui reste entier)
@@ -4273,7 +4283,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.21';
+const APP_VERSION='v261207.22';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
