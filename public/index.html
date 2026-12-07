@@ -1564,11 +1564,16 @@ a.fs-btn.insc-ext{text-decoration:none}
 .inscp .ip-tel,.inscp .ip-ml{padding-left:33px}
 .inscp .ip-tel{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E") no-repeat 10px 50%/15px 15px}
 .inscp .ip-ml{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E") no-repeat 10px 50%/15px 15px}
-.inscp .ip-tg{display:flex;align-items:center;gap:6px;width:100%;margin:9px 0 0;padding:9px 0 0 2px;border:0;border-top:1px solid #E6E1E8;background:none;font:600 13.5px var(--pf);color:var(--ink);cursor:pointer;text-align:left}
+.inscp .ip-tg{display:flex;align-items:center;gap:6px;width:100%;margin:9px 0 0;padding:9px 0 0 2px;border:0;border-top:1px solid #E6E1E8;background:none;font:500 13px var(--pf);color:#5d5864;cursor:pointer;text-align:left}
 .inscp .ip-tg svg{transition:transform .2s}.inscp .ip-tg.on svg{transform:rotate(90deg)}
-.inscp .ip-pf{color:#9a94a0;transition:color .15s}.inscp .ip-pf:has(input:checked){color:var(--ink)}
-.inscp .ip-pf input:not(:checked){border-color:#BDB6C2}
 .inscp .ip-chk.ip-pf{margin:6px 0 0 2px;padding-top:0;border-top:0;font-weight:400;font-size:13.5px}
+.inscp .ip-keep{display:flex;align-items:center;gap:7px;margin:6px 0 0 2px;line-height:1.25;font-size:13px;color:#5d5864;cursor:pointer}
+.inscp .ip-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;box-sizing:border-box;width:16px!important;height:16px!important;min-height:0!important;padding:0!important;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.inscp .ip-keep input:checked{background:var(--caln,#700000)}
+.inscp .ip-keep input:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.inscp .ip-keep[hidden],.inscp .ip-del[hidden]{display:none!important}
+.inscp .ip-del{display:flex;align-items:center;gap:5px;margin:6px 0 0 2px;padding:0;border:0;background:none;font:500 12.5px var(--pf);color:#5d5864;cursor:pointer}
+.inscp .ip-del span{font-size:16px;line-height:1;color:var(--caln,#700000)}
 .inscp .ip-btns{display:flex;margin:7px 0 0}
 .inscp .ip-go{display:inline-flex;align-items:center;padding:7px 12px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
 .inscp .ip-go:disabled{background:#CFCAD2;cursor:default}
@@ -2621,7 +2626,7 @@ const RESA_DEF='https://espacefamille.aiga.fr/index.html?dossier=11696191';windo
 const MAIL_RESA_DEF='La réservation est définitive quand celle-ci a été réglée sur le portail famille.';
 const LEGAL_HOST='Cloudflare, Inc.\n101 Townsend Street, San Francisco, CA 94107, États-Unis\n+1 888 993 5273';
 const LEGAL_PRIV="Les inscriptions, les réservations, ainsi que les autorisations parentales transmises par mail, avec les données personnelles qu'elles contiennent, sont traitées conformément à la politique de confidentialité du portail famille, consultable ici :";
-const LEGAL_COOK="Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience. Les réglages d'affichage, les choix de notifications et l'autorisation parentale pré-remplie sont conservés uniquement sur l'appareil utilisé et ne sont transmis à aucun serveur. L'abonnement aux notifications est enregistré de façon anonyme et peut être arrêté à tout moment.";
+const LEGAL_COOK="Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience. Les réglages d'affichage, les choix de notifications et l'autorisation parentale pré-remplie et les coordonnées de la demande d'inscription sont conservés uniquement sur l'appareil utilisé et ne sont transmis à aucun serveur. L'abonnement aux notifications est enregistré de façon anonyme et peut être arrêté à tout moment.";
 const LEGAL_A11Y="Ce site est non conforme au référentiel général d'amélioration de l'accessibilité (RGAA) : aucun audit n'a été réalisé à ce jour, cependant, toutes les démarches effectuées sur ce site peuvent être réalisées sur place, auprès de l'équipe.";
 window.EJ_LEGAL={host:LEGAL_HOST,priv:LEGAL_PRIV,cook:LEGAL_COOK,a11y:LEGAL_A11Y};
 window.EJ_MAIL_RESA_DEF=MAIL_RESA_DEF;
@@ -2631,6 +2636,11 @@ function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON
   if(!d)return;const set=(k,v)=>{const e=p.querySelector(`[data-k="${k}"]`);if(e)e.value=v||''};set('sig',d.sig);set('mail',d.mail);set('urg',d.urg);
   const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apSaved(p,true);apLabel(p)}
 const IP_SUB="Nouvelle inscription à l'Espace jeunes de Selles-sur-Cher";
+const IP_LS='ej-insc-form';
+function ipSaved(p,on){const k=p.querySelector('.ip-keep'),d=p.querySelector('.ip-del');if(k)k.hidden=on;if(d)d.hidden=!on}
+function ipFill(p){let d=null,own=false;try{d=JSON.parse(localStorage.getItem(IP_LS)||'null');own=!!d;if(!d){const a=JSON.parse(localStorage.getItem(AP_LS)||'null');if(a)d={tel:a.urg,mail:a.mail}}}catch(e){}
+  if(!d)return;const sv=(k,v)=>{const e=p.querySelector('[data-k="'+k+'"]');if(e&&v)e.value=v};sv('tel',d.tel);sv('mail',d.mail);
+  if(own){const c=p.querySelector('.ip-acc');if(c)c.checked=!!d.acc;const kp=p.querySelector('.ip-kp');if(kp)kp.checked=true;ipSaved(p,true)}}
 function ipRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {tel:v('tel'),mail:v('mail')}}
 function ipLabel(p){const g=p.querySelector('.ip-go');if(!g)return;const d=ipRead(p),tOk=d.tel.replace(/\D/g,'').length>=10,mOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail);g.disabled=!((tOk||mOk)&&(!d.tel||tOk)&&(!d.mail||mOk))}
 function apSaved(p,on){p.querySelector('.ap-keep').hidden=on;p.querySelector('.ap-del').hidden=!on}
@@ -3333,10 +3343,12 @@ function mountPublic(root,data,opts){
     if(ci){const sec=ci.closest('section.day');if(sec){const cs=[...sec.querySelectorAll('.card:not(.nofold)')];const anyF=cs.some(c=>c.classList.contains('fold'));cs.filter(c=>c.classList.contains('fold')===anyF).forEach(toggleFold)}return}
     const ipn=e.target.closest('.inscp');if(ipn){e.stopPropagation();if(e.target.closest('a[href]'))return;
       const tg=e.target.closest('.ip-tg');if(tg){const f=ipn.querySelector('.ip-f'),o=f.hidden;f.hidden=!o;tg.setAttribute('aria-expanded',o);tg.classList.toggle('on',o);ipLabel(ipn);return}
-      const go=e.target.closest('.ip-go');if(go&&!go.disabled){const d=ipRead(ipn),c=((st.settings||{}).info||{}).contact||{},to=String(c.email||'').trim(),cd=ipn.closest('.card'),reg=ACTS_REG[cd&&cd.dataset.aid]||{},a=reg.a||{};
+      if(e.target.closest('.ip-del')){try{localStorage.removeItem(IP_LS)}catch(_){}ipn.querySelectorAll('.ip-in').forEach(i=>i.value='');ipn.querySelectorAll('.ip-acc,.ip-kp').forEach(i=>i.checked=false);ipSaved(ipn,false);ipLabel(ipn);return}
+      const go=e.target.closest('.ip-go');if(go&&!go.disabled){{const f=ipRead(ipn);try{if(ipn.querySelector('.ip-kp').checked||!ipn.querySelector('.ip-del').hidden){localStorage.setItem(IP_LS,JSON.stringify({tel:f.tel,mail:f.mail,acc:ipn.querySelector('.ip-acc').checked}));ipSaved(ipn,true)}else localStorage.removeItem(IP_LS)}catch(_){}}
+        const d=ipRead(ipn),c=((st.settings||{}).info||{}).contact||{},to=String(c.email||'').trim(),cd=ipn.closest('.card'),reg=ACTS_REG[cd&&cd.dataset.aid]||{},a=reg.a||{};
         const hh=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));return m?(+m[1])+'h'+(m[2]==='00'?'':m[2]):''},tm=a.timing||{},t0=hh(tm.start),t1=hh(tm.end),hrs=t0&&t1?'de '+t0+' à '+t1:t0?'à partir de '+t0:t1?'jusqu\'à '+t1:'';
         const dt=reg.date?'le '+fmtLong(reg.date).toLowerCase()+' '+parse(reg.date).getFullYear():'';
-        const body='Je souhaite être contacté pour une inscription.\n'+[d.tel&&'Par téléphone : '+d.tel,d.mail&&'Par mail : '+d.mail].filter(Boolean).join('\n')+(ipn.querySelector('.ip-acc').checked?'\n\n☑ J\'ai déjà un compte sur l\'espace famille':'')+'\n\nActivité demandée : '+noEmo(a.title||'activité').trim()+(dt||hrs?'\n'+[dt,hrs].filter(Boolean).join(', '):'');
+        const body='Je souhaite être contacté pour une inscription.\n'+[d.tel&&'Par téléphone : '+d.tel,d.mail&&'Par mail : '+d.mail].filter(Boolean).join('\n')+(ipn.querySelector('.ip-acc').checked?'\n\n☑ J\'ai déjà un compte sur l\'Espace famille':'')+'\n\nActivité demandée : '+noEmo(a.title||'activité').trim()+(dt||hrs?'\n'+[dt,hrs].filter(Boolean).join(', '):'');
         location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(IP_SUB)+'&body='+encodeURIComponent(body)}
       return}
     const apn=e.target.closest('.authp');if(apn){e.stopPropagation();
@@ -3376,9 +3388,11 @@ function mountPublic(root,data,opts){
       const IC_TEL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',IC_ML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
       pn.innerHTML=`<div class="ip-box"><p class="ip-t">Pour une nouvelle inscription, contactez l'équipe :</p>${tel?`<a class="ip-l" href="tel:${esc(tel.replace(/[^+\d]/g,''))}">${IC_TEL}${esc(tel)}</a>`:''}${ml?`<a class="ip-l" href="mailto:${esc(ml)}?subject=${encodeURIComponent(IP_SUB)}">${IC_ML}${esc(ml)}</a>`:''}${ml?`<button type="button" class="ip-tg" aria-expanded="false">Je souhaite être contacté${CHEV_SVG}</button>
         <div class="ip-f" hidden><form class="ip-ff" autocomplete="on" onsubmit="return false"><input class="ip-in ip-tel" data-k="tel" name="tel" type="tel" inputmode="tel" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone" autocomplete="tel"><input class="ip-in ip-ml" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" aria-label="Adresse mail" autocomplete="email"></form>
-        <label class="ip-chk ip-pf"><input type="checkbox" class="ip-acc"> J'ai déjà un compte sur l'espace famille</label>
-        <div class="ip-btns"><button type="button" class="ip-go" disabled><span class="ip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>envoyer</button></div></div>`:''}</div>`;
-      {let d=null;try{d=JSON.parse(localStorage.getItem(AP_LS)||'null')}catch(e){}if(d){const sv=(k,v)=>{const e=pn.querySelector('[data-k="'+k+'"]');if(e&&v)e.value=v};sv('tel',d.urg);sv('mail',d.mail)}}
+        <label class="ip-chk ip-pf"><input type="checkbox" class="ip-acc"> J'ai déjà un compte sur l'Espace famille</label>
+        <div class="ip-btns"><button type="button" class="ip-go" disabled><span class="ip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>envoyer</button></div>
+        <label class="ip-keep"><input type="checkbox" class="ip-kp"> Sauvegarder ces informations sur mon appareil</label>
+        <button type="button" class="ip-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div>`:''}</div>`;
+      ipFill(pn);
       p.after(pn);ia.setAttribute('aria-expanded','true');ia.classList.add('on');return}}
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
       if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer l'autorisation vide";apFill(pn);apLabel(pn);return}
@@ -3754,7 +3768,7 @@ function mountPublic(root,data,opts){
     root.addEventListener('click',e=>{if(performance.now()-swAt<400){e.stopPropagation();e.preventDefault()}},true)}
   // ---------- vue filtrée : défilement vertical, date dans le bandeau, cartes sur toute la largeur, menu de filtres ----------
   const FV_LITE='.pub.fview.fv-s0:not(.fv-st) .days>section.day:not([data-ft~="ws"]):not([data-ft~="vac"]):not(.fvhl):not(.fvcl):not(.fvforce):not(.fvoff)';
-  let fv=false,fvCur=null,fvKey=null,fvForceK=null,fvCS=null,fvF={une:true,scol:false,star:false},unDis=new Set();
+  let fv=false,fvCur=null,fvKey=null,fvForceK=null,fvCS=null,fvF={une:true,scol:true,star:false},unDis=new Set();
   const unApply=()=>root.querySelectorAll('.pinned .card').forEach(c=>c.classList.toggle('undis',unDis.has(c.dataset.fk)));
   const FV_TODAY=`<svg viewBox="0 0 24 24" width="0" height="0" aria-hidden="true"></svg>`;
   // types d'une journée (ou d'un groupe de journées) : vacances, mercredi/samedi/dimanche, jour d'école
@@ -3767,7 +3781,7 @@ function mountPublic(root,data,opts){
       const hr=d.closed?'':dayRanges(d).map(([a,b])=>a&&b?'de '+fmtTH(a)+' à '+fmtTH(b):a?'à partir de '+fmtTH(a):b?'jusqu\'à '+fmtTH(b):'').filter(Boolean).join(' et ');
       x.dataset.fvd=d.closed?'Fermé '+cl+((d.closedReason||'').trim()?'\n'+d.closedReason.trim():''):dl+(hr?' '+hr:'')});
     root.querySelectorAll('.days>section.day.stay[data-d]').forEach(x=>{x.dataset.ft=fvTypes(x.dataset.d);{const a=x.dataset.d,e=x.dataset.e||a,MM=k=>MONTHS_S[parse(k).getMonth()],same=MM(a)===MM(e)&&a.slice(0,4)===e.slice(0,4),W=k=>DAYS[dow(k)]+' '+(parse(k).getDate()===1?'1er':parse(k).getDate());x.dataset.fvd=e===a?L(a):'du '+W(a)+(same?'':' '+MM(a)+YY(a))+' au '+W(e)+' '+MM(e)+YY(e)}x.classList.toggle('fvhl',!!x.querySelector('.card.hl'));x.classList.toggle('fvcl',!!x.querySelector('.cnote'));x.classList.toggle('fvst',!!x.querySelector('.card.hl,.card.resa'))})}
-  function fvBarHTML(){return `<div class="fvsc"><button type="button" class="fvb today" data-fv="today" aria-label="Revenir à aujourd'hui">ce jour</button><button type="button" class="fvb" data-fv="une">à la une</button><button type="button" class="fvb scol" data-fv="scol" aria-label="Jours scolaires"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="currentColor"/><path d="M6 10.2v4.6c0 1.7 2.7 3.2 6 3.2s6-1.5 6-3.2v-4.6L12 13.4z" fill="currentColor" opacity=".75"/><path d="M20.3 8.6v5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>scolaire</span></button><button type="button" class="fvb vac" data-fv="vac" aria-label="Prochaines vacances"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.2 9.2c-.6 4.4-1.6 8.3-3.4 11.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.4 9.6C10.6 6.4 7.2 5.6 4 7.4c3-.2 5.4.6 8.4 2.2zM12.4 9.6c1-3.6 4.2-5.2 7.8-4.2-2.8.4-5 1.8-7.8 4.2zM12.4 9.6c3.4-1 6.4.6 7.4 4-1.8-2-4.4-3.2-7.4-4zM12.4 9.6c-2.8.6-4.8 2.8-5 6 1.2-2.6 2.8-4.4 5-6z" fill="currentColor"/><path d="M4.5 21h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>vacances</span></button><button type="button" class="fvb star" data-fv="star" aria-label="Activités mises en évidence"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></svg></button></div>`}
+  function fvBarHTML(){return `<div class="fvsc"><button type="button" class="fvb today" data-fv="today" aria-label="Revenir à aujourd'hui">ce jour</button><button type="button" class="fvb" data-fv="une">à la une</button><button type="button" class="fvb vac" data-fv="vac" aria-label="Prochaines vacances"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.2 9.2c-.6 4.4-1.6 8.3-3.4 11.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.4 9.6C10.6 6.4 7.2 5.6 4 7.4c3-.2 5.4.6 8.4 2.2zM12.4 9.6c1-3.6 4.2-5.2 7.8-4.2-2.8.4-5 1.8-7.8 4.2zM12.4 9.6c3.4-1 6.4.6 7.4 4-1.8-2-4.4-3.2-7.4-4zM12.4 9.6c-2.8.6-4.8 2.8-5 6 1.2-2.6 2.8-4.4 5-6z" fill="currentColor"/><path d="M4.5 21h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>vacances</span></button><button type="button" class="fvb star" data-fv="star" aria-label="Activités mises en évidence"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></svg></button></div>`}
   function fvApply(){const pb=root.querySelector('.pub');if(!pb)return;unApply();const on=fv&&!dv&&st.view==='prog';
     pb.classList.toggle('fview',on);let bar=root.querySelector('.days>.fvbar');
     if(!on){if(bar)bar.remove();root.querySelectorAll('.days>section.day.fcur').forEach(x=>x.classList.remove('fcur'));if(!dv)fvHead(null);return}
@@ -3813,7 +3827,7 @@ function mountPublic(root,data,opts){
   function fvSync(){const bar=root.querySelector('.days>.fvbar');if(!bar)return;const ts=fvTodayAny(),atT=!ts||(fvCur&&ts.id==='j-'+fvCur);
     const b=n=>bar.querySelector(`[data-fv="${n}"]`);
     b('today').classList.toggle('dim',atT);b('today').classList.toggle('on',!atT);
-    b('une').classList.toggle('on',fvF.une&&!fvF.star&&!unDis.size);b('scol').classList.toggle('on',fvF.scol&&!fvF.star);
+    b('une').classList.toggle('on',fvF.une&&!fvF.star&&!unDis.size);
     b('star').classList.toggle('on',fvF.star);b('vac').classList.toggle('off',!fvVacSec());{const all=Object.keys(st.days),t=iso(new Date()),np=all.filter(k=>k<t).length}fvFit()}
   // le menu tient sur une ligne : texte réduit si besoin
   function fvFit(){return;const bar=root.querySelector('.days>.fvbar');if(!bar)return;const bs=[...bar.querySelectorAll('.fvb:not(.today):not(.star)')];bs.forEach(b=>b.style.fontSize='');let f=14,n=0;const over=()=>{const l=bar.lastElementChild;return l&&l.getBoundingClientRect().right>bar.getBoundingClientRect().right-parseFloat(getComputedStyle(bar).paddingRight)+.5};bar.classList.remove('fvic');while(over()&&f>12&&n<12){f-=.5;n++;bs.forEach(b=>{b.style.fontSize=f+'px';b.style.paddingLeft=b.style.paddingRight=Math.max(6,f-4)+'px'})}
@@ -3866,7 +3880,7 @@ function mountPublic(root,data,opts){
     pb.classList.add('fvdate');if(fresh){dd.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});requestAnimationFrame(fvLayout)}}
   {let raf=0;window.addEventListener('scroll',()=>{if(!fv||dv||raf)return;raf=requestAnimationFrame(()=>{raf=0;if(root.isConnected)fvCalc()})},{capture:true,passive:true});window.addEventListener('resize',()=>{if(fv&&!dv)fvLayout()})}
 
-  function startDay(){const I=(st.settings||{}).info||{};vOrigin='list';fv=false;fvF={une:true,scol:false,star:false};if(st.view!=='prog'||dv){fvApply();return}
+  function startDay(){const I=(st.settings||{}).info||{};vOrigin='list';fv=false;fvF={une:true,scol:true,star:false};if(st.view!=='prog'||dv){fvApply();return}
     // deux vues : la vue défilée (ex-vue filtrée) et la vue jour par jour
     const m=DV_OFF?'filter':DIRECT==='jour'?'day':DIRECT?'filter':(I.arrive==='day'?'day':'filter');
     if(m==='filter'){vOrigin='filter';fv=true;fvForceK=null;fvApply();
@@ -4206,7 +4220,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.11';
+const APP_VERSION='v261207.12';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
