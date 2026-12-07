@@ -1665,6 +1665,8 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 /* pas de contour dégradé (carte mise en évidence) : même cartouche que dans le déroulé */
 .dnote.dnote::after{display:none!important}
 .pub .cpre:has(+.card.hl) .dnote:not(.cnote),.pub .acts>.dnote:not(.cnote),.zwrap .dnote:not(.cnote){border-color:var(--caln,#700000)!important}
+/* info du jour juste avant une carte mise en évidence : garder le contour (la règle d'origine le rendait transparent) */
+.pub .acts>.dnote:not(.cnote):is(:has(+.slot .cards>.cpre:first-child+.card.hl),*),.acts>.dnote.dnote:not(.cnote):is(:has(+.slot .cards>.cpre:first-child+.card.hl),*){border-color:var(--caln,#700000)!important;border-style:solid!important;border-width:1.5px!important}
 /* centrés : seuls, côte à côte avec « complet », et en carte agrandie */
 .cpre>.dnote,.acts>.dnote{align-self:center!important}
 .zwrap>.dnote.ztop,.zwrap>.dnote,.zwrap>.cpre{align-self:center!important}
@@ -2668,7 +2670,7 @@ const RESA_DEF='https://espacefamille.aiga.fr/index.html?dossier=11696191';windo
 const MAIL_RESA_DEF='La réservation est définitive quand celle-ci a été réglée sur le portail famille.';
 const LEGAL_HOST='Cloudflare, Inc.\n101 Townsend Street, San Francisco, CA 94107, États-Unis\n+1 888 993 5273';
 const LEGAL_PRIV="Les inscriptions, les réservations, ainsi que les autorisations parentales transmises par mail, avec les données personnelles qu'elles contiennent, sont traitées conformément à la politique de confidentialité du portail famille, consultable ici :";
-const LEGAL_COOK="Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience. Les réglages d'affichage, les choix de notifications et l'autorisation parentale pré-remplie et les coordonnées de la demande d'inscription sont conservés uniquement sur l'appareil utilisé et ne sont transmis à aucun serveur. L'abonnement aux notifications est enregistré de façon anonyme et peut être arrêté à tout moment.";
+const LEGAL_COOK="Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience. Les réglages d'affichage, les choix de notification et les informations saisies conservées pour être pré-remplies sont conservés uniquement sur l'appareil utilisé et ne sont transmis à aucun serveur. L'abonnement aux notifications est enregistré de façon anonyme et peut être arrêté à tout moment.";
 const LEGAL_A11Y="Ce site est non conforme au référentiel général d'amélioration de l'accessibilité (RGAA) : aucun audit n'a été réalisé à ce jour, cependant, toutes les démarches effectuées sur ce site peuvent être réalisées sur place, auprès de l'équipe.";
 window.EJ_LEGAL={host:LEGAL_HOST,priv:LEGAL_PRIV,cook:LEGAL_COOK,a11y:LEGAL_A11Y};
 window.EJ_MAIL_RESA_DEF=MAIL_RESA_DEF;
@@ -4289,7 +4291,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.24';
+const APP_VERSION='v261207.25';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
