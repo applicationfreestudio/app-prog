@@ -2497,6 +2497,8 @@ const LBL_NAMES={authShort:'Autorisation : intitulé de la case du formulaire',n
 let LBL=Object.assign({},LBL_DEF);
 function setLabels(l){LBL=Object.assign({},LBL_DEF);Object.keys(l||{}).forEach(k=>{if(k in LBL_DEF&&String(l[k]).trim())LBL[k]=String(l[k]).trim()})}
 // type déduit des dates : day (journée), multi (plusieurs jours), open (à partir du), until (jusqu'au)
+// à la une encore affichée : jusqu'à la date de fin (ou le jour de la carte) ; sans limite si « toujours à la une » et pas de date de fin
+function pinLive(a,k,today){return !!a.pinned&&((!!a.pinForever&&!a.endDate&&(spanOf(a)==='open'||spanOf(a)==='none'))||(a.endDate||k)>=today)}
 function spanOf(a){
   if(a&&a.span)return a.span;
   if(a&&a.cat==='sejour'&&a.endDate)return 'multi';
@@ -2884,7 +2886,7 @@ function themeVars(t,p){p=p||'cal';if(!t||!t.color)return '';const c=hexHsl(t.co
 /* Monte la page publique dans un conteneur. data = {days:{date:day}, settings}
    Les journées s'empilent ; le cartouche calendrier de chaque jour reste collé sous le bandeau puis glisse dessous. */
 /* ---------- Cartes types liées : la carte d'une journée affiche la carte type, sauf ce qui est propre au jour ---------- */
-const OWN_KEYS=['id','templateId','linked','timing','endDate','span','transport','full','pinned','pinFix','highlight','closedDuring'];
+const OWN_KEYS=['id','templateId','linked','timing','endDate','span','transport','full','pinned','pinFix','pinForever','highlight','closedDuring'];
 const libItems=()=>{try{return (typeof window.EJ_LIB==='function'?window.EJ_LIB():window.EJ_LIBDATA)||[]}catch(e){return []}};
 function tplOf(a,lib){if(!a||!a.templateId)return null;const t=(lib||libItems()).find(x=>x.id===a.templateId);return t&&(a.linked||t.title===a.title)?t:null}
 function linkAct(a,lib){const t=tplOf(a,lib);if(!t)return a;
@@ -3081,7 +3083,7 @@ function mountPublic(root,data,opts){
     return `<main class="home"><div class="hgrid">${[['informations','les informations'],['programme','le programme'],['horaires','mes envies'],['inscription','l\'inscription']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&(INSC_URL&&opts.inscDev||RESA_URL)?(()=>{const it=INSC_URL&&opts.inscDev?`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:`<button class="ht on" data-ipop="1">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`,fu=RESA_URL;if(!fu)return it;
           // portail famille : bouton à part sous l'inscription, même rendu que les tuiles, couleur du logo du portail
           const fc='#1CB8CF',TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),fm=a=>`color-mix(in srgb,color-mix(in srgb,${fc} ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
-          return `<div class="hcol">${it}<a class="ht on hfam" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" style="--caln:${fc};--t1:${fm(TA)};--t2:${fm(TA*.62)}">${(()=>{const t1=(info.famTop==null||info.famTop==='')?"L'ESPACE":info.famTop.trim()==='-'?'':info.famTop,t2=(info.famMain||'').trim()||'FAMILLE',lg=info.famLogo&&!opts.noAssets?(window.EJ_ASSET_BASE||'/_blob/')+esc(info.famLogo):'/famlogo.png';return `<img class="hflogo" src="${lg}" alt=""><span class="hftx">${t1?`<span class="ktx hfs">${esc(t1)}</span>`:''}<span class="ktx">${esc(t2)}</span></span>`})()}</a></div>`})():`<button class="ht on" data-ipop="1">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`).join('')}</div>${contactHTML(info)}</main>`}
+          return `<div class="hcol">${it}<a class="ht on hfam" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" style="--caln:${fc};--t1:${fm(TA)};--t2:${fm(TA*.62)}">${(()=>{const t1=(info.famTop==null||info.famTop==='')?"L'ESPACE":info.famTop.trim()==='-'?'':info.famTop,t2=(info.famMain||'').trim()||'FAMILLE',lg=info.famLogo&&!opts.noAssets?(window.EJ_ASSET_BASE||'/_blob/')+esc(info.famLogo):'/famlogo.png';return `<img class="hflogo" src="${lg}" alt=""><span class="hftx">${t1?`<span class="ktx hfs">${esc(t1)}</span>`:''}<span class="ktx">${esc(t2)}</span></span>`})()}</a></div>`})():k==='inscription'?`<button class="ht on" data-ipop="1">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
   function logoHTML(info){
     if(info.logo&&!opts.noAssets)return `<span class="logo img"><img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.logo)}" alt=""></span>`;
     const ini=(info.name||'Espace jeunes').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
@@ -3113,7 +3115,7 @@ function mountPublic(root,data,opts){
     // retire les séjours et les activités épinglées de la journée
     const stays=[], d=JSON.parse(JSON.stringify(day));
     const today=iso(new Date());
-    d.slots=(d.slots||[]).map(s=>Object.assign(s,{acts:(s.acts||[]).filter(a=>{if(a.pinned&&(a.endDate||day.date)>=today)return false;if(spanOf(a)==='multi'&&a.endDate>day.date){stays.push(a);return false}return true})}));
+    d.slots=(d.slots||[]).map(s=>Object.assign(s,{acts:(s.acts||[]).filter(a=>{if(pinLive(a,day.date,today))return false;if(spanOf(a)==='multi'&&a.endDate>day.date){stays.push(a);return false}return true})}));
     const left=d.slots.reduce((n,s)=>n+s.acts.length,0), had=(day.slots||[]).reduce((n,s)=>n+(s.acts||[]).length,0);
     return {d,stays,skip:had>0&&left===0&&!d.note&&!d.closed};
   }
@@ -3150,7 +3152,7 @@ function mountPublic(root,data,opts){
   function pinnedHTML(shown,fixed){
     const today=iso(new Date()), items=[], vis=new Set(shown||[]);
     Object.keys(st.days).sort().forEach(k=>(st.days[k].slots||[]).forEach(s=>(s.acts||[]).forEach(a=>{
-      if(a.pinned&&(a.endDate||k)>=today&&!!a.pinFix===!!fixed)items.push([k,a]);
+      if(pinLive(a,k,today)&&!!a.pinFix===!!fixed)items.push([k,a]);
     })));
     if(!items.length)return '';
     return `<section class="pinned${fixed?' pinfix':''}"><div class="cards">${items.map(([k,a])=>{
@@ -4245,7 +4247,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.15';
+const APP_VERSION='v261207.16';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -5031,7 +5033,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     const DD=mode==='day'&&UI.drawer?UI.drawer.date:null, sp=spanOf(f);
     const spPreview=k=>{const D=DD,e=f.endDate;const L=d=>d?EJ.fmtShortDate(d).replace(/\.\d\d$/,''):'…';
       return 'À l\'écran : '+({day:'sur la journée (pas de mention de date)',multi:'« du '+L(D)+' au '+L(e)+' »',open:'« à partir du '+L(D)+' »',until:'« jusqu\'au '+L(e)+' »',none:'sur cette journée, sans aucune mention de date'})[k]};
-    const OWNC=['ffull','fhl','fpin','fpinfix','ftransport'];
+    const OWNC=['ffull','fhl','fpin','fpinfix','fpinev','ftransport'];
     const chip=(id,on,l)=>`<label class="tg2${OWNC.includes(id)?'':' shr'}"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${l}</span></label>`;
     return `${lt||mode==='template'?`<div class="tplrib" title="Les modifications s'appliquent à toutes les journées qui utilisent cette carte type">carte type</div>`:''}<div class="cform${lt?' lnk':''}">
       <div class="c-head">
@@ -5043,7 +5045,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
           <div class="c-chips ages">${EJ.getAges().map(g=>{const on=(Array.isArray(f.ages)?f.ages:f.publics&&f.publics!=='tous'?[f.publics]:[]).includes(g.id);return `<label class="tg2 shr"><input type="checkbox" data-age="${esc(g.id)}" ${on?'checked':''}><span>${esc(g.label)}</span></label>`}).join('')}</div>
         </div>
       </div>
-      <div class="c-chips">${chip('fmorning',f.morning,'☀️ Le matin')}${chip('fnightact',f.nightAct,'🌙 Nocturne')}${chip('ffull',f.full,'Complet')}${chip('fhl',f.highlight,'En évidence')}${f.alwaysOpen?'':chip('fauto',f.autoUnfold,'↕ Déploiement automatique')}${chip('faopen',f.alwaysOpen,'▣ Toujours déployée')}${chip('fpin',f.pinned,'À la une')}${f.pinned?chip('fpinfix',f.pinFix,'📌 Figer l\'emplacement'):''}</div>
+      <div class="c-chips">${chip('fmorning',f.morning,'☀️ Le matin')}${chip('fnightact',f.nightAct,'🌙 Nocturne')}${chip('ffull',f.full,'Complet')}${chip('fhl',f.highlight,'En évidence')}${f.alwaysOpen?'':chip('fauto',f.autoUnfold,'↕ Déploiement automatique')}${chip('faopen',f.alwaysOpen,'▣ Toujours déployée')}${chip('fpin',f.pinned,'À la une')}${f.pinned?chip('fpinfix',f.pinFix,'📌 Figer l\'emplacement'):''}${f.pinned&&(sp==='open'||sp==='none')?chip('fpinev',f.pinForever,'♾ Toujours à la une'):''}</div>
       <div class="c-sec"><h4>Dates et horaires</h4>
         ${DD?`<div class="g4"><span>Début</span><span class="dwrap"><button type="button" class="dx${sp==='until'||sp==='none'?' on':''}" id="xstart" title="Pas de date de début">✕</button><input class="in${sp==='until'||sp==='none'?' off':''}" type="date" id="fsd" value="${sp==='until'||sp==='none'?'':DD}" ${sp==='until'||sp==='none'?'disabled':''}></span><input class="in t" type="time" id="tstart" value="${esc(t.start||'')}">
         <span>Fin</span><span class="dwrap"><button type="button" class="dx${sp==='open'||sp==='none'?' on':''}" id="xend" title="Pas de date de fin">✕</button><input class="in${sp==='open'||sp==='none'?' off':''}" type="date" id="fed" value="${sp==='day'?DD:sp==='open'||sp==='none'?'':esc(f.endDate||'')}" ${sp==='open'||sp==='none'?'disabled':''}></span><input class="in t" type="time" id="tend" value="${esc(t.end||'')}"></div>
@@ -5101,7 +5103,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     $$('[data-pam]').forEach(e=>e.oninput=()=>{const i=+e.dataset.pam;f.price.rows=f.price.rows||[];while(f.price.rows.length<=i)f.price.rows.push({amount:''});f.price.rows[i].amount=e.value});
     inp('#pamount',v=>f.price.amount=v);inp('#pcc',v=>f.price.cc=v);inp('#phc',v=>f.price.hc=v);inp('#ptext',v=>f.price.text=v);
     const chk=(id,fn)=>{const e=$(id);if(e)e.onchange=()=>{fn(e.checked);draw()}};
-    chk('#fmorning',v=>f.morning=v);chk('#fnightact',v=>f.nightAct=v);chk('#ffull',v=>f.full=v);chk('#fhl',v=>f.highlight=v);chk('#fauto',v=>f.autoUnfold=v);chk('#faopen',v=>{f.alwaysOpen=v;if(v)f.autoUnfold=false});chk('#fpin',v=>{f.pinned=v;if(!v)f.pinFix=false});chk('#fpinfix',v=>f.pinFix=v);chk('#fauth',v=>f.auth=v);chk('#ftransport',v=>f.transport=v);chk('#fclosed',v=>f.closedDuring=v);chk('#fbook',v=>f.booking.on=v);
+    chk('#fmorning',v=>f.morning=v);chk('#fnightact',v=>f.nightAct=v);chk('#ffull',v=>f.full=v);chk('#fhl',v=>f.highlight=v);chk('#fauto',v=>f.autoUnfold=v);chk('#faopen',v=>{f.alwaysOpen=v;if(v)f.autoUnfold=false});chk('#fpin',v=>{f.pinned=v;if(!v)f.pinFix=false});chk('#fpinfix',v=>f.pinFix=v);chk('#fpinev',v=>f.pinForever=v);chk('#fauth',v=>f.auth=v);chk('#ftransport',v=>f.transport=v);chk('#fclosed',v=>f.closedDuring=v);chk('#fbook',v=>f.booking.on=v);
     $$('[data-age]').forEach(e=>e.onchange=()=>{f.ages=[...m.el.querySelectorAll('[data-age]:checked')].map(x=>x.dataset.age);f.publics='tous'});
     const at=$('#astpl');if(at)at.onchange=()=>saveAsTpl=at.checked;
     const spRecalc=()=>{const sd=($('#fsd')||{}).value, ed=($('#fed')||{}).value, D=mode==='day'&&UI.drawer?UI.drawer.date:null;if(!D)return;
