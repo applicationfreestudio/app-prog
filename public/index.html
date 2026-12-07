@@ -1282,6 +1282,12 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .crow>.ctop{flex:0 0 auto;margin:0 2px 0 auto!important}
 .cpre .ctop{margin:0 2px 0 auto}
 .cpre:not(:has(.dnote)){align-items:stretch}
+/* cartouches (information importante, établissement fermé) centrés sur la carte ; « complet » seul reste à droite,
+   avec un autre cartouche les deux sont côte à côte, centrés ensemble */
+.cpre:has(.dnote){align-items:center}
+.cpre .crow{justify-content:center;width:auto;max-width:100%}
+.cpre .crow>.ctop{margin:0!important}
+.acts>.dnote{align-self:center;margin-left:auto!important;margin-right:auto!important;max-width:100%}
 
 .card.aopen .fold-ar{display:none!important}
 .card.aopen:not(.zoomed) h3{padding-right:0!important}
@@ -1566,8 +1572,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .inscp .ip-in{height:32px;padding:0 10px;border:1px solid #DCD6DF;border-radius:8px;background:#fff;font:400 14px var(--pf);color:var(--ink);outline:none}
 .inscp .ip-in:focus{border-color:#BDB6C2}
 .inscp .ip-tel,.inscp .ip-ml{padding-left:33px}
-.inscp .ip-tel{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E") no-repeat 10px 50%/15px 15px}
-.inscp .ip-ml{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E") no-repeat 10px 50%/15px 15px}
+.inscp .ip-fw{position:relative;display:block}.inscp .ip-fw>svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#8a8590;pointer-events:none;z-index:1}.inscp .ip-fw .ip-in{width:100%;box-sizing:border-box}
 .inscp .ip-tg{margin:9px 0 0;padding:9px 0 0 2px;border-top:1px solid #E6E1E8;font:500 13px var(--pf);color:#5d5864}
 .inscp .ip-tri{transition:transform .15s;opacity:.75}.inscp .ip-tg.on .ip-tri{transform:rotate(90deg)}
 .inscp .ip-chk.ip-pf{margin:6px 0 0 2px;padding-top:0;border-top:0;font-weight:400;font-size:13.5px}
@@ -2971,7 +2976,7 @@ function mountPublic(root,data,opts){
       const c=((st.settings||{}).info||{}).contact||{},tel=String(c.phone||'').trim(),ml=String(c.email||'').trim();
       const IC_TEL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',IC_ML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
       return `<div class="ip-box"><p class="ip-t">Pour une nouvelle inscription, contactez l'équipe&nbsp;:</p>${tel?`<a class="ip-l" href="tel:${esc(tel.replace(/[^+\d]/g,''))}">${IC_TEL}${esc(fmtTel(tel))}</a>`:''}${ml?`<a class="ip-l" href="mailto:${esc(ml)}?subject=${encodeURIComponent(IP_SUB)}">${IC_ML}${esc(ml)}</a>`:''}${ml?`<p class="ip-tg">Je souhaite être contacté&nbsp;:</p>
-        <div class="ip-f"><form class="ip-ff" autocomplete="on" onsubmit="return false"><input class="ip-in ip-tel" data-k="tel" name="tel" type="tel" inputmode="tel" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone" autocomplete="tel"><input class="ip-in ip-ml" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" aria-label="Adresse mail" autocomplete="email"></form>
+        <div class="ip-f"><form class="ip-ff" autocomplete="on" onsubmit="return false"><span class="ip-fw">${IC_TEL}<input class="ip-in ip-tel" data-k="tel" name="tel" type="tel" inputmode="tel" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone" autocomplete="tel"></span><span class="ip-fw">${IC_ML}<input class="ip-in ip-ml" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" aria-label="Adresse mail" autocomplete="email"></span></form>
         <label class="ip-chk ip-pf"><input type="checkbox" class="ip-acc"> J'ai déjà un compte sur l'Espace famille</label>
         <div class="ip-btns"><button type="button" class="ip-go" disabled><span class="ip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>envoyer par mail</button></div>
         <label class="ip-keep"><input type="checkbox" class="ip-kp"> Sauvegarder ces informations sur mon appareil</label>
@@ -4268,7 +4273,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.19';
+const APP_VERSION='v261207.20';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
