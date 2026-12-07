@@ -1566,10 +1566,13 @@ a.fs-btn.insc-ext{text-decoration:none}
 .inscp .ip-tel,.inscp .ip-ml{padding-left:33px}
 .inscp .ip-tel{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E") no-repeat 10px 50%/15px 15px}
 .inscp .ip-ml{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E") no-repeat 10px 50%/15px 15px}
-.inscp .ip-tg{display:flex;align-items:center;gap:6px;width:100%;margin:9px 0 0;padding:9px 0 0 2px;border:0;border-top:1px solid #E6E1E8;background:none;font:500 13px var(--pf);color:#5d5864;cursor:pointer;text-align:left}
+.inscp .ip-tg{margin:9px 0 0;padding:9px 0 0 2px;border-top:1px solid #E6E1E8;font:500 13px var(--pf);color:#5d5864}
 .inscp .ip-tri{transition:transform .15s;opacity:.75}.inscp .ip-tg.on .ip-tri{transform:rotate(90deg)}
 .inscp .ip-chk.ip-pf{margin:6px 0 0 2px;padding-top:0;border-top:0;font-weight:400;font-size:13.5px}
 .ip-p .inscp .ip-box{margin:0;padding:0;background:none;animation:none}
+/* panneau en dernier dans la carte : le fond beige va jusqu'au bas de la carte, sans bande blanche */
+.card-info:is(:has(>.bbrow:last-child>.inscp:last-child),:has(>.inscp:last-child)){padding-bottom:0!important}
+.card-info>.bbrow:last-child>.inscp:last-child .ip-box,.card-info>.inscp:last-child .ip-box{padding-bottom:13px}
 .inscp .ip-keep{display:flex;align-items:center;gap:7px;margin:6px 0 0 2px;line-height:1.25;font-size:13px;color:#5d5864;cursor:pointer}
 .inscp .ip-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;box-sizing:border-box;width:16px!important;height:16px!important;min-height:0!important;padding:0!important;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
 .inscp .ip-keep input:checked{background:var(--caln,#700000)}
@@ -2638,6 +2641,9 @@ function apPartRow(v){const d=document.createElement('div');d.className='ap-pr';
 function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON.parse(localStorage.getItem(AP_LS)||'null')}catch(e){}
   if(!d)return;const set=(k,v)=>{const e=p.querySelector(`[data-k="${k}"]`);if(e)e.value=v||''};set('sig',d.sig);set('mail',d.mail);set('urg',d.urg);
   const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apSaved(p,true);apLabel(p)}
+// numéros de téléphone affichés par paires, séparées par une espace fine insécable (02 54 97 49 72)
+function fmtTel(v){v=String(v||'').trim();const d=v.replace(/[^\d+]/g,''),N=' ',P=x=>x.match(/\d{1,2}/g).join(N);
+  if(/^0\d{9}$/.test(d))return P(d);if(/^\+33\d{9}$/.test(d))return '+33'+N+d[3]+N+P(d.slice(4));if(/^\d+$/.test(d)&&d.length%2===0&&d.length>=4)return P(d);return v}
 const IP_SUB="Nouvelle inscription à l'Espace jeunes de Selles-sur-Cher";
 const IP_LS='ej-insc-form';
 function ipSaved(p,on){const k=p.querySelector('.ip-keep'),d=p.querySelector('.ip-del');if(k)k.hidden=on;if(d)d.hidden=!on}
@@ -2932,7 +2938,7 @@ function mountPublic(root,data,opts){
   function contactHTML(info){const c=info.contact||{},L=[];
     const ic=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     if(c.address)L.push(`<li>${ic('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>')}<a class="adr" href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener noreferrer">${nlb(c.address)}</a></li>`);
-    if(c.phone)L.push(`<li>${ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}<a href="tel:${esc(String(c.phone).replace(/[^+\d]/g,''))}">${esc(c.phone)}</a></li>`);
+    if(c.phone)L.push(`<li>${ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}<a href="tel:${esc(String(c.phone).replace(/[^+\d]/g,''))}">${esc(fmtTel(c.phone))}</a></li>`);
     if(c.email)L.push(`<li>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`);
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
     if(c.text)L.push(`<li class="ctx">${nlb(c.text)}</li>`);
@@ -2941,24 +2947,23 @@ function mountPublic(root,data,opts){
   function ipHTML(open){
       const c=((st.settings||{}).info||{}).contact||{},tel=String(c.phone||'').trim(),ml=String(c.email||'').trim();
       const IC_TEL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',IC_ML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
-      return `<div class="ip-box"><p class="ip-t">Pour une nouvelle inscription, contactez l'équipe&nbsp;:</p>${tel?`<a class="ip-l" href="tel:${esc(tel.replace(/[^+\d]/g,''))}">${IC_TEL}${esc(tel)}</a>`:''}${ml?`<a class="ip-l" href="mailto:${esc(ml)}?subject=${encodeURIComponent(IP_SUB)}">${IC_ML}${esc(ml)}</a>`:''}${ml?`<button type="button" class="ip-tg${open?' on':''}" aria-expanded="${!!open}"><svg class="ip-tri" viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg>Je souhaite être contacté</button>
-        <div class="ip-f"${open?'':' hidden'}><form class="ip-ff" autocomplete="on" onsubmit="return false"><input class="ip-in ip-tel" data-k="tel" name="tel" type="tel" inputmode="tel" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone" autocomplete="tel"><input class="ip-in ip-ml" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" aria-label="Adresse mail" autocomplete="email"></form>
+      return `<div class="ip-box"><p class="ip-t">Pour une nouvelle inscription, contactez l'équipe&nbsp;:</p>${tel?`<a class="ip-l" href="tel:${esc(tel.replace(/[^+\d]/g,''))}">${IC_TEL}${esc(fmtTel(tel))}</a>`:''}${ml?`<a class="ip-l" href="mailto:${esc(ml)}?subject=${encodeURIComponent(IP_SUB)}">${IC_ML}${esc(ml)}</a>`:''}${ml?`<p class="ip-tg">Je souhaite être contacté&nbsp;:</p>
+        <div class="ip-f"><form class="ip-ff" autocomplete="on" onsubmit="return false"><input class="ip-in ip-tel" data-k="tel" name="tel" type="tel" inputmode="tel" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone" autocomplete="tel"><input class="ip-in ip-ml" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" aria-label="Adresse mail" autocomplete="email"></form>
         <label class="ip-chk ip-pf"><input type="checkbox" class="ip-acc"> J'ai déjà un compte sur l'Espace famille</label>
         <div class="ip-btns"><button type="button" class="ip-go" disabled><span class="ip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>envoyer par mail</button></div>
         <label class="ip-keep"><input type="checkbox" class="ip-kp"> Sauvegarder ces informations sur mon appareil</label>
         <button type="button" class="ip-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div>`:''}</div>`;
   }
   function ipHandle(e,ipn){if(e.target.closest('a[href]'))return;
-      const tg=e.target.closest('.ip-tg');if(tg){const f=ipn.querySelector('.ip-f'),o=f.hidden;f.hidden=!o;tg.setAttribute('aria-expanded',o);tg.classList.toggle('on',o);ipLabel(ipn);return}
       if(e.target.closest('.ip-del')){try{localStorage.removeItem(IP_LS)}catch(_){}ipn.querySelectorAll('.ip-in').forEach(i=>i.value='');ipn.querySelectorAll('.ip-acc,.ip-kp').forEach(i=>i.checked=false);ipSaved(ipn,false);ipLabel(ipn);return}
       const go=e.target.closest('.ip-go');if(go&&!go.disabled){{const f=ipRead(ipn);try{if(ipn.querySelector('.ip-kp').checked||!ipn.querySelector('.ip-del').hidden){localStorage.setItem(IP_LS,JSON.stringify({tel:f.tel,mail:f.mail,acc:ipn.querySelector('.ip-acc').checked}));ipSaved(ipn,true)}else localStorage.removeItem(IP_LS)}catch(_){}}
         const d=ipRead(ipn),c=((st.settings||{}).info||{}).contact||{},to=String(c.email||'').trim(),cd=ipn.closest('.card'),reg=ACTS_REG[cd&&cd.dataset.aid]||{},a=reg.a||{};
         const hh=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));return m?(+m[1])+'h'+(m[2]==='00'?'':m[2]):''},tm=a.timing||{},t0=hh(tm.start),t1=hh(tm.end),hrs=t0&&t1?'de '+t0+' à '+t1:t0?'à partir de '+t0:t1?'jusqu\'à '+t1:'';
         const dt=reg.date?'le '+fmtLong(reg.date).toLowerCase()+' '+parse(reg.date).getFullYear():'';
-        const body='Je souhaite être contacté pour une inscription.\n'+[d.tel&&'Par téléphone : '+d.tel,d.mail&&'Par mail : '+d.mail].filter(Boolean).join('\n')+(ipn.querySelector('.ip-acc').checked?'\n\n☑ J\'ai déjà un compte sur l\'Espace famille':'')+(cd?'\n\nActivité demandée : '+noEmo(a.title||'activité').trim()+(dt||hrs?'\n'+[dt,hrs].filter(Boolean).join(', '):''):'');
+        const body='Je souhaite être contacté pour une inscription.\n'+[d.tel&&'Par téléphone : '+fmtTel(d.tel),d.mail&&'Par mail : '+d.mail].filter(Boolean).join('\n')+(ipn.querySelector('.ip-acc').checked?'\n\n☑ J\'ai déjà un compte sur l\'Espace famille':'')+(cd?'\n\nActivité demandée : '+noEmo(a.title||'activité').trim()+(dt||hrs?'\n'+[dt,hrs].filter(Boolean).join(', '):''):'');
         location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(IP_SUB)+'&body='+encodeURIComponent(body)}
   }
-  function ipPop(){const m=document.createElement('div');m.className='ejmc ejlg';m.innerHTML=`<div class="mc-p lg-p ip-p" role="dialog" aria-label="Inscription"><button type="button" class="lg-x" aria-label="Fermer">×</button><h3>Inscription</h3><div class="inscp">${ipHTML(true)}</div></div>`;
+  function ipPop(){const m=document.createElement('div');m.className='ejmc ejlg';m.innerHTML=`<div class="mc-p lg-p ip-p" role="dialog" aria-label="Inscription"><button type="button" class="lg-x" aria-label="Fermer">×</button><h3><svg class="lg-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HICO.inscription}</svg>Inscription</h3><div class="inscp">${ipHTML(true)}</div></div>`;
     (root.querySelector('.pub')||root).appendChild(m);const pn=m.querySelector('.inscp');ipFill(pn);ipLabel(pn);
     const close=()=>{m.classList.remove('on');setTimeout(()=>m.remove(),160)};
     ['touchstart','touchmove','pointerdown','pointermove','wheel'].forEach(t=>m.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
@@ -2971,7 +2976,7 @@ function mountPublic(root,data,opts){
     const fu=RESA_URL||RESA_DEF;
     const m=document.createElement('div');m.className='ejmc ejlg';m.innerHTML=`<div class="mc-p lg-p" role="dialog" aria-label="Mentions légales, confidentialité et cookies"><button type="button" class="lg-x" aria-label="Fermer">×</button>
       <h3>Mentions légales</h3>
-      <p><b>Éditeur</b><br>${v(g.ed,miss)}${tl(g.edAddr)?'<br>'+nlb(tl(g.edAddr)):''}${tl(g.edTel)?'<br>'+esc(tl(g.edTel)):''}${tl(g.edWeb)?`<br><a href="${esc(/^https?:/.test(tl(g.edWeb))?tl(g.edWeb):'https://'+tl(g.edWeb))}" target="_blank" rel="noopener noreferrer">${esc(tl(g.edWeb).replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:''}</p>
+      <p><b>Éditeur</b><br>${v(g.ed,miss)}${tl(g.edAddr)?'<br>'+nlb(tl(g.edAddr)):''}${tl(g.edTel)?'<br>'+esc(fmtTel(tl(g.edTel))):''}${tl(g.edWeb)?`<br><a href="${esc(/^https?:/.test(tl(g.edWeb))?tl(g.edWeb):'https://'+tl(g.edWeb))}" target="_blank" rel="noopener noreferrer">${esc(tl(g.edWeb).replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:''}</p>
       <p><b>${esc((g.dirLabel||'').trim()||'Directeur de la publication')}</b><br>${tl(g.dir)?nlb(tl(g.dir)):miss}${tl(g.dirMail)?`<br><a href="mailto:${esc(tl(g.dirMail))}">${esc(tl(g.dirMail))}</a>`:''}</p>
       <h3>Données personnelles</h3>
       <p>${v(g.privacy,nlb(LEGAL_PRIV))}${fu?` <a href="${esc(fu)}" target="_blank" rel="noopener noreferrer">portail famille</a>`:''}</p>
@@ -4240,7 +4245,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.14';
+const APP_VERSION='v261207.15';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4844,7 +4849,7 @@ function sortDayActs(day){if(day.slots&&day.slots.length>1){const fr=day.slots.f
 function actRowHTML(a,i,j,n){
   a=EJ.linkAct(a);
   const sp=spanOf(a), L=d=>d?EJ.fmtShortDate(d).replace(/\.\d\d$/,''):'';
-  const when=sp==='multi'?'du '+L(UI.drawer&&UI.drawer.date)+' au '+L(a.endDate):sp==='open'?'à partir du '+L(UI.drawer&&UI.drawer.date):sp==='until'?'jusqu\'au '+L(a.endDate):whenText(a);
+  const when=sp==='multi'?'du '+L(UI.drawer&&UI.drawer.date)+' au '+L(a.endDate):sp==='open'?'à partir du '+L(UI.drawer&&UI.drawer.date):sp==='until'?'jusqu\'au '+L(a.endDate):sp==='none'?'sans date':whenText(a);
   const meta=[a.transport?'[[bus]]':'',a.booking&&a.booking.on?'📋'+(a.booking.places?' '+a.booking.places+' pl.':''):'',(a.price||{}).mode&&a.price.mode!=='free'?'🤑 '+priceText(a.price):''].filter(Boolean).join(' · ');
   return `<div class="act${a.morning?' m':''}" data-edit="${i}:${j}">
     <span class="grip" data-grip="${i}:${j}" title="Glisser pour déplacer" aria-label="Déplacer"></span>
@@ -5025,7 +5030,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     const seg=(name,val,opts)=>`<div class="seg" data-seg="${name}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${val===v?'on':''}">${l}</button>`).join('')}</div>`;
     const DD=mode==='day'&&UI.drawer?UI.drawer.date:null, sp=spanOf(f);
     const spPreview=k=>{const D=DD,e=f.endDate;const L=d=>d?EJ.fmtShortDate(d).replace(/\.\d\d$/,''):'…';
-      return 'À l\'écran : '+({day:'sur la journée (pas de mention de date)',multi:'« du '+L(D)+' au '+L(e)+' »',open:'« à partir du '+L(D)+' »',until:'« jusqu\'au '+L(e)+' »'})[k]};
+      return 'À l\'écran : '+({day:'sur la journée (pas de mention de date)',multi:'« du '+L(D)+' au '+L(e)+' »',open:'« à partir du '+L(D)+' »',until:'« jusqu\'au '+L(e)+' »',none:'sur cette journée, sans aucune mention de date'})[k]};
     const OWNC=['ffull','fhl','fpin','fpinfix','ftransport'];
     const chip=(id,on,l)=>`<label class="tg2${OWNC.includes(id)?'':' shr'}"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${l}</span></label>`;
     return `${lt||mode==='template'?`<div class="tplrib" title="Les modifications s'appliquent à toutes les journées qui utilisent cette carte type">carte type</div>`:''}<div class="cform${lt?' lnk':''}">
@@ -5040,8 +5045,8 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
       </div>
       <div class="c-chips">${chip('fmorning',f.morning,'☀️ Le matin')}${chip('fnightact',f.nightAct,'🌙 Nocturne')}${chip('ffull',f.full,'Complet')}${chip('fhl',f.highlight,'En évidence')}${f.alwaysOpen?'':chip('fauto',f.autoUnfold,'↕ Déploiement automatique')}${chip('faopen',f.alwaysOpen,'▣ Toujours déployée')}${chip('fpin',f.pinned,'À la une')}${f.pinned?chip('fpinfix',f.pinFix,'📌 Figer l\'emplacement'):''}</div>
       <div class="c-sec"><h4>Dates et horaires</h4>
-        ${DD?`<div class="g4"><span>Début</span><span class="dwrap"><button type="button" class="dx${sp==='until'?' on':''}" id="xstart" title="Pas de date de début">✕</button><input class="in${sp==='until'?' off':''}" type="date" id="fsd" value="${sp==='until'?'':DD}" ${sp==='until'?'disabled':''}></span><input class="in t" type="time" id="tstart" value="${esc(t.start||'')}">
-        <span>Fin</span><span class="dwrap"><button type="button" class="dx${sp==='open'?' on':''}" id="xend" title="Pas de date de fin">✕</button><input class="in${sp==='open'?' off':''}" type="date" id="fed" value="${sp==='day'?DD:sp==='open'?'':esc(f.endDate||'')}" ${sp==='open'?'disabled':''}></span><input class="in t" type="time" id="tend" value="${esc(t.end||'')}"></div>
+        ${DD?`<div class="g4"><span>Début</span><span class="dwrap"><button type="button" class="dx${sp==='until'||sp==='none'?' on':''}" id="xstart" title="Pas de date de début">✕</button><input class="in${sp==='until'||sp==='none'?' off':''}" type="date" id="fsd" value="${sp==='until'||sp==='none'?'':DD}" ${sp==='until'||sp==='none'?'disabled':''}></span><input class="in t" type="time" id="tstart" value="${esc(t.start||'')}">
+        <span>Fin</span><span class="dwrap"><button type="button" class="dx${sp==='open'||sp==='none'?' on':''}" id="xend" title="Pas de date de fin">✕</button><input class="in${sp==='open'||sp==='none'?' off':''}" type="date" id="fed" value="${sp==='day'?DD:sp==='open'||sp==='none'?'':esc(f.endDate||'')}" ${sp==='open'||sp==='none'?'disabled':''}></span><input class="in t" type="time" id="tend" value="${esc(t.end||'')}"></div>
         <p class="kbd sphint" id="sphint">${spPreview(sp)}</p>`
         :`<div class="g4 nod"><span>Horaires</span><input class="in t" type="time" id="tstart" value="${esc(t.start||'')}"><input class="in t" type="time" id="tend" value="${esc(t.end||'')}"></div>`}
         ${sp==='multi'?`<input class="in" id="fstay" list="staylist" value="${esc(f.stayLabel||'')}" placeholder="Intitulé sous le calendrier (facultatif : séjour, week-end…)"><datalist id="staylist"><option value="séjour"><option value="week-end"><option value="nuitée"><option value="2 jours"><option value="3 jours"></datalist>`:''}
@@ -5102,15 +5107,16 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     const spRecalc=()=>{const sd=($('#fsd')||{}).value, ed=($('#fed')||{}).value, D=mode==='day'&&UI.drawer?UI.drawer.date:null;if(!D)return;
       let sp;if(sd&&sd!==D){$('#fsd').value=D;toast('La date de début est celle de la journée (vide = pas de date de début)')}
       const S2=$('#fsd').value;
-      if(S2){if(!ed||($('#fed')||{}).disabled)sp='open';else if(ed>D)sp='multi';else{sp='day';if(ed<D)$('#fed').value=D}}else sp=ed?'until':'day';
+      if(($('#fsd')||{}).disabled&&($('#fed')||{}).disabled)sp='none';
+      else if(S2){if(!ed||($('#fed')||{}).disabled)sp='open';else if(ed>D)sp='multi';else{sp='day';if(ed<D)$('#fed').value=D}}else sp=ed?'until':'day';
       const old=spanOf(f);f.span=sp;f.endDate=(sp==='multi'||sp==='until')?ed:'';
       draw();if(false){const h=$('#sphint');if(h)h.firstChild.textContent=({day:'Sur la journée.',multi:'Sur plusieurs jours : affichée « du … au … ».',open:'Sans date de fin : affichée « à partir du … ».',until:'Sans date de début : affichée « jusqu\'au … » sur cette journée.'})[sp]+' '}};
     ['#fsd','#fed'].forEach(q=>{const e=$(q);if(e)e.onchange=spRecalc});
     const xs=$('#xstart');if(xs)xs.onclick=()=>{const D=UI.drawer.date,sd=$('#fsd'),ed=$('#fed');
-      if(sd.disabled){sd.disabled=false;sd.value=D}else{sd.value='';sd.disabled=true;if(ed.disabled){ed.disabled=false}if(!ed.value||ed.value<=D){ed.value=addDays(D,7);toast('Indique la date de fin')}}
+      if(sd.disabled){sd.disabled=false;sd.value=D}else{sd.value='';sd.disabled=true;if(!ed.disabled&&(!ed.value||ed.value<=D)){ed.value=addDays(D,7);toast('Indique la date de fin')}}
       spRecalc();draw()};
     const xe=$('#xend');if(xe)xe.onclick=()=>{const D=UI.drawer.date,sd=$('#fsd'),ed=$('#fed');
-      if(ed.disabled){ed.disabled=false;ed.value=D}else{ed.value='';ed.disabled=true;if(sd.disabled){sd.disabled=false;sd.value=D}}
+      if(ed.disabled){ed.disabled=false;ed.value=sd.disabled?addDays(D,7):D}else{ed.value='';ed.disabled=true}
       spRecalc();draw()};
     const fc=$('#fcat');if(fc)fc.onchange=e=>{const old=f.cat;f.cat=e.target.value;if(!f.asset&&f.visual===(CATS[old]||{}).visual)f.visual=CATS[f.cat].visual;draw()};
     $$('[data-seg]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
@@ -5427,7 +5433,8 @@ function thEdHTML(I){const T=I.theme,C=I.themeClosed,c0=(T||{}).color||'#E1306C'
     <label class="env-rg"><span>intensité de la couleur <b id="tiv">${TI} %</b></span><input type="range" id="tint" min="0" max="100" step="5" value="${TI}"></label>
     <label class="env-rg"><span>flou derrière les boutons <b id="tblv">${BL} px</b></span><input type="range" id="tblur" min="0" max="12" step="0.5" value="${BL}"></label>
     <p class="env-hint env-hint2">L'intensité des boutons est aussi la valeur de départ du curseur des jeunes.</p>
-    <hr class="env-sep"><label class="sw"><input type="checkbox" data-ib="forceHomeBg" ${I.forceHomeBg?'checked':''}> Imposer l'image de fond à tous les utilisateurs (l'image choisie dans « mes envies » est ignorée)</label>
+    <hr class="env-sep"><label class="sw"><input type="checkbox" data-ib="forceTheme" ${I.forceTheme?'checked':''}> Imposer le thème couleur à tous les utilisateurs (les couleurs choisies dans « mes envies » sont ignorées, par exemple pour Halloween)</label>
+    <label class="sw"><input type="checkbox" data-ib="forceHomeBg" ${I.forceHomeBg?'checked':''}> Imposer l'image de fond à tous les utilisateurs (l'image choisie dans « mes envies » est ignorée)</label>
   </div>`}
 function renderSettings(main){ensureAppIcons();
   if(!S.ready.settings){main.innerHTML='<div class="loading">Chargement des paramètres…</div>';return}
@@ -5509,7 +5516,7 @@ function renderSettings(main){ensureAppIcons();
       <label class="sw"><input type="checkbox" id="tbold" ${st.info.tileBold?'checked':''}> Texte des boutons plus épais</label>
       `)}`)}
   ${para('theme','🎨','Paramétrage du thème',`<p class="hint">Tout l'aspect visuel du site, rubrique par rubrique.</p>
-      <details class="tsub" data-fold="th-couleurs" ${UI.open['th-couleurs']?'open':''}><summary>Couleurs</summary><div class="tsb">${thEdHTML(st.info)}<label class="sw"><input type="checkbox" data-ib="forceTheme" ${st.info.forceTheme?'checked':''}> Imposer le thème couleur à tous les utilisateurs (les couleurs choisies dans « tes envies » sont ignorées, par exemple pour Halloween)</label>
+      <details class="tsub" data-fold="th-couleurs" ${UI.open['th-couleurs']?'open':''}><summary>Couleurs</summary><div class="tsb">${thEdHTML(st.info)}
       <h3 class="thh">Cartouches « nocturne »</h3>
       <label class="sw"><input type="checkbox" id="thnight" ${st.info.showNight===false?'':'checked'}> Afficher les cartouches nocturnes (couleur du thème, en uni)</label></div></details>
       <details class="tsub" data-fold="th-intitules" ${UI.open['th-intitules']?'open':''}><summary>Intitulés des cartes</summary><div class="tsb"><p class="hint">Mots affichés sur les cartes. Laisser vide pour revenir au texte par défaut.</p>
