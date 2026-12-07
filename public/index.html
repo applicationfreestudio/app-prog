@@ -1435,9 +1435,12 @@ a.fs-btn.insc-ext{text-decoration:none}
 .ejmc.on{background:rgba(20,19,23,.18)}
 .ejlg .lg-p{top:50%!important;left:50%!important;width:min(380px,calc(100vw - 24px));max-height:min(78vh,640px);overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:16px 18px 14px!important;transform:translate(-50%,-48%) scale(.98)!important;font:400 13.5px/1.45 var(--pf,system-ui);color:#3e3b44}
 .ejlg.on .lg-p{transform:translate(-50%,-50%)!important}
-.lg-p h3{font:700 15px var(--pf,system-ui);color:var(--caln,#700000);margin:14px 0 6px}.lg-p h3:first-of-type{margin-top:0}
+.lg-p h3{font:700 15px var(--pf,system-ui);color:var(--caln,#700000);margin:14px 0 6px;display:flex;align-items:center;gap:6px}.lg-ic{flex:0 0 auto}.lg-p h3:first-of-type{margin-top:0}
 .lg-p p{margin:0 0 8px}.lg-p b{font-weight:600;color:#141317}.lg-p a{color:var(--caln,#700000);font-weight:600}
 .lg-x{position:sticky;top:-4px;float:right;margin:-6px -8px 0 6px;width:32px;height:32px;border:0;border-radius:50%;background:#F1EEEA;font:400 22px/1 var(--pf,system-ui);color:#5d5864;cursor:pointer}
+.pub-foot .lgl{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin:4px 0 0!important;padding-bottom:2px}
+.pub-foot .lgl button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:2px 0;font:400 12px var(--pf,system-ui);color:#5d5864;cursor:pointer}
+.pub-foot .lgl .lgi{display:inline-flex;gap:5px;font-style:normal;border:0;padding:0;background:none;box-shadow:none}.pub-foot .lgl svg{flex:0 0 auto;width:15px!important;height:15px!important}
 .contact .ctlg button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:none;cursor:pointer;text-align:left}
 .ejmc .mc-p{position:absolute;top:inherit;left:12px;width:min(340px,calc(100vw - 24px));background:#fff;border-radius:16px;box-shadow:0 18px 40px -14px rgba(20,19,23,.45),0 0 0 1px rgba(20,19,23,.06);padding:12px 12px 10px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:20px 0;transition:opacity .16s,transform .16s;touch-action:pan-y;overflow:hidden}
 .ejmc{top:0!important}.ejmc .mc-p{top:var(--mct,96px);left:var(--mcl,12px)}
@@ -2586,7 +2589,7 @@ const MAIL_RESA_DEF='La réservation est définitive quand celle-ci a été rég
 const LEGAL_HOST='Cloudflare, Inc.\n101 Townsend Street, San Francisco, CA 94107, États-Unis\n+1 888 993 5273';
 const LEGAL_PRIV="Les inscriptions, les réservations, ainsi que les autorisations parentales transmises par mail, avec les données personnelles qu'elles contiennent, sont traitées conformément à la politique de confidentialité du portail famille, consultable ici :";
 const LEGAL_COOK="Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience. Les réglages d'affichage, les choix de notifications et l'autorisation parentale pré-remplie sont conservés uniquement sur l'appareil utilisé et ne sont transmis à aucun serveur. L'abonnement aux notifications est enregistré de façon anonyme et peut être arrêté à tout moment.";
-const LEGAL_A11Y="Ce site est non conforme au référentiel général d'amélioration de l'accessibilité (RGAA) : aucun audit n'a été réalisé à ce jour.";
+const LEGAL_A11Y="Ce site est non conforme au référentiel général d'amélioration de l'accessibilité (RGAA) : aucun audit n'a été réalisé à ce jour, cependant, toutes les démarches effectuées sur ce site peuvent être réalisées sur place, auprès de l'équipe.";
 window.EJ_LEGAL={host:LEGAL_HOST,priv:LEGAL_PRIV,cook:LEGAL_COOK,a11y:LEGAL_A11Y};
 window.EJ_MAIL_RESA_DEF=MAIL_RESA_DEF;
 function apRead(p){const v=k=>((p.querySelector(`[data-k="${k}"]`)||{}).value||'').trim();return {ok:!!(p.querySelector('.ap-ok')||{}).checked,sig:v('sig'),parts:[...p.querySelectorAll('[data-k="part"]')].map(x=>x.value.trim()).filter(Boolean),mail:v('mail'),urg:v('urg')}}
@@ -2884,10 +2887,9 @@ function mountPublic(root,data,opts){
     if(c.email)L.push(`<li>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`);
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
     if(c.text)L.push(`<li class="ctx">${nlb(c.text)}</li>`);
-    L.push(`<li class="ctlg">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>')}<button type="button" data-legal>mentions légales, confidentialité et cookies</button></li>`);
     return `<section class="contact"><b class="cn">${esc(c.name||info.name||'Espace jeunes')}</b><ul>${L.join('')}</ul></section>`}
   // fenêtre « mentions légales, confidentialité et cookies » (même style que le calendrier en fenêtre)
-  function legalOpen(){const tl=x=>String(x||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).join('\n'),info=(st.settings||{}).info||{},g=info.legal||{},c=info.contact||{},v=(x,d)=>(x&&String(x).trim())?nlb(String(x).trim()):d,miss='<i>à compléter dans les paramètres</i>';
+  function legalOpen(at){const tl=x=>String(x||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).join('\n'),info=(st.settings||{}).info||{},g=info.legal||{},c=info.contact||{},v=(x,d)=>(x&&String(x).trim())?nlb(String(x).trim()):d,miss='<i>à compléter dans les paramètres</i>';
     const fu=RESA_URL||RESA_DEF;
     const m=document.createElement('div');m.className='ejmc ejlg';m.innerHTML=`<div class="mc-p lg-p" role="dialog" aria-label="Mentions légales, confidentialité et cookies"><button type="button" class="lg-x" aria-label="Fermer">×</button>
       <h3>Mentions légales</h3>
@@ -2897,7 +2899,7 @@ function mountPublic(root,data,opts){
       <p>${v(g.privacy,nlb(LEGAL_PRIV))}${fu?` <a href="${esc(fu)}" target="_blank" rel="noopener noreferrer">portail famille</a>`:''}</p>
       <h3>Cookies</h3>
       <p>${v(g.cookies,nlb(LEGAL_COOK))}</p>
-      <h3>Accessibilité numérique</h3>
+      <h3 class="lg-a11y"><svg class="lg-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="4" r="1.8" fill="currentColor" stroke="none"/><path d="M10 7v6h6l2.5 5.5"/><path d="M10 10h5"/><path d="M7.2 10.6A5.5 5.5 0 1 0 14.5 18"/></svg>Accessibilité numérique</h3>
       <p>${v(g.a11y,nlb(LEGAL_A11Y))}</p>
       <h3>Hébergeur</h3>
       <p>${v(g.host,nlb(LEGAL_HOST))}</p></div>`;
@@ -2908,6 +2910,7 @@ function mountPublic(root,data,opts){
     let pd=null;m.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY}});
     m.addEventListener('pointerup',e=>{e.stopPropagation();const tap=pd&&Math.abs(e.clientX-pd.x)<10&&Math.abs(e.clientY-pd.y)<10;pd=null;if(tap&&(e.target.closest('.lg-x')||!e.target.closest('.mc-p')))close()});
     m.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.lg-x')||!e.target.closest('.mc-p'))close()});
+    if(at==='a11y'){const h=m.querySelector('.lg-a11y'),p=m.querySelector('.lg-p');if(h&&p)p.scrollTop=h.offsetTop-12}
     requestAnimationFrame(()=>m.classList.add('on'))}
   // ---------- page « mes envies » : thème personnel (sur cet appareil) ----------
   const MYTH_LS='ej-mytheme',MYBG_LS='ej-mybg',DUOS=[['#7B1FA2','#00897B'],['#1565C0','#E65100'],['#C2185B','#283593'],['#2E7D32','#6D4C41'],['#EF6C00','#37474F'],['#00838F','#AD1457'],['#141317','#C9A227'],['#D84315','#1B5E20'],['#5E35B1','#F9A825'],['#0277BD','#C62828'],['#6A1B9A','#558B2F']];
@@ -3009,7 +3012,8 @@ function mountPublic(root,data,opts){
     const logos=(pl.length&&!opts.noAssets)||info.partnersText?`<div class="partners-box">${pl.length&&!opts.noAssets?`<div class="partners">${pl.map(id=>`<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt="" loading="lazy">`).join('')}</div>`:''}${info.partnersText?`<p>${nlb(info.partnersText)}</p>`:''}</div>`:'';
     const af=(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.').trim();
     const ft=(info.footer||'').trim();
-    return `<footer class="pub-foot">${logos}${ft&&ft!==af?`<div>${esc(ft)}</div>`:''}</footer>`;
+    const lg=`<div class="lgl"><button type="button" data-legal><i class="lgi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="4" r="1.8" fill="currentColor" stroke="none"/><path d="M10 7v6h6l2.5 5.5"/><path d="M10 10h5"/><path d="M7.2 10.6A5.5 5.5 0 1 0 14.5 18"/></svg></i><span>mentions légales, confidentialité et cookies</span></button></div>`;
+    return `<footer class="pub-foot">${logos}${ft&&ft!==af?`<div>${esc(ft)}</div>`:''}${lg}</footer>`;
   }
   function richText(t){
     return String(t||'').split('\n').map(l=>l.trim()?`<p${l.length>=90?' class="j"':''}>${esc(l).replace(/(\p{Extended_Pictographic}\uFE0F?)/gu,'<span class="emo">$1</span>')}</p>`:'<p class="gap"></p>').join('');
@@ -3324,7 +3328,7 @@ function mountPublic(root,data,opts){
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
       if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer l'autorisation vide";apFill(pn);apLabel(pn);return}
       if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
-    if(e.target.closest('[data-legal]')){legalOpen();return}
+    {const lg=e.target.closest('[data-legal]');if(lg){legalOpen(lg.dataset.legal);return}}
     const t=e.target.closest('[data-info],[data-close],[data-past]');
     if(!t){const c=e.target.closest('.card');if(!c||c.closest('.zoom-bg'))return;
       const fa=e.target.closest('.fold-ar');
@@ -4147,7 +4151,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.7';
+const APP_VERSION='v261207.9';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
