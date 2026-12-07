@@ -1667,6 +1667,8 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .pub .cpre:has(+.card.hl) .dnote:not(.cnote),.pub .acts>.dnote:not(.cnote),.zwrap .dnote:not(.cnote){border-color:var(--caln,#700000)!important}
 /* info du jour juste avant une carte mise en évidence : garder le contour (la règle d'origine le rendait transparent) */
 .pub .acts>.dnote:not(.cnote):is(:has(+.slot .cards>.cpre:first-child+.card.hl),*),.acts>.dnote.dnote:not(.cnote):is(:has(+.slot .cards>.cpre:first-child+.card.hl),*){border-color:var(--caln,#700000)!important;border-style:solid!important;border-width:1.5px!important}
+/* information du jour : centrée entre l'intitulé de la journée et la première carte */
+.pub.fview .days .acts>.dnote{margin-top:-7px!important;margin-bottom:7px!important}
 /* centrés : seuls, côte à côte avec « complet », et en carte agrandie */
 .cpre>.dnote,.acts>.dnote{align-self:center!important}
 .zwrap>.dnote.ztop,.zwrap>.dnote,.zwrap>.cpre{align-self:center!important}
@@ -4291,7 +4293,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.27';
+const APP_VERSION='v261207.28';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
