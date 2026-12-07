@@ -39,9 +39,7 @@ window.EJ_PUSH=(()=>{
   async function setTopics(t){const o=st();o.topics=t;save(o);const sub=await current();if(sub&&o.on)await post('sub',{sub:sub.toJSON(),topics:t})}
   return {DEF,list,st,ok,ios,standalone,current,on,off,setTopics};
 })();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/fonts/inter.css" rel="stylesheet">
 <style id="public-css">
 :root{
   --cream:#F5F4F1; --paper:#FFFFFF; --ink:#141317; --ink2:#6A6772; --line:#E5E2DC;
@@ -1620,6 +1618,7 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .ntp{padding:14px!important;margin-bottom:12px}.ntp .hint{text-align:left}.ntst{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px}.ntst b{text-align:right}.ntst .sub{color:var(--ink2,#77737d)}
 .ntj-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.ntj-h b{font-size:15px}.ntj-h span{font-size:12.5px;color:var(--ink2,#77737d);white-space:nowrap}
 .ntj-b{margin:6px 0 8px;font-size:14px;line-height:1.4}.ntj-m{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.ntj-m>span:nth-child(odd){color:var(--ink2,#77737d)}.ntj-m a{color:inherit;text-decoration:underline}
+.xtl p{margin:0 0 8px;font-size:13.5px;line-height:1.4}.xtl b{font-weight:600}
 .ntrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ntrow .in{flex:1;min-width:0}.ntst i{font-style:normal;font-size:12px}
 .dp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dp-h b{text-transform:capitalize}
 .dp-g{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:auto;gap:4px;text-align:center;align-items:center;height:auto!important}.dp-g>span{display:block;height:38px!important;min-height:0!important}.dp-g>i{display:block;height:auto!important}.dp-g i{font-style:normal;font-size:12px;color:var(--ink2,#77737d)}
@@ -2566,7 +2565,7 @@ const AP_LS='ej-auth-form';
 const RESA_DEF='https://espacefamille.aiga.fr/index.html?dossier=11696191';window.EJ_RESA_DEF=RESA_DEF;
 const MAIL_RESA_DEF='La réservation est définitive quand celle-ci a été réglée sur le portail famille.';
 const LEGAL_HOST='Cloudflare, Inc.\n101 Townsend Street, San Francisco, CA 94107, États-Unis\n+1 888 993 5273';
-const LEGAL_PRIV="Les inscriptions et les réservations, ainsi que les données personnelles qu'elles contiennent, sont gérées sur le portail famille, dont les conditions d'utilisation et la politique de confidentialité sont consultables ici :";
+const LEGAL_PRIV="Les inscriptions, les réservations, ainsi que les autorisations parentales transmises par mail, avec les données personnelles qu'elles contiennent, sont traitées conformément à la politique de confidentialité du portail famille, consultable ici :";
 const LEGAL_COOK="Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience. Les réglages d'affichage, les choix de notifications et l'autorisation parentale pré-remplie sont conservés uniquement sur l'appareil utilisé et ne sont transmis à aucun serveur. L'abonnement aux notifications est enregistré de façon anonyme et peut être arrêté à tout moment.";
 const LEGAL_A11Y="Ce site est non conforme au référentiel général d'amélioration de l'accessibilité (RGAA) : aucun audit n'a été réalisé à ce jour.";
 window.EJ_LEGAL={host:LEGAL_HOST,priv:LEGAL_PRIV,cook:LEGAL_COOK,a11y:LEGAL_A11Y};
@@ -2683,7 +2682,8 @@ const loadedFonts={};
 function loadFont(name){
   if(!FONTS[name]||loadedFonts[name])return;loadedFonts[name]=1;
   const l=document.createElement('link');l.rel='stylesheet';
-  l.href='https://fonts.googleapis.com/css2?family='+name.replace(/ /g,'+')+':wght@'+FONTS[name].w+'&display=swap';
+  // polices hébergées sur le site (aucune requête vers Google)
+  l.href='/fonts/'+name.toLowerCase().replace(/ /g,'-')+'.css';
   document.head.appendChild(l);
 }
 document.addEventListener('fullscreenchange',()=>document.documentElement.classList.toggle('isfs',!!document.fullscreenElement));
@@ -2873,13 +2873,14 @@ function mountPublic(root,data,opts){
       <h3>Mentions légales</h3>
       <p><b>Éditeur</b><br>${v(g.ed,miss)}${tl(g.edAddr)?'<br>'+nlb(tl(g.edAddr)):''}${tl(g.edTel)?'<br>'+esc(tl(g.edTel)):''}${tl(g.edWeb)?`<br><a href="${esc(/^https?:/.test(tl(g.edWeb))?tl(g.edWeb):'https://'+tl(g.edWeb))}" target="_blank" rel="noopener noreferrer">${esc(tl(g.edWeb).replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:''}</p>
       <p><b>${esc((g.dirLabel||'').trim()||'Directeur de la publication')}</b><br>${tl(g.dir)?nlb(tl(g.dir)):miss}${tl(g.dirMail)?`<br><a href="mailto:${esc(tl(g.dirMail))}">${esc(tl(g.dirMail))}</a>`:''}</p>
-      <p><b>Hébergeur</b><br>${v(g.host,nlb(LEGAL_HOST))}</p>
       <h3>Données personnelles</h3>
-      <p>${v(g.privacy,nlb(LEGAL_PRIV))}${fu?`<br><a href="${esc(fu)}" target="_blank" rel="noopener noreferrer">portail famille</a>`:''}</p>
+      <p>${v(g.privacy,nlb(LEGAL_PRIV))}${fu?` <a href="${esc(fu)}" target="_blank" rel="noopener noreferrer">portail famille</a>`:''}</p>
       <h3>Cookies</h3>
       <p>${v(g.cookies,nlb(LEGAL_COOK))}</p>
       <h3>Accessibilité numérique</h3>
-      <p>${v(g.a11y,nlb(LEGAL_A11Y))}</p></div>`;
+      <p>${v(g.a11y,nlb(LEGAL_A11Y))}</p>
+      <h3>Hébergeur</h3>
+      <p>${v(g.host,nlb(LEGAL_HOST))}</p></div>`;
     (root.querySelector('.pub')||root).appendChild(m);
     const close=()=>{m.classList.remove('on');setTimeout(()=>m.remove(),160)};
     // la fenêtre garde ses gestes pour elle (défilement du texte) ; fermeture au relâchement, même si un clic est absorbé ailleurs
@@ -3319,12 +3320,12 @@ function mountPublic(root,data,opts){
   });
   function loadJsPDF(){
     if(window.jspdf)return Promise.resolve(window.jspdf);
-    return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>res(window.jspdf);sc.onerror=rej;document.head.appendChild(sc)});
+    return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='/vendor/jspdf-2.5.1.umd.min.js';sc.onload=()=>res(window.jspdf);sc.onerror=rej;document.head.appendChild(sc)});
   }
   const noEmo=t=>String(t||'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/[⩽]/g,'<=').replace(/[⩾]/g,'>=').replace(/→/g,'->').replace(/\s+/g,' ').trim();
   function loadH2C(){
     if(window.html2canvas)return Promise.resolve(window.html2canvas);
-    return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=rej;document.head.appendChild(sc)});
+    return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='/vendor/html2canvas-1.4.1.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=rej;document.head.appendChild(sc)});
   }
   const AUTH_TXT='J\'ai bien pris note des conditions d\'organisation de l\'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s\'il n\'a pas le matériel prévu ci-dessus.';
   // autorisation parentale : cartouche calendrier (dates) à gauche de la carte
@@ -4120,7 +4121,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.4';
+const APP_VERSION='v261207.5';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4346,7 +4347,7 @@ function setReorg(main,page){
     L=[pick('periodes'),pick('fermeture'),pick('aff-cal'),pick('aff-cal-def'),pick('aff-cal-jour'),mk('cal-cartes','Cartes : intitulés et nocturne',[...kids('th-intitules'),nh,nl]),mk('cal-icones',"Kit d'icônes de l'éditeur",kids('th-icones'))]}
   else if(page==='menu'){title='Menu principal';
     L=[mk('menu-theme','Thème',kids('th-couleurs').filter(n=>n!==nh&&n!==nl)),mk('menu-police','Police',kids('th-police')),pick('aff-home')]}
-  else L=[pick('aff-global'),pick('legal'),pick('tarifs'),pick('ages'),pick('inscription'),pick('autorisation'),pick('acces'),pick('token')];
+  else L=[pick('aff-global'),pick('legal'),pick('externes'),pick('tarifs'),pick('ages'),pick('inscription'),pick('autorisation'),pick('acces'),pick('token')];
   const out=document.createElement('div');out.className='setx';L.filter(Boolean).forEach(n=>out.appendChild(n));
   setx.style.display='none';setx.after(out);
   const h1=main.querySelector('.h-row h1');if(h1)h1.textContent=title;
@@ -5388,6 +5389,12 @@ function renderSettings(main){ensureAppIcons();
     ${fold('ages','Catégories de participants',`<p class="hint">Affichées en ruban bleu sur les cartes concernées. Aucune cochée sur une carte = tout public.</p>
       ${(st.info.ages||[]).map((g,i)=>`<div class="row" data-agi="${i}"><input class="in" data-agf="${i}" value="${esc(g.label)}" placeholder="ex. pré-ados, 11-14 ans…"><button class="ico" data-agdel="${i}" aria-label="Supprimer">✕</button></div>`).join('')}
       <button class="btn sm" id="agadd">＋ Catégorie</button>`,(st.info.ages||[]).length+' catégorie(s)')}
+    ${fold('externes','Outils externes intégrés',`<p class="hint" style="text-align:left">Ces fichiers ont été copiés sur le site : ils sont servis par l'appli elle-même, sans aucune requête vers un service tiers.</p>
+      <div class="xtl"><p><b>Polices</b> Outfit, Poppins, Plus Jakarta Sans, DM Sans, Nunito, Fredoka, Inter<br>caractères de la page publique et de l'éditeur · licence SIL Open Font License 1.1</p>
+      <p><b>jsPDF 2.5.1</b><br>création du PDF de l'autorisation parentale · licence MIT</p>
+      <p><b>html2canvas 1.4.1</b><br>mise en page de l'autorisation avant le PDF · licence MIT</p></div>
+      <h4 class="tsh">Services extérieurs encore utilisés</h4>
+      <p class="hint" style="text-align:left">• Cloudflare : hébergement du site, de la base et des images.<br>• Services de notification des navigateurs (Google, Apple, Mozilla) : acheminent les notifications aux appareils abonnés.<br>• Liens ouverts seulement au toucher : plan de l'adresse (Google Maps ou Plans d'Apple), portail famille, liens des cartes.</p>`)}
     ${(()=>{const g=st.info.legal||{},D=window.EJ_LEGAL,f=(k,l,ph,ta)=>`<label class="fld"><span>${l}</span>${ta?`<textarea class="in" data-lg="${k}" rows="${ta}" placeholder="${esc(ph)}">${esc(g[k]||'')}</textarea>`:`<input class="in" data-lg="${k}" placeholder="${esc(ph)}" value="${esc(g[k]||'')}">`}</label>`;
       return fold('legal','Mentions légales et accessibilité',`<p class="hint">Affiché sur l'accueil (lien « mentions légales, confidentialité et cookies » en bas du cartouche contact). Un champ vide reprend le texte grisé.</p>
       <h4 class="tsh">Éditeur</h4>${f('ed','Nom de l\'éditeur','ex. Communauté de communes du Val de Cher Controis')}${f('edAddr','Adresse','adresse du siège',2)}${f('edTel','Téléphone','numéro de téléphone')}${f('edWeb','Site internet','ex. www.val2c.fr')}
@@ -5607,7 +5614,7 @@ async function exportPublic(){
   const lib=document.getElementById('public-lib').textContent;
   const data={days:S.pub,settings:{info:settings().info,periods:settings().periods}};
   const json=JSON.stringify(data).replace(/</g,'\\u003c');
-  const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(settings().info.name||'Espace jeunes')} — le Programme</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${css}</style></head><body><div id="app"></div><script>${lib}<\/script><script>EJ.mountPublic(document.getElementById('app'),${json},{noAssets:true});<\/script></body></html>`;
+  const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(settings().info.name||'Espace jeunes')} — le Programme</title><link href="${location.origin}/fonts/inter.css" rel="stylesheet"><style>${css}</style></head><body><div id="app"></div><script>${lib}<\/script><script>EJ.mountPublic(document.getElementById('app'),${json},{noAssets:true});<\/script></body></html>`;
   try{await S.downloads.save({filename:'programme-espace-jeunes.html',data:html});toast('Fichier exporté ✓')}
   catch(e){toast('Export annulé ou impossible',true)}
 }
