@@ -2553,6 +2553,22 @@ function bbFit(r){const bd=r.querySelector('.badges'),br=r.querySelector('.bring
   if(!r.classList.contains('nolbl')){const em=br.querySelector('.em'),b=br.querySelector('b');if(em&&b)r.dataset.lw=Math.ceil(em.getBoundingClientRect().width+7+b.getBoundingClientRect().width+5)}
   const lw=+r.dataset.lw||0,bw=[...br.querySelectorAll('.insc-btn')].reduce((t,x)=>t+x.getBoundingClientRect().width+5,0),W=r.clientWidth,bdw=bd.getBoundingClientRect().width+10;
   const nl=bdw+lw+bw>W&&bdw+bw<=W;if(r.classList.contains('nolbl')!==nl)r.classList.toggle('nolbl',nl)}
+// autorisation parentale : contenu de la carte en texte, pour le mail (horaires, lieu, public, réservation, tarif, à prévoir, infos)
+function apCardText(a){const tx=h=>{const d=document.createElement('div');d.innerHTML=String(h||'');d.querySelectorAll('.pq-f,.pq-s').forEach(e=>{if(e.parentElement.querySelector('.pq-d'))e.remove()});d.querySelectorAll('.sep').forEach(e=>e.replaceWith(' · '));d.querySelectorAll('br').forEach(e=>e.replaceWith(' / '));return d.textContent.replace(/\s+/g,' ').replace(/^ · /,'').trim()};
+  const L=[],t=a.timing||{},w=t.mode==='depart'&&(t.start||t.end)?(t.start?LBL.depart+' à '+fmtTH(t.start):'')+(t.end?(t.start?', ':'')+'retour à '+fmtTH(t.end):''):rngH(t.start,t.end);
+  if(w)L.push('Horaires : '+tx(w));
+  if(String(a.place||'').trim())L.push('Lieu : '+String(a.place).trim());
+  if(a.transport)L.push('Transport : prévu par l\'espace jeunes');
+  const ag=agesOf(a);if(ag.length)L.push('Public : '+ag.join(', '));
+  if(a.booking&&a.booking.on)L.push(cap(LBL.resa)+(a.booking.places?' : '+a.booking.places+' '+(+a.booking.places===1?'place':'places'):''));
+  {const d=document.createElement('div');d.innerHTML=badgesHTML(a);const bs=[...d.querySelectorAll('.badge')].filter(b=>!b.classList.contains('age')&&!b.classList.contains('resa-l')&&!b.textContent.startsWith(LBL.resa));
+   const tr=bs.map(b=>tx(b.outerHTML)).filter(Boolean);if(tr.length)L.push('Tarif : '+tr.join(' · '))}
+  const br=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(x=>x&&!AUTH_RE.test(x));if(br.length)L.push(cap(LBL.bring)+' : '+br.join(', '));
+  if(String(a.important||'').trim())L.push('Information importante : '+String(a.important).trim());
+  if(a.closedDuring&&String(LBL.closed||'').trim())L.push(String(LBL.closed).trim());
+  if(a.nightAct&&String(LBL.nightInfo||'').trim()&&String(LBL.nightInfo).trim()!=='-')L.push(String(LBL.nightInfo).trim());
+  const ab=String(a.about||'').trim();
+  return {lines:L,desc:String(a.desc||'').trim(),about:ab,link:extUrl(a.link)}}
 // autorisation parentale : panneau sous « à prévoir » (imprimé vide, ou PDF pré-rempli)
 function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
   <button type="button" class="ap-t" aria-expanded="true"><svg class="ap-tri" viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg>ou pré-remplir :</button>
@@ -3291,14 +3307,15 @@ function mountPublic(root,data,opts){
           const dt=per,T=noEmo(a.title||'activité').trim(),P=fd.parts.join(', ');
           const now=new Date(),hm=now.getHours()+'h'+String(now.getMinutes()).padStart(2,'0'),dn=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
           const ville=(((I.contact||{}).address||'').match(/(?:\sà\s+|,\s*)([^,\n]+?)\s*$/)||[])[1]||'';
-          const sub=T+' • Autorisation parentale'+(P?' pour '+P:'');
+          const sub=(P?P+' • ':'')+T+', autorisation parentale';
           // corps du mail : identité, titre et date de l'activité, engagement, signature, pied
           const ctx=(I.authText||AUTH_TXT).trim(),n=fd.parts.length,RI=((I.mailResaInfo==null?MAIL_RESA_DEF:I.mailResaInfo)||'').trim();
           const PL=n>1?fd.parts.slice(0,-1).join(', ')+' et '+fd.parts[n-1]:P;
           // même structure que le PDF : titre, identité, activité (date, horaires, lieu), engagement, signature
           const hh=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));return m?(+m[1])+'h'+(m[2]==='00'?'':m[2]):''},tm=a.timing||{},t0=hh(tm.start),t1=hh(tm.end);
           const hrs=t0&&t1?'de '+t0+' à '+t1:t0?'à partir de '+t0:t1?'jusqu\'à '+t1:'',lieu=String(a.place||'').trim();
-          const body=['AUTORISATION PARENTALE',(I.name||'Espace jeunes').trim(),'','Je soussigné(e), Madame / Monsieur '+fd.sig+',','représentant(e) légal(e) de '+PL+',','Contact téléphonique : '+fd.urg,'Adresse mail : '+fd.mail,'','autorise '+(n>1?'leur':'sa')+' participation à l\'activité suivante :','',T.toUpperCase()].concat(dt?[cap(dt)+(hrs?', '+hrs:'')]:hrs?[cap(hrs)]:[]).concat(lieu?['Lieu : '+lieu]:[]).join('\n')
+          const CT=apCardText(a);
+          const body=['AUTORISATION PARENTALE',(I.name||'Espace jeunes').trim(),'','Je soussigné(e), Madame / Monsieur '+fd.sig+',','représentant(e) légal(e) de '+PL+',','Contact téléphonique : '+fd.urg,'Adresse mail : '+fd.mail,'','autorise '+(n>1?'leur':'sa')+' participation à l\'activité suivante :','',T.toUpperCase()].concat(CT.desc?[CT.desc]:[]).concat(dt?[cap(dt)]:[]).concat(CT.lines).concat(CT.about?['',CT.about]:[]).concat(CT.link?['',CT.link]:[]).join('\n')
             +(I.authCheck!==false&&fd.ok&&ctx?'\n\n☑ '+ctx:'')+'\n\nFait le '+dn+' à '+hm+(ville?', à '+ville:'')+'\nSignature du représentant légal : '+fd.sig+(RI&&RI!=='-'?'\n\nℹ️ '+RI:'');
           const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
@@ -4130,7 +4147,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.6';
+const APP_VERSION='v261207.7';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
