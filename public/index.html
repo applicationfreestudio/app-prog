@@ -2476,9 +2476,18 @@ const VIS_LIST=[
 ];
 const VIS={};VIS_LIST.forEach(([k,e,l,c1,c2,cats])=>VIS[k]={key:k,emoji:e,label:l,c1,c2,cats:cats.split(' ')});
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+// emoji centré sur son dessin réel : la position du glyphe dans sa boîte varie selon la police emoji (Apple, Google, Microsoft),
+// on mesure l'encre une fois par emoji (dessin dans un canvas, puis repérage des pixels) et on place le texte pour que le dessin soit au centre de la vignette
+const EMO_FF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif',EMO_C={};
+function emoOff(e){if(EMO_C[e])return EMO_C[e];let r={x:100,y:138};
+  try{const cv=document.createElement('canvas');cv.width=cv.height=240;const c=cv.getContext('2d',{willReadFrequently:true});c.font='104px '+EMO_FF;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#000';c.fillText(e,120,160);
+    const d=c.getImageData(0,0,240,240).data;let x0=240,y0=240,x1=-1,y1=-1;for(let y=0;y<240;y++)for(let x=0;x<240;x++)if(d[(y*240+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1-x0>20&&y1-y0>20)r={x:+(100+120-(x0+x1)/2).toFixed(1),y:+(100+160-(y0+y1)/2).toFixed(1)}}catch(_){}
+  return EMO_C[e]=r}
 function visualSVG(key){
   const v=VIS[key]||VIS.etoile;
-  return `<svg class="vis" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(v.label)}"><rect width="200" height="200" fill="${v.c1}"/><rect width="200" height="200" fill="#fff" opacity=".72"/><text x="100" y="106" text-anchor="middle" dominant-baseline="central" font-size="104">${v.emoji}</text></svg>`;
+  const o=emoOff(v.emoji);
+  return `<svg class="vis" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(v.label)}"><rect width="200" height="200" fill="${v.c1}"/><rect width="200" height="200" fill="#fff" opacity=".72"/><text x="${o.x}" y="${o.y}" text-anchor="middle" font-family="${EMO_FF.replace(/"/g,"'")}" font-size="104">${v.emoji}</text></svg>`;
 }
 const fmtTH=t=>fmtT(t);
 const rngH=(a,b)=>a&&b?'de '+fmtTH(a)+' à '+fmtTH(b):a?'à partir de '+fmtTH(a):b?'jusqu\'à '+fmtTH(b):'';
@@ -4259,7 +4268,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.18';
+const APP_VERSION='v261207.19';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
