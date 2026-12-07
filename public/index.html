@@ -1537,6 +1537,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .authp .ap-chk input,.authp .ap-keep input{-webkit-appearance:none;appearance:none;flex:0 0 16px;box-sizing:border-box;width:16px!important;height:16px!important;min-width:16px;min-height:0!important;max-height:16px;padding:0!important;align-self:center;margin:0;border:1.5px solid var(--caln,#700000);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
 .authp .ap-chk input:checked,.authp .ap-keep input:checked{background:var(--caln,#700000)}
 .authp .ap-chk input:checked::after,.authp .ap-keep input:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.authp .ap-go .ap-ico{display:inline-grid;place-items:center;margin:0 7px 0 0}
 .authp .ap-go{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;padding:7px 12px;border:0;border-radius:9px;background:var(--caln,#700000);color:#fff;font:500 14px var(--pf);cursor:pointer}
 .authp .ap-keep{display:flex;align-items:center;gap:7px;margin:6px 0 0 2px;line-height:1.25;font-size:13px;color:#5d5864}
 .authp .ap-keep[hidden],.authp .ap-del[hidden]{display:none!important}
@@ -1610,6 +1611,8 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .crprev{border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;min-height:38px;min-width:38px;padding:0 7px;display:inline-grid;place-items:center;cursor:pointer}
 @media (max-width:560px){.cr-top .role{display:none}.cr-top .ver{display:inline!important}}
 .cr-top .r1>.app{margin-right:auto}.cr-top .r1>.role{margin-left:0}
+.crdev{font-size:12px!important;font-weight:600;padding:0 9px!important;white-space:nowrap}
+@media (max-width:420px){.crdev{font-size:11px!important;padding:0 6px!important}}
 .crsec{align-self:center;flex:0 0 auto;color:#fff;font-weight:700;font-size:15px;padding:0 4px 0 0}
 .crhome{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:8px auto}
 .crh{aspect-ratio:1/1;border:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-weight:700;font-size:17px;cursor:pointer;box-shadow:3px 3px 0 rgba(20,19,23,.25)}
@@ -2558,7 +2561,7 @@ function authPanel(id){return `<div class="authp" data-ap="${esc(id)}" hidden>
     <form class="ap-f" autocomplete="on" onsubmit="return false"><input class="ap-in" data-k="urg" name="tel" type="tel" inputmode="tel" placeholder="Contact téléphonique" autocomplete="tel">
     <input class="ap-in" data-k="mail" name="email" type="email" inputmode="email" placeholder="Adresse mail" required autocomplete="email"></form></div>
   <label class="ap-chk"><input type="checkbox" class="ap-ok"> ${esc((LBL.authShort||'').trim()||"J'ai bien pris note des conditions d'organisation")}</label>
-  <div class="ap-btns"><button type="button" class="ap-go" data-apgen="fill" disabled><span class="ap-st ap-num" aria-hidden="true"><b>1</b><i>✓</i></span><span class="ap-lbl">générer le PDF</span></button><span class="ap-arr" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg></span><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><span class="ap-st ap-num" aria-hidden="true"><b>2</b><i>✓</i></span><span class="ap-lbl">l'envoyer par mail</span></button></div>
+  <div class="ap-btns"><button type="button" class="ap-go ap-mail" data-apmail="1" disabled><span class="ap-st ap-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><span class="ap-lbl">envoyer par mail</span></button></div>
   <label class="ap-keep"><input type="checkbox" class="ap-kp"> Sauvegarder ces informations sur mon appareil</label>
   <button type="button" class="ap-del" hidden><span aria-hidden="true">×</span> Supprimer les infos</button></div></div>`}
 const AP_LS='ej-auth-form';
@@ -2576,12 +2579,12 @@ function apFill(p){if(p.dataset.ok)return;p.dataset.ok='1';let d=null;try{d=JSON
   if(!d)return;const set=(k,v)=>{const e=p.querySelector(`[data-k="${k}"]`);if(e)e.value=v||''};set('sig',d.sig);set('mail',d.mail);set('urg',d.urg);
   const ps=d.parts||[];if(ps[0])p.querySelector('[data-k="part"]').value=ps[0];ps.slice(1).forEach(v=>p.querySelector('.ap-parts').appendChild(apPartRow(v)));p.querySelector('.ap-kp').checked=true;apSaved(p,true);apLabel(p)}
 function apSaved(p,on){p.querySelector('.ap-keep').hidden=on;p.querySelector('.ap-del').hidden=!on}
-function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;p.querySelector('.ap-ok').checked=false;delete p.dataset.gen;{const l=p.querySelector('.ap-go[data-apgen] .ap-lbl');if(l)l.textContent='générer le PDF'}apSaved(p,false);apLabel(p);
+function apReset(p){try{localStorage.removeItem(AP_LS)}catch(e){}p.querySelectorAll('.ap-in').forEach(i=>i.value='');p.querySelectorAll('.ap-parts .ap-pr+.ap-pr').forEach(r=>r.remove());p.querySelector('.ap-kp').checked=false;p.querySelector('.ap-ok').checked=false;delete p.dataset.gen;apSaved(p,false);apLabel(p);
   // retour à la situation initiale : formulaire replié, bouton « l'autorisation parentale › »
   p.hidden=true;p.classList.remove('apc');{const t=p.querySelector('.ap-t');if(t)t.setAttribute('aria-expanded','true')}const c=p.closest('.card'),ab=c&&c.querySelector('.auth-btn[data-auth="'+CSS.escape(p.dataset.ap)+'"]');
   if(ab){ab.classList.remove('apo','done','busy');const l=ab.querySelector('.ap-l'),st=ab.querySelector('.ap-st');if(l)l.textContent="l'autorisation parentale";if(st){st.classList.remove('apd');st.innerHTML=CHEV_SVG;ab.appendChild(st)}}}
 function apLabel(p){const d=apRead(p),ok=!!(d.sig&&d.parts.length&&d.urg&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail)&&d.ok),k=JSON.stringify(d);
-  const g=p.querySelector('.ap-go[data-apgen]');g.disabled=!ok;g.classList.toggle('done',!!(ok&&p.dataset.gen===k));p.querySelector('.ap-mail').disabled=!(ok&&p.dataset.gen===k)}
+  p.querySelector('.ap-mail').disabled=!ok}
 function extUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v.replace(/^\/+/,'');return /^https?:\/\/[^\s]+$/i.test(v)?v:''}
 function needsAuth(a){return !!(a.auth||(a.bring||[]).some(x=>AUTH_RE.test(x)))}
 // date adaptative : niveau 0 « mercredi 23 décembre 2026 », 1 sans l'année, 2 « mercredi 23.12 », 3 « mer. 23.12 »
@@ -2621,7 +2624,7 @@ function cardHTML(a,opts){
     return `<div class="sj-when"><div class="sj1">${a.transport?BUS_SVG:''}<span class="sjm">${dep}<span><i class="w">retour le </i>${DT(end,opts.date)}${t.end?' à '+fmtT(t.end):''}</span></span>${full}</div></div>`})():'';
   const info=(BB=>BB[0]&&BB[1]?`<div class="bbrow${/^<p class="bring[^>]*data-io/.test(BB[1])?' ionly':''}">${BB[0]}${BB[1]}</div>`:BB[0]+BB[1])([badgesHTML(a),(()=>{const it0=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'')).filter(Boolean), au=auth&&!opts.noAuthBtn, A="l'autorisation parentale à faire signer";
       // éléments choisis dans les paramètres (« Bouton inscription ») : boutons sur leur propre ligne, vers la page inscription (lien à venir)
-      const isB=x=>INSC_ITEMS.has(x.toLowerCase()),bt=it0.filter(isB),BT=x=>`<a class="insc-btn"${INSC_URL?(INAPP?` href="#inscription" data-go="insc"`:` href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer"`):' role="button" aria-disabled="true"'}>${esc(x)}${CHEV_SVG}</a>`;
+      const isB=x=>INSC_ITEMS.has(x.toLowerCase()),bt=it0.filter(isB),BT=x=>`<a class="insc-btn"${INSC_URL?(INAPP&&window.EJ_INSC_DEV?` href="#inscription" data-go="insc"`:` href="${esc(INSC_URL)}" target="_blank" rel="noopener noreferrer"`):' role="button" aria-disabled="true"'}>${esc(x)}${CHEV_SVG}</a>`;
       // éléments séparés par des virgules ; « et » devant le dernier (remplacé par une virgule s'il passe à la ligne, voir lastSep)
       if(!it0.length&&!au)return '';
       const btn=au&&opts.date&&!opts.noAssets;
@@ -2841,8 +2844,9 @@ function mountPublic(root,data,opts){
   opts=opts||{};{const ag=data&&data.settings&&data.settings.info&&data.settings.info.ages;if(Array.isArray(ag)&&ag.length)AGES=ag}if(data&&data.settings&&data.settings.tarifs)TARIFS=data.settings.tarifs;
   const DDATE=opts.hashNav&&/^#jour=\d{4}-\d\d-\d\d$/.test(location.hash)?location.hash.slice(6):'';
   const DIRECT=DDATE?'':opts.hashNav&&(location.hash==='#jour'||location.hash==='#defile'||location.hash==='#filtre')?location.hash.slice(1):'';
-  const st={animT:performance.now(),days:{},settings:{},sheet:false,past:false,view:opts.home&&!DIRECT&&!DDATE&&!(opts.hashNav&&location.hash==='#programme')?(opts.hashNav&&location.hash==='#envies'?'envies':opts.hashNav&&location.hash==='#inscription'?'insc':opts.hashNav&&location.hash==='#reservation'?'resa':'home'):'prog'};
-  if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;const v=location.hash==='#programme'?'prog':location.hash==='#envies'?'envies':location.hash==='#inscription'?'insc':location.hash==='#reservation'?'resa':'home';if(v!==st.view){const bk=v==='prog'&&st.back;st.back=null;st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();if(bk){const sc=root.closest('.realview')||document.scrollingElement;[0,120,350,700].forEach(t=>setTimeout(()=>{sc.scrollTop=bk.y},t))}else window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH()}});
+  window.EJ_INSC_DEV=!!opts.inscDev;
+  const st={animT:performance.now(),days:{},settings:{},sheet:false,past:false,view:opts.home&&!DIRECT&&!DDATE&&!(opts.hashNav&&location.hash==='#programme')?(opts.startView||(opts.hashNav&&location.hash==='#envies'?'envies':opts.hashNav&&location.hash==='#inscription'&&opts.inscDev?'insc':opts.hashNav&&location.hash==='#reservation'?'resa':'home')):'prog'};
+  if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;const v=location.hash==='#programme'?'prog':location.hash==='#envies'?'envies':location.hash==='#inscription'&&opts.inscDev?'insc':location.hash==='#reservation'?'resa':'home';if(v!==st.view){const bk=v==='prog'&&st.back;st.back=null;st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();if(bk){const sc=root.closest('.realview')||document.scrollingElement;[0,120,350,700].forEach(t=>setTimeout(()=>{sc.scrollTop=bk.y},t))}else window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH()}});
   const HICO={famille:'<circle cx="8" cy="7.5" r="2.6"/><path d="M3.5 18.5v-1.3a4.5 4.5 0 0 1 9 0v1.3"/><circle cx="16.5" cy="8.5" r="2.2"/><path d="M14.2 13.1a3.8 3.8 0 0 1 6.3 2.9v1.5"/>',horaires:'<path d="M12 19.6c-1.1-.7-8.4-5.1-8.4-10.2A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.4 2.8c0 5.1-7.3 9.5-8.4 10.2z"/>',programme:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',informations:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',inscription:'<path d="M9 4h6l1 2h2.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H8z"/><path d="M9 13l2 2 4-4"/>'};
   const kico=(k,info)=>{const sv=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${info.tileBold?3.1:2.6}" stroke-linecap="round" stroke-linejoin="round">${HICO[k]}</svg>`,u=`url('data:image/svg+xml,${encodeURIComponent(sv)}')`;return `<span class="kicw" aria-hidden="true"><i class="kic ktx" style="-webkit-mask-image:${u};mask-image:${u}"></i></span>`};
   // lettrage « découpé » : on y voit le fond (photo ou couleur) exactement aligné
@@ -2972,7 +2976,7 @@ function mountPublic(root,data,opts){
   async function envPhoto(f){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}localStorage.setItem(MYBG_LS,d);mySet('bg','local');render()}catch(e){alert("Impossible d'enregistrer cette photo sur l'appareil.")}}
   function homeHTML(info){
-    return `<main class="home"><div class="hgrid">${[['informations','les informations'],['programme','le programme'],['horaires','mes envies'],['inscription','l\'inscription']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&INSC_URL?(()=>{const it=`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`,fu=RESA_URL;if(!fu)return it;
+    return `<main class="home"><div class="hgrid">${[['informations','les informations'],['programme','le programme'],['horaires','mes envies'],['inscription','l\'inscription']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&(INSC_URL&&opts.inscDev||RESA_URL)?(()=>{const it=INSC_URL&&opts.inscDev?`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`,fu=RESA_URL;if(!fu)return it;
           // portail famille : bouton à part sous l'inscription, même rendu que les tuiles, couleur du logo du portail
           const fc='#1CB8CF',TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),fm=a=>`color-mix(in srgb,color-mix(in srgb,${fc} ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
           return `<div class="hcol">${it}<a class="ht on hfam" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" style="--caln:${fc};--t1:${fm(TA)};--t2:${fm(TA*.62)}">${(()=>{const t1=(info.famTop==null||info.famTop==='')?"L'ESPACE":info.famTop.trim()==='-'?'':info.famTop,t2=(info.famMain||'').trim()||'FAMILLE',lg=info.famLogo&&!opts.noAssets?(window.EJ_ASSET_BASE||'/_blob/')+esc(info.famLogo):'/famlogo.png';return `<img class="hflogo" src="${lg}" alt=""><span class="hftx">${t1?`<span class="ktx hfs">${esc(t1)}</span>`:''}<span class="ktx">${esc(t2)}</span></span>`})()}</a></div>`})():`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
@@ -3279,7 +3283,9 @@ function mountPublic(root,data,opts){
       const g=e.target.closest('[data-apgen]');if(g&&!g.classList.contains('busy')&&!g.disabled){const id=apn.dataset.ap;
         const fd=apRead(apn);try{if(apn.querySelector('.ap-kp').checked||!apn.querySelector('.ap-del').hidden){localStorage.setItem(AP_LS,JSON.stringify(fd));apSaved(apn,true)}else localStorage.removeItem(AP_LS)}catch(_){}
         authPDF(id,g,fd).then(ok=>{if(ok){apn.dataset.gen=JSON.stringify(fd);apLabel(apn)}})}
-      const mb=e.target.closest('[data-apmail]');if(mb&&!mb.disabled){const id=apn.dataset.ap,fd=apRead(apn);{const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.authMailTo||'').trim()||((I.contact||{}).email||'')).trim();
+      const mb=e.target.closest('[data-apmail]');if(mb&&!mb.disabled){const id=apn.dataset.ap,fd=apRead(apn);
+        try{if(apn.querySelector('.ap-kp').checked||!apn.querySelector('.ap-del').hidden){localStorage.setItem(AP_LS,JSON.stringify(fd));apSaved(apn,true)}else localStorage.removeItem(AP_LS)}catch(_){}
+        {const reg=ACTS_REG[id]||{},a=reg.a||{},I=(st.settings&&st.settings.info)||{},to=((I.authMailTo||'').trim()||((I.contact||{}).email||'')).trim();
           const lo=x=>fmtLong(x).toLowerCase(),yr=x=>parse(x).getFullYear(),d0=reg.date,d1=d0&&spanOf(a)==='multi'&&a.endDate&&a.endDate>d0?a.endDate:d0;
           const per=!d0?'':d1===d0?'le '+lo(d0)+' '+yr(d0):(d0.slice(0,7)===d1.slice(0,7)?'du '+lo(d0).replace(/\s+\S+$/,''):'du '+lo(d0)+(yr(d0)!==yr(d1)?' '+yr(d0):''))+' au '+lo(d1)+' '+yr(d1);
           const dt=per,T=noEmo(a.title||'activité').trim(),P=fd.parts.join(', ');
@@ -3289,8 +3295,11 @@ function mountPublic(root,data,opts){
           // corps du mail : identité, titre et date de l'activité, engagement, signature, pied
           const ctx=(I.authText||AUTH_TXT).trim(),n=fd.parts.length,RI=((I.mailResaInfo==null?MAIL_RESA_DEF:I.mailResaInfo)||'').trim();
           const PL=n>1?fd.parts.slice(0,-1).join(', ')+' et '+fd.parts[n-1]:P;
-          const body=['Je soussigné(e) '+fd.sig+',','','Contact téléphonique : '+fd.urg,'Adresse mail : '+fd.mail,'','autorise la participation de '+PL+', à l\'activité :','',T.toUpperCase()].concat(dt?[cap(dt)]:[]).join('\n')
-            +(I.authCheck!==false&&fd.ok&&ctx?'\n\n☑ '+ctx:'')+'\n\nFait le '+dn+' à '+hm+(ville?' à '+ville:'')+'\n'+fd.sig+'\n\n📎 Joindre le fichier PDF généré sur l\'appareil.'+(RI&&RI!=='-'?'\n\nℹ️ '+RI:'');
+          // même structure que le PDF : titre, identité, activité (date, horaires, lieu), engagement, signature
+          const hh=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));return m?(+m[1])+'h'+(m[2]==='00'?'':m[2]):''},tm=a.timing||{},t0=hh(tm.start),t1=hh(tm.end);
+          const hrs=t0&&t1?'de '+t0+' à '+t1:t0?'à partir de '+t0:t1?'jusqu\'à '+t1:'',lieu=String(a.place||'').trim();
+          const body=['AUTORISATION PARENTALE',(I.name||'Espace jeunes').trim(),'','Je soussigné(e), Madame / Monsieur '+fd.sig+',','représentant(e) légal(e) de '+PL+',','Contact téléphonique : '+fd.urg,'Adresse mail : '+fd.mail,'','autorise '+(n>1?'leur':'sa')+' participation à l\'activité suivante :','',T.toUpperCase()].concat(dt?[cap(dt)+(hrs?', '+hrs:'')]:hrs?[cap(hrs)]:[]).concat(lieu?['Lieu : '+lieu]:[]).join('\n')
+            +(I.authCheck!==false&&fd.ok&&ctx?'\n\n☑ '+ctx:'')+'\n\nFait le '+dn+' à '+hm+(ville?', à '+ville:'')+'\nSignature du représentant légal : '+fd.sig+(RI&&RI!=='-'?'\n\nℹ️ '+RI:'');
           const cc=to&&fd.mail.toLowerCase()!==to.toLowerCase()?fd.mail:'';
           location.href='mailto:'+encodeURIComponent(to||fd.mail)+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}}
       return}
@@ -4121,7 +4130,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.5';
+const APP_VERSION='v261207.6';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4217,7 +4226,7 @@ function render(){
   if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','notif','notif-log','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
   const v=UI.view,sec=CR_SEC[v],back='accueil';
   app.innerHTML=`<div class="cr">
-    <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span><button class="crprev" id="creye" title="Vue réelle" aria-label="Vue réelle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${EJ.fsBtn('dark')}</div>
+    <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span><button class="crprev crdev" id="crinsc" title="Page d'inscription (développement)">inscription dev</button><button class="crprev" id="creye" title="Vue réelle" aria-label="Vue réelle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${EJ.fsBtn('dark')}</div>
       ${sec?`<nav class="tabs">${sec==='cal'?'':`<span class="crsec">${CR_TITLE[sec]}</span>`}${CR_TABS[sec].map(([k,l])=>tabBtn(k,l)).join('')}</nav>`:''}</header>
     <div class="cr-main" id="crmain"></div></div>`;
   const main=document.getElementById('crmain');
@@ -4231,6 +4240,7 @@ function render(){
   else renderCalendar(main);
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
   const ey=app.querySelector('#creye');if(ey)ey.onclick=()=>openRealView();
+  const ide=app.querySelector('#crinsc');if(ide)ide.onclick=()=>openRealView({insc:true});
   const on=app.querySelector('.tab.on');if(on){const pn=on.parentNode;pn.scrollLeft=Math.max(0,on.offsetLeft+on.offsetWidth-pn.clientWidth+12)}
   syncBars();
 }
@@ -5561,15 +5571,15 @@ function bindSettings(main,st){
 
 /* ---------- Aperçu mobile ---------- */
 // vue réelle : la page publique complète (accueil compris), avec les brouillons selon le choix de « Vue réelle »
-function openRealView(){
+function openRealView(o){o=o||{};
   const PM=UI.pvMode||'all';
   const days=PM==='pub'?Object.assign({},S.pub):PM==='draft'?Object.fromEntries(Object.keys(S.drafts).filter(k=>!S.pub[k]||status(k)==='mod').map(k=>[k,S.drafts[k]])):Object.assign({},S.pub,S.drafts);
   const ov=document.createElement('div');ov.className='realview';
   ov.innerHTML='<div class="rv-root"></div><button class="rv-exit">Quitter la vue réelle</button>';
   document.body.appendChild(ov);document.body.style.overflow='hidden';
   EJ.resetVisitor();ov.querySelector('.rv-root').scrollTop=0;
-  mountPublic(ov.querySelector('.rv-root'),{days,settings:{info:settings().info,periods:settings().periods}},{home:true});
-  ov.querySelector('.rv-exit').onclick=()=>{ov.remove();document.body.style.overflow=''};
+  mountPublic(ov.querySelector('.rv-root'),{days,settings:{info:settings().info,periods:settings().periods}},o.insc?{home:true,inscDev:true,startView:'insc'}:{home:true});
+  ov.querySelector('.rv-exit').onclick=()=>{ov.remove();document.body.style.overflow='';window.EJ_INSC_DEV=false};
 }
 function renderPreview(main){
   const PM=UI.pvMode||'all';
