@@ -4294,7 +4294,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261207.29';
+const APP_VERSION='v261208.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4377,6 +4377,16 @@ function openModal(html,{cls='',onClose}={}){
   modals.push(m);return m;
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(modals.length)modals[modals.length-1].close();else if(UI.drawer)closeDrawer()}});
+// confirmation d'envoi avec le mot de passe de diffusion (gardé seulement le temps de l'envoi, jamais enregistré)
+function passBox(msg){
+  return new Promise(res=>{
+    const m=openModal(`<div class="mh"><h3>Confirmer l'envoi</h3></div><div class="mb"><p style="margin:0 0 12px;font-size:15px;line-height:1.5">${esc(msg)}</p><form id="ppf" onsubmit="return false"><label class="fld"><span>Mot de passe de diffusion</span><input class="in" id="ppin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label></form></div><div class="mf"><button class="btn" data-a="no">Annuler</button><button class="btn pri" data-a="ok">Envoyer</button></div>`,{cls:'sm',onClose:()=>res(null)});
+    const inp=m.el.querySelector('#ppin');setTimeout(()=>inp.focus(),50);
+    const go=()=>{const v=inp.value;if(!v){inp.focus();return}res(v);m.close()};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+    m.el.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='ok')go();else{res(null);m.close()}});
+  });
+}
 function confirmBox(msg,{ok='Confirmer',no='Annuler',danger=false}={}){
   return new Promise(res=>{
     const m=openModal(`<div class="mh"><h3>Confirmer</h3></div><div class="mb"><p style="margin:0;font-size:15px;line-height:1.5">${esc(msg)}</p></div><div class="mf"><button class="btn" data-a="no">${esc(no)}</button><button class="btn ${danger?'warn':'pri'}" data-a="ok">${esc(ok)}</button></div>`,{cls:'sm',onClose:()=>res(false)});
@@ -4426,6 +4436,7 @@ async function renderNotif(main){
   if(!window.EJ_CF||!window.EJ_CF.api){main.innerHTML='<div class="note">Les notifications demandent la version en ligne.</div>';return}
   main.innerHTML='<div class="loading">Chargement des notifications…</div>';
   let d;try{d=await window.EJ_CF.api('push/stats')}catch(e){main.innerHTML=`<div class="note">Impossible de charger les notifications : ${esc(e.message)}</div>`;return}
+  UI.ntPassReq=!!d.passReq;
   if(UI.view!=='notif')return;
   const f=UI.nt=UI.nt||{title:'',body:'',target:'home',date:'',all:true,topics:[]};
   const cnt=k=>d.subs.filter(t=>t.includes(k)).length,n=()=>f.all?d.subs.length:d.subs.filter(t=>t.some(x=>f.topics.includes(x))).length;
@@ -4456,9 +4467,10 @@ async function renderNotif(main){
     renderNotif(main)};
   q('#ntgo').onclick=async()=>{if(!f.title.trim())return toast('Écris un titre',true);if(f.target==='day'&&!f.date)return toast('Choisis la date',true);
     const nb=n();if(!nb)return toast('Aucun appareil abonné pour ces destinataires',true);
-    if(!await confirmBox(`Envoyer « ${f.title.trim()} » à ${nb} appareil${nb>1?'s':''} ?`,{ok:'Envoyer'}))return;
+    const msg=`Envoyer « ${f.title.trim()} » à ${nb} appareil${nb>1?'s':''} ?`;let pass;
+    if(UI.ntPassReq){pass=await passBox(msg);if(pass==null)return}else if(!await confirmBox(msg,{ok:'Envoyer'}))return;
     const b=q('#ntgo');b.disabled=true;b.textContent='envoi…';let ok=0,tot=0;
-    try{const base=Object.assign(payload(),f.all?{all:true}:{topics:f.topics});let r=await window.EJ_CF.api('push/send',base);ok+=r.ok;tot+=r.sent;
+    try{const base=Object.assign(payload(),f.all?{all:true}:{topics:f.topics},pass!=null?{pass}:{});let r=await window.EJ_CF.api('push/send',base);ok+=r.ok;tot+=r.sent;
       while(r.next!=null){b.textContent=`envoi… ${tot}`;r=await window.EJ_CF.api('push/send',Object.assign({},base,{id:r.id,offset:r.next}));ok+=r.ok;tot+=r.sent}
       toast(`Envoyé : ${ok} reçu${ok>1?'s':''} sur ${tot} ✓`);UI.nt=null}catch(e){toast('Envoi interrompu : '+e.message,true)}
     renderNotif(main)};
@@ -4472,7 +4484,7 @@ async function renderNotifLog(main,more){
   const ALL=window.EJ_PUSH.list(settings().info),lab=t=>t==='all'?'tous':(()=>{try{return JSON.parse(t).map(k=>(ALL.find(x=>x[0]===k)||[k,k])[1]).join(', ')}catch(e){return t}})();
   const org=location.origin;
   main.innerHTML=`<div class="h-row"><h1>Journal des notifications</h1></div>
-  ${UI.ntLog.length?UI.ntLog.map(l=>`<div class="panel ntp ntj"><div class="ntj-h"><b>${esc(l.title)}</b><span>${esc(new Date(l.at).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))} à ${esc(new Date(l.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</span></div>
+  ${UI.ntLog.length?UI.ntLog.map(l=>l.topics==='refus'?`<div class="panel ntp ntj ntref"><div class="ntj-h"><b>⛔ Envoi refusé</b><span>${esc(new Date(l.at).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))} à ${esc(new Date(l.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</span></div><p class="ntj-b">${esc(l.body)}${l.title?` · titre : « ${esc(l.title)} »`:''}</p></div>`:`<div class="panel ntp ntj"><div class="ntj-h"><b>${esc(l.title)}</b><span>${esc(new Date(l.at).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))} à ${esc(new Date(l.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</span></div>
     ${l.body?`<p class="ntj-b">${esc(l.body)}</p>`:''}
     <div class="ntj-m"><span>Lien</span><a href="${esc(org+l.url)}" target="_blank" rel="noopener">${esc(ntWhere(l.url))}</a>
     <span>Destinataires</span><span>${esc(lab(l.topics))}</span>
@@ -4488,7 +4500,19 @@ function renderNotifParam(main){
   <div class="panel ntp"><h2 style="margin:0 0 4px;font-size:16px">Thèmes</h2><p class="hint" style="margin:0 0 10px">Les jeunes choisissent parmi les thèmes proposés. Un thème caché n'est pas proposé aux jeunes : seuls les appareils de l'équipe s'y abonnent, depuis la page Envoyer.</p>
   ${L.map((t,i)=>`<div class="ntrow"><input class="in" data-ptl="${i}" value="${esc(t.label)}" maxlength="40" ${t.soon?'disabled':''}>${t.soon?'<span class="nt-chip off">bientôt</span>':`<label class="sw" style="margin:0"><input type="checkbox" data-pth="${i}" ${t.hidden?'':'checked'}> proposé</label>`}${t.soon?'':`<button class="ico" data-ptd="${i}" title="Supprimer ce thème">✕</button>`}</div>`).join('')}
   <div class="row" style="gap:8px;margin-top:10px"><input class="in" id="ptnew" maxlength="40" placeholder="nouveau thème, ex. les sorties" style="flex:1"><button class="btn" id="ptadd">Ajouter</button></div>
-  <p class="hint" style="margin-top:10px">« mes envies » : pour l'instant un thème comme les autres. Plus tard, il préviendra uniquement pour les cartes choisies par le jeune.</p></div>`;
+  <p class="hint" style="margin-top:10px">« mes envies » : pour l'instant un thème comme les autres. Plus tard, il préviendra uniquement pour les cartes choisies par le jeune.</p></div>
+  <div class="panel ntp" id="pppan"><h2 style="margin:0 0 4px;font-size:16px">Mot de passe de diffusion</h2><p class="hint" style="margin:0 0 6px" id="ppstate">Vérification…</p>
+  <p class="hint" style="margin:0 0 10px">Demandé à chaque envoi à tous ou à un thème (pas pour un test sur ton appareil). Il n'est jamais enregistré : le serveur garde seulement une empreinte, dans le secret Cloudflare <b>PUSH_PASS</b>. Après 5 erreurs, les envois sont bloqués 15 minutes.</p>
+  <form onsubmit="return false"><div class="row" style="gap:8px;flex-wrap:wrap"><input class="in" id="pp1" type="password" autocomplete="new-password" placeholder="mot de passe (10 caractères minimum)" style="flex:1 1 200px"><input class="in" id="pp2" type="password" autocomplete="new-password" placeholder="le retaper" style="flex:1 1 200px"><button class="btn" id="ppgen">Générer l'empreinte</button></div></form>
+  <div id="ppout" hidden style="margin-top:10px"><textarea class="in" id="pphash" readonly rows="3" style="width:100%;font:12px/1.4 ui-monospace,monospace;word-break:break-all"></textarea>
+  <div class="row" style="gap:8px;margin-top:6px"><button class="btn pri" id="ppcopy">Copier l'empreinte</button></div>
+  <ol class="hint" style="margin:10px 0 0;padding-left:18px;line-height:1.5"><li>Cloudflare › Workers &amp; Pages › <b>app-prog</b> › Settings › Variables and Secrets</li><li><b>Add</b> › type <b>Secret</b> › nom <b>PUSH_PASS</b> › colle l'empreinte</li><li><b>Deploy</b>. Le mot de passe est demandé dès le prochain envoi.</li></ol></div></div>`;
+  (async()=>{const e=main.querySelector('#ppstate');try{const d=await window.EJ_CF.api('push/stats');e.innerHTML=!d.passReq?'<b>Non défini</b> : les envois ne demandent pas de mot de passe.':d.passOk?'<b>Actif</b> : demandé à chaque envoi.':'<b>Secret PUSH_PASS mal formé</b> : les envois sont refusés. Colle une empreinte générée ci-dessous.'}catch(_){e.textContent=''}})();
+  main.querySelector('#ppgen').onclick=async()=>{const a=main.querySelector('#pp1').value,b=main.querySelector('#pp2').value;if(a.length<10)return toast('10 caractères minimum',true);if(a!==b)return toast('Les deux saisies sont différentes',true);
+    const it=20000,salt=crypto.getRandomValues(new Uint8Array(16)),k=await crypto.subtle.importKey('raw',new TextEncoder().encode(a),'PBKDF2',false,['deriveBits']),h=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,256));
+    const u=x=>btoa(String.fromCharCode(...x)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    main.querySelector('#pphash').value='pbkdf2$'+it+'$'+u(salt)+'$'+u(h);main.querySelector('#ppout').hidden=false;main.querySelector('#pp1').value='';main.querySelector('#pp2').value=''};
+  main.querySelector('#ppcopy').onclick=async()=>{const t=main.querySelector('#pphash');try{await navigator.clipboard.writeText(t.value);toast('Empreinte copiée ✓')}catch(_){t.select();document.execCommand('copy');toast('Empreinte copiée ✓')}};
   main.querySelectorAll('[data-ptl]').forEach(e=>e.onchange=()=>{const v=e.value.trim();if(!v)return renderNotifParam(main);L[+e.dataset.ptl].label=v;save(L,'Thème renommé ✓')});
   main.querySelectorAll('[data-pth]').forEach(e=>e.onchange=()=>{L[+e.dataset.pth].hidden=!e.checked;save(L,e.checked?'Thème proposé aux jeunes ✓':'Thème caché aux jeunes ✓')});
   main.querySelectorAll('[data-ptd]').forEach(e=>e.onclick=async()=>{const t=L[+e.dataset.ptd];if(!await confirmBox(`Supprimer le thème « ${t.label} » ? Les jeunes abonnés à ce thème ne le recevront plus.`,{ok:'Supprimer',danger:true}))return;save(L.filter(x=>x!==t),'Thème supprimé')});

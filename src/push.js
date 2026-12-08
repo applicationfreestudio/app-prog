@@ -116,6 +116,35 @@ export async function pushPublic(request, env, seg) {
   return null;
 }
 
+// ---- Mot de passe de diffusion (secret Cloudflare PUSH_PASS) ----
+// PUSH_PASS contient seulement l'empreinte « pbkdf2$<itérations>$<sel>$<empreinte> » (base64url), générée dans l'éditeur :
+// le mot de passe lui-même n'est jamais stocké. Saisi à chaque envoi. 5 erreurs → envois bloqués 15 minutes.
+const PP_MAX = 5, PP_LOCK = 15 * 60 * 1000;
+function ppParse(v) { const m = /^pbkdf2\$(\d{3,7})\$([A-Za-z0-9_-]{16,})\$([A-Za-z0-9_-]{40,})$/.exec(String(v || '').trim()); return m ? { it: +m[1], salt: unb64u(m[2]), hash: unb64u(m[3]) } : null; }
+async function ppDerive(pass, salt, it) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: it }, k, 256));
+}
+async function ppState(env) { const r = await env.DB.prepare("SELECT v FROM push_cfg WHERE k = 'pp_fail'").first(); try { return r ? JSON.parse(r.v) : { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
+const ppSave = (env, st) => env.DB.prepare("INSERT INTO push_cfg (k, v) VALUES ('pp_fail', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(st)).run();
+// renvoie null si l'envoi est autorisé, sinon la réponse d'erreur
+async function ppGate(env, pass, title) {
+  if (!env.PUSH_PASS) return null; // pas encore de mot de passe défini : comme avant
+  const ref = ppParse(env.PUSH_PASS);
+  if (!ref) return bad('Le secret PUSH_PASS est mal formé : colle l\'empreinte générée dans l\'éditeur.', 503);
+  const st = await ppState(env), now = Date.now();
+  if (st.until > now) return bad('Trop d\'essais : envois bloqués jusqu\'à ' + new Date(st.until).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) + '.', 429);
+  const got = typeof pass === 'string' && pass.length ? await ppDerive(pass, ref.salt, ref.it) : new Uint8Array(32);
+  let d = got.length ^ ref.hash.length; for (let i = 0; i < Math.min(got.length, ref.hash.length); i++) d |= got[i] ^ ref.hash[i];
+  if (d === 0) { if (st.n || st.until) await ppSave(env, { n: 0, until: 0 }); return null; }
+  const n = (st.until && st.until <= now ? 0 : st.n) + 1, locked = n >= PP_MAX;
+  await ppSave(env, { n: locked ? 0 : n, until: locked ? now + PP_LOCK : 0 });
+  // trace dans le journal des notifications
+  await env.DB.prepare('INSERT INTO push_log (id, at, title, body, url, topics, total, ok, gone, done) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 0, 0, 0)')
+    .bind(crypto.randomUUID(), new Date().toISOString(), String(title || '').slice(0, 80), locked ? 'Mot de passe incorrect — envois bloqués 15 minutes' : 'Mot de passe incorrect', '/', 'refus').run();
+  return bad(locked ? 'Mot de passe incorrect. Trop d\'essais : envois bloqués 15 minutes.' : 'Mot de passe incorrect (' + (PP_MAX - n) + ' essai' + (PP_MAX - n > 1 ? 's' : '') + ' restant' + (PP_MAX - n > 1 ? 's' : '') + ').', 403);
+}
+
 // ---- Routes administrateur : /api/push/stats, /api/push/send ----
 export async function pushAdmin(request, env, seg) {
   if (seg[0] !== 'push') return null;
@@ -123,7 +152,7 @@ export async function pushAdmin(request, env, seg) {
   if (a === 'stats' && m === 'GET') {
     const { results } = await env.DB.prepare('SELECT topics FROM push_subs').all();
     const logs = (await env.DB.prepare('SELECT id, at, title, body, url, topics, total, ok, gone, done FROM push_log ORDER BY at DESC LIMIT 10').all()).results;
-    return json({ subs: results.map(r => JSON.parse(r.topics)), logs });
+    return json({ subs: results.map(r => JSON.parse(r.topics)), logs: logs.filter(l => l.topics !== 'refus'), passReq: !!env.PUSH_PASS, passOk: !env.PUSH_PASS || !!ppParse(env.PUSH_PASS) });
   }
   if (a === 'log' && m === 'GET') {
     const off = Math.max(0, +new URL(request.url).searchParams.get('offset') || 0);
@@ -152,6 +181,7 @@ export async function pushAdmin(request, env, seg) {
       if (st === 404 || st === 410) await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?1').bind(row.endpoint).run();
       return json({ ok: st >= 200 && st < 300, status: st });
     }
+    { const g = await ppGate(env, b.pass, title); if (g) return g; }
     const topics = b.all ? [] : cleanTopics(b.topics);
     if (!b.all && !topics.length) return bad('Choisis au moins un thème.');
     const where = b.all ? '' : ' WHERE ' + topics.map((_, i) => `topics LIKE ?${i + 1}`).join(' OR ');
