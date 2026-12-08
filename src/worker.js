@@ -8,6 +8,11 @@ export default {
       try { return await handleApi(request, env); }
       catch (e) { return new Response(JSON.stringify({ error: 'Erreur serveur' }), { status: 500, headers: { 'content-type': 'application/json' } }); }
     }
+    // adresse parlante : /espacejeunesdeselles (et ses variantes : majuscules, accents, tirets, « sur-cher ») → accueil de l'appli
+    const slug = decodeURIComponent(url.pathname).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+    if (/^espacesjeunes|^espacejeunes|^espacejeune/.test(slug) && /selles?(surcher)?$/.test(slug)) {
+      return Response.redirect(url.origin + '/' + url.search, 302);
+    }
     return env.ASSETS.fetch(request);
   },
 };
