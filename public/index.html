@@ -1363,6 +1363,27 @@ a.fs-btn.insc-ext{text-decoration:none}
 /* la carte ne se tasse plus sur les petits écrans : la page défile */
 .pub.ishome.isinf,.pub.ishome.isenv{touch-action:pan-y} /* pages qui défilent : le glissement vertical doit passer */
 .home.envies,.home.infos{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+
+/* v261209.25 : petits écrans (largeur ≤ 380 px) — bandeau plus compact, titres de cartes jamais minuscules (passage à la ligne), textes un peu plus petits */
+@media (max-width:380px){
+.pub{--hh:64px!important}
+.pub-head .logo{width:50px!important;height:50px!important;border-radius:11px!important;font-size:19px!important}
+.pub-head .dvdate{width:50px!important;height:50px!important}.pub-head .dvdate>.cal-ico{width:50px!important;height:50px!important;border-radius:11px!important}
+.pub-head .brand b{font-size:17px!important}
+.pub-head .brand small{font-size:14.5px!important;margin-top:3px!important}
+.dgrid{grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important}
+.dcol .cal-ico{width:64px!important}
+.card h3{white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2!important}
+.inf-card{font-size:15.5px;padding:16px 14px 18px;--ind:30px}.inf-t{font-size:17.5px}.inf-fd>summary{font-size:17.5px!important}
+.hgrid{grid-template-rows:.9fr 1.1fr!important}.hcol>.ht.hfam{flex:0 0 40%!important}
+.pub-foot .partners-box{padding:6px 10px!important}.pub-foot .partners img{height:54px!important;max-width:140px!important}.pub-foot .partners{gap:8px 18px!important}
+.home .contact{padding:10px 14px!important}.home .contact li{font-size:14px!important}
+}
+/* v261209.25 : tuiles d'accueil plates (style menu créateur) : sans bordure épaisse ni lettres découpées, ombre décalée ; intensité et flou du thème conservés */
+.ishome .hgrid{gap:10px!important}
+.ishome .hgrid .ht.on:not(.hfam){border:0!important;border-radius:16px!important;box-shadow:3px 3px 0 rgba(20,19,23,.22)!important}
+.ishome .hgrid .ht.on:not(.hfam) .ktx:not(.kic){background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;color:#fff!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))!important}
+.ishome .hgrid .ht.on:not(.hfam) .kic{background:#fff!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))!important}
 /* v261209.20 : retrait de première ligne des paragraphes = alignement du texte du cartouche horaires (2 + 22 + 12 px) */
 .inf-card{--ind:36px}
 .inf-card .inf-pp{text-indent:var(--ind)}
@@ -3390,7 +3411,7 @@ function mountPublic(root,data,opts){
     const cs=getComputedStyle(h),pd=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),rg=document.createRange();rg.selectNodeContents(h);
     const hd=h.parentElement,hs=getComputedStyle(hd),av=hd.clientWidth-parseFloat(hs.paddingLeft)-parseFloat(hs.paddingRight)-Math.max(0,parseFloat(cs.marginLeft))-Math.max(0,parseFloat(cs.marginRight));
     const over=()=>{const k=h.offsetWidth?h.getBoundingClientRect().width/h.offsetWidth:1;return rg.getBoundingClientRect().width/(k||1)+pd+.75>av};
-    let f=parseFloat(cs.fontSize)||17;if(cap&&f>cap){f=cap;h.style.fontSize=f+'px'}while(over()&&f>9){f-=.5;h.style.fontSize=f+'px'}return f}
+    let f=parseFloat(cs.fontSize)||17;if(cap&&f>cap){f=cap;h.style.fontSize=f+'px'}const MIN=innerWidth<=380?13:9;while(over()&&f>MIN){f-=.5;h.style.fontSize=f+'px'}return f}
   // le titre replié n'est jamais plus grand que le même titre déplié
   function fitTitles(sc){(sc?[sc]:[...root.querySelectorAll('.card')]).forEach(c=>{const h=c.querySelector('h3');if(!h)return;
     if(!c.classList.contains('fold')||c.classList.contains('demi')){fitH(h);return}
@@ -4438,7 +4459,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.24';
+const APP_VERSION='v261209.25';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
