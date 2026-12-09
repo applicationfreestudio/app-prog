@@ -133,7 +133,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (min-width:600px){.dgrid{grid-template-columns:88px minmax(0,1fr);gap:18px}.cal-ico{width:88px}.card{grid-template-columns:140px minmax(0,1fr)}}
 
 /* barre du haut : toujours visible, sous l'encoche éventuelle */
-.pub-head{padding-top:0px}
+.pub-head{padding-top:var(--sat)}
 .pub-head .hb{display:flex;gap:8px;align-items:center;flex:0 0 auto}
 .fs-btn{width:38px;height:38px;border-radius:12px;border:1px solid rgba(20,19,23,.1);background:#fff;display:grid;place-items:center;color:var(--ink);box-shadow:var(--hi),0 1px 2px rgba(20,19,23,.06);flex:0 0 auto}
 .fs-btn.dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff;width:34px;height:34px;box-shadow:none}
@@ -965,7 +965,7 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .pub:not(.ishome) .partners{flex-wrap:nowrap!important;justify-content:center;gap:10px 26px;opacity:1;filter:none;-webkit-mask-image:linear-gradient(transparent 0%,#000 var(--plf,70%));mask-image:linear-gradient(transparent 0%,#000 var(--plf,70%))}
 .pub:not(.ishome) .partners img{height:var(--plh,84px)!important;max-width:48%!important;min-width:0;object-fit:contain}
 
-.pub-head{margin-top:0px;top:calc(var(--top,0px) + 0px)!important}
+.pub-head{margin-top:var(--sat);top:calc(var(--top,0px) + var(--sat))!important}
 
 .back-btn.out{animation:backout .5s cubic-bezier(.45,0,.2,1) both;overflow:hidden;pointer-events:none}
 @keyframes backout{from{width:26px;margin-left:-8px;margin-right:-6px;opacity:1}to{width:0;margin-left:0;margin-right:-12px;opacity:0}}
@@ -994,9 +994,9 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .card.nofold{cursor:pointer}
 
 /* zone de sécurité du haut (plein écran) : tout ce qui se cale sous le bandeau tient compte de son décalage */
-.day{scroll-margin-top:calc(var(--top) + 0px + var(--hh) + 10px)!important}
-.dcol{top:calc(var(--top) + 0px + var(--hh) + 12px)!important}
-.pub>.wm{top:calc(var(--top,0px) + 0px - 40px)!important}
+.day{scroll-margin-top:calc(var(--top) + var(--sat) + var(--hh) + 10px)!important}
+.dcol{top:calc(var(--top) + var(--sat) + var(--hh) + 12px)!important}
+.pub>.wm{top:calc(var(--top,0px) + var(--sat) - 40px)!important}
 
 /* --- v137 --- */
 .dnote span,.dnote{font-variant:small-caps;letter-spacing:.02em}
@@ -1107,10 +1107,10 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .pub-head .dvdate .dvhh b{font-size:21px!important;line-height:1!important}
 .pub-head .dvdate .dvhh small{font-size:16px!important;line-height:1!important;margin-top:3px!important}
 /* bandeau de titre opaque (seul le logo en filigrane apparaît) ; il couvre aussi la zone de sécurité du haut en plein écran, filigrane compris */
-html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;background:#EDEBE8!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;margin-top:0!important;top:var(--top,0px)!important;padding-top:0!important;padding-bottom:0!important;height:var(--hh)!important;box-sizing:border-box;align-items:center!important}
+html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;background:#EDEBE8!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;margin-top:0!important;top:var(--top,0px)!important;padding-top:var(--sat)!important;padding-bottom:0!important;height:calc(var(--hh) + var(--sat))!important;box-sizing:border-box;align-items:center!important}
 /* zone de sécurité du haut (plein écran) : transparente, la page défile derrière ; le filigrane y reste visible par-dessus */
-.pub>.wm{top:calc(var(--top,0px) + 0px - 40px)!important}
-.pub>.wm-safe{position:fixed!important;z-index:8!important;pointer-events:none;top:calc(var(--top,0px) + 0px - 40px)!important;right:calc(max(0px,(100vw - 680px) / 2) - 56px)!important;width:220px;height:220px;object-fit:contain;clip-path:inset(0 0 calc(100% - 40px) 0)!important}
+.pub>.wm{top:calc(var(--top,0px) + var(--sat) - 40px)!important}
+.pub>.wm-safe{position:fixed!important;z-index:8!important;pointer-events:none;top:calc(var(--top,0px) + var(--sat) - 40px)!important;right:calc(max(0px,(100vw - 680px) / 2) - 56px)!important;width:220px;height:220px;object-fit:contain;clip-path:inset(0 0 calc(100% - 40px) 0)!important}
 /* logo et calendrier du bandeau : même taille (marges égales en haut et en bas), même arrondi */
 .pub-head .logo{width:72px!important;height:72px!important;border-radius:12px!important}
 .pub-head .dvdate>.cal-ico{border-radius:12.7px!important}
@@ -1118,7 +1118,7 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 :root:fullscreen,:root:-webkit-full-screen{background:#F5F4F1}
 ::backdrop{background:#F5F4F1}
 /* jauge de progression : sous le bandeau, sans décaler les cartes */
-.pbar{position:fixed;z-index:12;left:0;right:0;top:calc(var(--top,0px) + 0px + var(--hh) - 2px);height:8px;pointer-events:none}
+.pbar{position:fixed;z-index:12;left:0;right:0;top:calc(var(--top,0px) + var(--sat) + var(--hh) - 2px);height:8px;pointer-events:none}
 /* 8 px : 2 px sur le bandeau, 6 px dessous ; extrémités arrondies */
 .pbar .pbt{position:absolute;top:0;bottom:0;display:flex;border-radius:4px;overflow:hidden;background:#EDEBE8}
 /* sous la jauge : le même fond que la bande des cartes à la une (sinon celui du bandeau) */
@@ -1199,12 +1199,12 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 /* journée fermée avec une carte « établissement fermé » : la carte reste visible sous l'intitulé de fermeture */
 .pub.fview .days>section.day.fvoff.hascl>.dgrid{display:grid!important;margin-top:14px}
 .pub.fview .days>section.day.fvoff.hascl{background:none!important}
-.pub.fview .pinned.pinfix{top:calc(var(--top,0px) + 0px + var(--hh) + var(--fvh,0px))!important}
+.pub.fview .pinned.pinfix{top:calc(var(--top,0px) + var(--sat) + var(--hh) + var(--fvh,0px))!important}
 /* première carte à la une figée dès l'arrivée, juste sous le menu */
 .pub.pub.fview .days>.pinned.pinfix{margin-top:-16px!important;padding-top:3px!important}
 .pub.fview .pbar .pbhit{height:15px}
 /* menu de la vue filtrée : collé sous le bandeau, au-dessus des cartes à la une */
-.fvbar{position:sticky;z-index:7;transform:translateZ(0);overflow:hidden;top:calc(var(--top,0px) + 0px + var(--hh));display:block;padding:10px 0 8px;margin-top:-18px;margin-bottom:-14px;background:linear-gradient(#d9d5dc,#d9d5dc) no-repeat left 0 bottom 0/100% 1px,#F5F4F1}
+.fvbar{position:sticky;z-index:7;transform:translateZ(0);overflow:hidden;top:calc(var(--top,0px) + var(--sat) + var(--hh));display:block;padding:10px 0 8px;margin-top:-18px;margin-bottom:-14px;background:linear-gradient(#d9d5dc,#d9d5dc) no-repeat left 0 bottom 0/100% 1px,#F5F4F1}
 .fvb{all:unset;box-sizing:border-box;height:30px;border-radius:8px!important;--fvc:color-mix(in srgb,var(--caln,#141317) 82%,#fff);padding:0 14px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--pf);font-size:14.5px;font-weight:600;color:color-mix(in srgb,var(--caln,#141317) 90%,#fff);white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:#fff;border:1.5px solid color-mix(in srgb,var(--caln,#141317) 45%,#fff);transition:opacity .15s,background-color .15s}
 .fvsc{position:relative;z-index:1;display:flex;align-items:center;gap:6px;padding-left:26px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
 .fvsc::-webkit-scrollbar{display:none}
@@ -1285,15 +1285,15 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .card:not(.fold) .gal,.card.zoomed .gal{align-items:start}
 .card:not(.fold) .gal img:last-child:nth-child(odd){aspect-ratio:auto!important}
 /* cartes à la une figées en haut */
-.pinned.pinfix{position:sticky;z-index:6;top:calc(var(--top,0px) + 0px + var(--hh));margin:0 -16px;padding:12px 16px 14px;
+.pinned.pinfix{position:sticky;z-index:6;top:calc(var(--top,0px) + var(--sat) + var(--hh));margin:0 -16px;padding:12px 16px 14px;
   background:linear-gradient(var(--cream,#F5F4F1) 82%,color-mix(in srgb,var(--cream,#F5F4F1) 0%,transparent))}
 /* pied de page et logos figés */
 .pub.fixfoot:not(.ishome) .pub-foot{position:sticky;bottom:0;z-index:11;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
   background:linear-gradient(color-mix(in srgb,var(--cream,#F5F4F1) 0%,transparent) 0,var(--cream,#F5F4F1) calc(18px + var(--plh,84px) * var(--plfn,.7)))}
 .pub.fixfoot:not(.ishome) .pub-foot::before{display:none}
 
-.dcol{top:calc(var(--top) + 0px + var(--hh) + var(--pinh,0px) + 12px)!important}
-.day{scroll-margin-top:calc(var(--top) + 0px + var(--hh) + var(--pinh,0px) + 10px)!important}
+.dcol{top:calc(var(--top) + var(--sat) + var(--hh) + var(--pinh,0px) + 12px)!important}
+.day{scroll-margin-top:calc(var(--top) + var(--sat) + var(--hh) + var(--pinh,0px) + 10px)!important}
 
 /* carte à la une figée : collée au bandeau dès le départ (pas de déplacement), phrase d'en-tête juste dessous */
 .pinned.pinfix{margin-top:-18px!important;padding-top:10px!important;padding-bottom:10px!important;margin-bottom:-22px}
@@ -1366,8 +1366,8 @@ a.fs-btn.insc-ext{text-decoration:none}
 /* v261209.20 : retrait de première ligne des paragraphes = alignement du texte du cartouche horaires (2 + 22 + 12 px) */
 .inf-card{--ind:36px}
 .inf-card .inf-pp{text-indent:var(--ind)}
-/* v261209.22 : en plein écran, le bandeau garde sa hauteur et monte dans la zone de sécurité (aucun décalage) */
-:root{--sat:0px}
+/* plein écran : infos et envies défilent aussi derrière la zone de sécurité du haut (comme le programme) */
+:root{--sat:0px}html.isfs{--sat:env(safe-area-inset-bottom,0px)} /* plein écran : petite bordure en haut, de la hauteur de la barre système du bas */
 .pub.ishome:is(.isinf,.isenv)>.home{position:absolute;inset:0;height:auto;padding-top:calc(var(--sat) + var(--hh,88px) + 14px)}
 /* infos : zoom à deux doigts autorisé */
 .pub.ishome.isinf,.home.infos{touch-action:pan-x pan-y pinch-zoom}
@@ -4438,7 +4438,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.22';
+const APP_VERSION='v261209.23';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
