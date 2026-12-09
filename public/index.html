@@ -661,6 +661,11 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-m .inf-row{display:block;text-align:center;font-size:0;line-height:0}.inf-m .inf-row+.inf-row{margin-top:12px}
 .inf-m .inf-row img{display:inline-block;vertical-align:middle;width:calc(50% - 6px);height:auto;max-width:none}.inf-m .inf-row img+img{margin-left:12px}
 .inf-m .inf-row.inf-one img{width:60%}.inf-m .inf-row.inf-full img{width:100%}
+.inf-hr{--hc:var(--caln,#700000);display:flex;align-items:center;gap:12px;margin:14px 0;padding:12px 2px;border:0;border-top:1.5px solid color-mix(in srgb,var(--hc) 55%,transparent);border-bottom:1.5px solid color-mix(in srgb,var(--hc) 55%,transparent);background:transparent;color:var(--hc)}
+.inf-hr svg{flex:0 0 22px}.inf-hr .nw{white-space:nowrap}.inf-hr .inf-hrc{display:flex;flex-direction:column;gap:10px;min-width:0}.inf-hrc>span{display:flex;flex-direction:column;gap:2px;min-width:0}.inf-hrc>.inf-hr2{color:var(--caln,#700000)}.inf-hrc>.inf-hr2.off{color:var(--shn,#065e00)}
+.inf-hr small{font-size:13.5px;font-weight:600}.inf-hr b{font-size:15.5px;font-weight:600;line-height:1.3;color:#222}.inf-hr em{font-style:normal;font-size:13px;color:#555}
+.inf-hr.off{--hc:var(--shn,#065e00)}
+.inf-hrx b,.inf-hrx em{color:var(--shn,#065e00)}
 .inf-sep{border:0;height:1px;background:color-mix(in srgb,var(--caln,#700000) 22%,transparent);margin:20px 8px}
 .inf-b{margin:12px 0;text-align:center}
 .inf-lkw{margin:2px 0}
@@ -2709,7 +2714,8 @@ function infoBlocks(info){return Array.isArray((info||{}).infoPage)&&info.infoPa
 function infoSrc(s){s=String(s||'');return /^(\/|https?:|data:|blob:)/.test(s)?s:(window.EJ_ASSET_BASE||'/_blob/')+s}
 // taille moyenne : quand les images d'une ligne sont chargées, chacune prend une largeur proportionnelle à son format → même hauteur, ligne pleine
 window.infRow=function(im){try{im.dataset.r=(im.naturalWidth/im.naturalHeight)||1;const row=im.parentElement,L=[...row.querySelectorAll('img')];if(L.length<2||L.some(x=>!x.dataset.r))return;const t=L.reduce((a,x)=>a+ +x.dataset.r,0);L.forEach(x=>{x.style.width=`calc((100% - ${12*(L.length-1)}px) * ${(+x.dataset.r/t).toFixed(5)})`})}catch(_){}};
-function infoPageHTML(L){let o='',open=false;const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+let INFO_CTX={};
+function infoPageHTML(L,ctx){INFO_CTX=ctx||{};let o='',open=false;const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   (L||[]).forEach(b=>{if(!b)return;if(b.t==='fold'){if(open)o+='</div></details>';o+=`<details class="inf-fd"><summary><span>${esc(infoTypo(b.label||'en savoir plus'))}</span>${CH}</summary><div class="inf-fdb">`;open=true}else if(b.t==='foldend'){if(open){o+='</div></details>';open=false}}else o+=infoBlockHTML(b)});
   if(open)o+='</div></details>';return o}
 function infoBlockHTML(b){
@@ -2717,6 +2723,22 @@ function infoBlockHTML(b){
   if(b.t==='title')return b.v?`<h2 class="inf-t">${esc(infoTypo(b.v))}</h2>`:'';
   if(b.t==='text')return b.v?`<div class="inf-p">${infoTypo(String(b.v).trim()).split(/\n[ \t]*\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p class="inf-pp">${aboutHTML(x)}</p>`).join('')}</div>`:'';
   if(b.t==='sep')return '<hr class="inf-sep">';
+  // horaires du jour : périodes d'ouverture de la journée, reprises du programme publié (rien si la journée n'est pas encore publiée)
+  if(b.t==='hours'){const now=new Date(),k=iso(now),D=INFO_CTX.days||{},d=D[k];if(!d&&!INFO_CTX.demo)return '';
+    const IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    const R=x=>x&&!x.closed?dayRanges(x):[],J=L=>{const P=L.map(([a,c])=>rng(a,c)).filter(Boolean).map(x=>`<span class="nw">${esc(x)}</span>`);return P.length>1?P.slice(0,-1).join(', ')+' et '+P[P.length-1]:P[0]||''};
+    const lab=(w,key)=>{const t=parse(key);return `${w}, ${DAYS[dow(key)]} ${t.getDate()===1?'1er':t.getDate()} ${MONTHS[t.getMonth()]}`};
+    const r0=d?R(d):(INFO_CTX.demo?[['14:00','18:00']]:[]),mn=now.getHours()*60+now.getMinutes();
+    // heure de fermeture passée : aujourd'hui fermé, et on annonce demain (si la journée est publiée)
+    const last=r0.length?r0[r0.length-1]:null,lastS=last?tm(last[0]):null,lastE=last?tm(last[1]):null;
+    const past=!!(last&&lastE!=null&&(lastS==null||lastE>lastS)&&mn>=lastE);
+    const j0=past?'':J(r0),why=d&&d.closed?String(d.closedReason||'').trim():'',shut=past||(d&&!j0);
+    let h=shut?`<span class="inf-hrx"><b>aujourd'hui, l'accueil est fermé</b>${why?`<em>${esc(why)}</em>`:''}</span>`:`<span><small>${lab("aujourd'hui",k)}</small><b>l'accueil est ouvert ${j0}</b></span>`;
+    // accueil fermé : prochaine journée d'ouverture publiée (demain, ou plus loin si plusieurs jours de fermeture)
+    if(shut){const t=new Date(now);for(let n=1;n<=62;n++){t.setDate(t.getDate()+1);const k1=iso(t),d1=D[k1];if(!d1)break;const j1=J(R(d1));if(!j1)continue;
+      const dl=`${DAYS[dow(k1)]} ${t.getDate()===1?'1er':t.getDate()} ${MONTHS[t.getMonth()]}`;
+      h+=n===1?`<span class="inf-hr2"><small>demain, ${dl}</small><b>l'accueil sera ouvert ${j1}</b></span>`:`<span class="inf-hr2"><small>prochaine ouverture</small><b>l'accueil sera ouvert <span class="nw">${dl}</span> ${j1}</b></span>`;break}}
+    return `<div class="inf-hr${shut?' off':''}">${IC}<span class="inf-hrc">${h}</span></div>`}
   if(b.t==='img'){const L=(b.src||[]).filter(Boolean);if(!L.length)return '';const sz=['s','m','l'].includes(b.size)?b.size:'s',I=x=>`<img src="${esc(infoSrc(x))}" alt="" loading="lazy"${sz==='m'?' onload="infRow(this)"':''}>`;
     // taille moyenne : 2 images par ligne sur toute la largeur du texte (même hauteur) ; une image seule : 80 % (100 % si elle termine une série)
     if(sz==='m'){const R=[];for(let k=0;k<L.length;k+=2)R.push(L.slice(k,k+2));return `<div class="inf-im inf-m${b.round?' inf-rd':''}">${R.map(r=>`<div class="inf-row${r.length===1?(L.length===1?' inf-one':' inf-full'):''}">${r.map(I).join('')}</div>`).join('')}</div>`}
@@ -3335,7 +3357,7 @@ function mountPublic(root,data,opts){
     const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
-    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoPageHTML(infoBlocks(info))}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();return}
+    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoPageHTML(infoBlocks(info),{days:st.days})}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();return}
     root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
@@ -4408,7 +4430,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.16';
+const APP_VERSION='v261209.17';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4615,7 +4637,7 @@ function renderInfos(main){
   const I=UI.setDraft.info=UI.setDraft.info||{};
   const own=()=>{if(!(Array.isArray(I.infoPage)&&I.infoPage.length))I.infoPage=clone(EJ.INFO_DEF);return I.infoPage};
   const L=Array.isArray(I.infoPage)&&I.infoPage.length?I.infoPage:EJ.INFO_DEF;
-  const NM={title:'Titre',text:'Texte',img:'Images',btn:'Bouton',link:'Lien',sep:'Séparateur',fold:'Début dépliable',foldend:'Fin dépliable'};
+  const NM={title:'Titre',text:'Texte',img:'Images',btn:'Bouton',link:'Lien',hours:'Horaires du jour',sep:'Séparateur',fold:'Début dépliable',foldend:'Fin dépliable'};
   const redraw=()=>{const y=window.scrollY;renderInfos(main);window.scrollTo(0,y)};
   // bouton Enregistrer toujours utilisable ; mis en évidence dès qu'il y a une modification (vérifié à chaque saisie, collage, dictée, correction automatique)
   const bar=()=>{const b=main.querySelector('#ifsave');if(b)b.classList.toggle('pri',setDirty())};
@@ -4623,7 +4645,7 @@ function renderInfos(main){
   const th=(I.theme||{}).color||'#700000',font=EJ.FONTS&&EJ.FONTS[I.font]?I.font:'Poppins';try{EJ.loadFont(font)}catch(e){}
   if(UI.infPv){
     main.innerHTML=`<div class="h-row"><h1>Les informations</h1><button class="btn" id="ifedit">✏️ Modifier</button></div>
-    <div class="inf-pv" style="--caln:${esc(th)};--pf:'${font}',system-ui,sans-serif;font-family:var(--pf)"><div class="inf-card">${EJ.infoPageHTML(L)}</div></div>
+    <div class="inf-pv" style="--caln:${esc(th)};--pf:'${font}',system-ui,sans-serif;font-family:var(--pf)"><div class="inf-card">${EJ.infoPageHTML(L,{days:Object.assign({},S.pub||{}),demo:1})}</div></div>
     <div class="sticky-save"><button class="btn" id="ifcancel">Annuler</button><button class="btn${setDirty()?' pri':''}" id="ifsave">💾 Enregistrer</button></div>`;
     main.querySelectorAll('.inf-pv a,.inf-pv button').forEach(x=>x.addEventListener('click',e=>e.preventDefault()));
     main.querySelector('#ifedit').onclick=()=>{UI.infPv=false;renderInfos(main)};
@@ -4641,6 +4663,7 @@ function renderInfos(main){
       <select class="in" data-ifto="${i}" style="margin-top:6px">${[['prog','ouvre le programme'],['insc','ouvre l\'inscription'],['url','ouvre un lien internet']].map(([k,l])=>`<option value="${k}" ${(b.to||'url')===k?'selected':''}>${l}</option>`).join('')}</select>
       ${(b.to||'url')==='url'?`<input class="in" data-ifu="${i}" value="${esc(b.url||'')}" placeholder="https://…" inputmode="url" style="margin-top:6px">`:''}`;
     else if(b.t==='fold')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="intitulé (affiché avec le chevron)"><p class="hint" style="margin:6px 0 0">Les blocs suivants, jusqu'à « Fin dépliable », se déplient au toucher.</p>`;
+    else if(b.t==='hours')c=`<p class="hint" style="margin:0">Affiche les périodes d'ouverture d'aujourd'hui, reprises du programme publié, ou « fermé ». Rien n'apparaît si la journée n'est pas encore publiée.</p>`;
     else if(b.t==='link')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="titre du lien"><input class="in" data-ifu="${i}" value="${esc(b.url||'')}" placeholder="https://…" inputmode="url" style="margin-top:6px">`;
     return `<div class="panel ifb ifb-${b.t}${inF[i]?' ifin':''}">${h}${c}</div>`};
   main.innerHTML=`<div class="h-row"><h1>Les informations</h1><button class="btn" id="ifpv">👁 Aperçu</button></div>
@@ -4672,10 +4695,10 @@ function renderInfos(main){
   const where=(t)=>new Promise(res=>{const a=L,lab=b=>{const w=x=>esc(String(x||'').replace(/\s+/g,' ').trim().split(' ').slice(0,7).join(' '))+(String(x||'').trim().split(/\s+/).length>7?'…':'');
       if(b.t==='img')return `<span class="ifw-im">${(b.src||[]).slice(0,4).map(x=>`<img src="${esc(EJ.infoSrc(x))}" alt="">`).join('')||'images (vide)'}</span>`;
       if(b.t==='sep')return '<i>— séparateur —</i>';if(b.t==='foldend')return '<i>fin du dépliable</i>';if(b.t==='fold')return '▸ '+w(b.label||'dépliable');
-      if(b.t==='btn'||b.t==='link')return (b.t==='btn'?'bouton : ':'lien : ')+w(b.label||b.url);return (b.t==='title'?'<b>'+w(b.v)+'</b>':w(b.v))||'<i>(vide)</i>'};
+      if(b.t==='hours')return '🕒 horaires du jour';if(b.t==='btn'||b.t==='link')return (b.t==='btn'?'bouton : ':'lien : ')+w(b.label||b.url);return (b.t==='title'?'<b>'+w(b.v)+'</b>':w(b.v))||'<i>(vide)</i>'};
     const m=openModal(`<div class="mh"><h3>Où placer ce bloc (${esc((NM[t]||'').toLowerCase())}) ?</h3></div><div class="mb ifw"><button class="ifw-o" data-w="0">⤒ au début de la page</button>${a.map((b,k)=>`<button class="ifw-o" data-w="${k+1}"><span class="ifw-n">après</span>${lab(b)}</button>`).join('')}</div><div class="mf"><button class="btn" data-a="no">Annuler</button><button class="btn pri" data-w="${a.length}">À la fin</button></div>`,{cls:'sm',onClose:()=>res(null)});
     m.el.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){res(+w.dataset.w);m.close();return}if(e.target.closest('[data-a=no]')){res(null);m.close()}})});
-  main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=async()=>{const t=e.dataset.ifadd,pos=await where(t);if(pos==null)return;const a=own();a.splice(pos,0,t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='link'?{t,label:'',url:''}:t==='fold'?{t,label:''}:t==='foldend'?{t}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[pos];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
+  main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=async()=>{const t=e.dataset.ifadd,pos=await where(t);if(pos==null)return;const a=own();a.splice(pos,0,t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='link'?{t,label:'',url:''}:t==='hours'?{t,label:''}:t==='fold'?{t,label:''}:t==='foldend'?{t}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[pos];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
   }
   main.querySelector('#ifcancel').onclick=()=>{UI.setDraft=null;UI.infPv=false;go('accueil')};
   main.querySelector('#ifsave').onclick=async()=>{const b=main.querySelector('#ifsave');const a=document.activeElement;if(a&&a.blur)a.blur();await new Promise(r=>setTimeout(r,60));
