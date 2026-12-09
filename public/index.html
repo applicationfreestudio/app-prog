@@ -1363,6 +1363,14 @@ a.fs-btn.insc-ext{text-decoration:none}
 /* la carte ne se tasse plus sur les petits écrans : la page défile */
 .pub.ishome.isinf,.pub.ishome.isenv{touch-action:pan-y} /* pages qui défilent : le glissement vertical doit passer */
 .home.envies,.home.infos{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+/* v261209.20 : retrait de première ligne des paragraphes = alignement du texte du cartouche horaires (2 + 22 + 12 px) */
+.inf-card{--ind:36px}
+.inf-card .inf-pp{text-indent:var(--ind)}
+/* plein écran : infos et envies défilent aussi derrière la zone de sécurité du haut (comme le programme) */
+:root{--sat:env(safe-area-inset-top,0px)}
+.pub.ishome:is(.isinf,.isenv)>.home{position:absolute;inset:0;height:auto;padding-top:calc(var(--sat) + var(--hh,88px) + 14px)}
+/* infos : zoom à deux doigts autorisé */
+.pub.ishome.isinf,.home.infos{touch-action:pan-x pan-y pinch-zoom}
 .home.infos>*{flex-shrink:0}.home.infos>.inf-card{margin:0 0 18px}
 .home.infos>.pub-foot{flex:0 0 auto;margin:auto -16px 0;padding-top:0!important}
 .home.infos>.pub-foot::before{content:'';display:block;height:1px;margin:0 22px 4px;background:linear-gradient(90deg,transparent,rgba(20,19,23,.16) 15%,rgba(20,19,23,.16) 85%,transparent)}
@@ -4430,7 +4438,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.19';
+const APP_VERSION='v261209.20';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
