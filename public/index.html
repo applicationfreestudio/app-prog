@@ -1367,7 +1367,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .inf-card{--ind:36px}
 .inf-card .inf-pp{text-indent:var(--ind)}
 /* plein écran : infos et envies défilent aussi derrière la zone de sécurité du haut (comme le programme) */
-:root{--sat:0px}html.isfs{--sat:env(safe-area-inset-bottom,0px)} /* plein écran : petite bordure en haut, de la hauteur de la barre système du bas */
+:root{--sat:0px}html.isfs{--sat:env(safe-area-inset-bottom,0px)}@media (pointer:coarse){html.isfs{--sat:max(5px,env(safe-area-inset-bottom,0px))}} /* plein écran : petite bordure en haut, de la hauteur de la barre système du bas */
 .pub.ishome:is(.isinf,.isenv)>.home{position:absolute;inset:0;height:auto;padding-top:calc(var(--sat) + var(--hh,88px) + 14px)}
 /* infos : zoom à deux doigts autorisé */
 .pub.ishome.isinf,.home.infos{touch-action:pan-x pan-y pinch-zoom}
@@ -4438,7 +4438,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.23';
+const APP_VERSION='v261209.24';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
