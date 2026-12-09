@@ -2030,6 +2030,10 @@ textarea.in{min-height:64px;resize:vertical}
 .ifimg img{max-width:56px;max-height:56px;object-fit:contain}.ifimg .ico{position:absolute;top:-8px;right:-8px;width:22px;height:22px;padding:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);font-size:11px}
 .ifadd{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border:1.5px dashed #cfc8d6;border-radius:10px;font-size:12px;color:#6b6575;cursor:pointer}
 .ifb-sep,.ifb-foldend{padding:6px 12px}.ifb-sep .ifb-h,.ifb-foldend .ifb-h{margin:0}
+.ifw{max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.ifw-o{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e4e0e8;border-radius:9px;font-size:14px;line-height:1.3;cursor:pointer;background:#fff}
+.ifw-o:hover,.ifw-o:focus-visible{border-color:#b9a9c9;background:#faf8fc}.ifw-n{flex:0 0 auto;font-size:11px;color:#8a8590;text-transform:uppercase;letter-spacing:.05em}
+.ifw-im{display:inline-flex;gap:6px}.ifw-im img{height:30px;max-width:60px;object-fit:contain}
 .ifb.ifin{margin-left:18px;border-left:3px solid #9fc3a9}.ifb-fold,.ifb-foldend{background:#eef6f0}.inf-pv{max-width:430px;margin:0 auto 70px}
 .sticky-save{position:sticky;bottom:12px;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
 .sticky-save>*{pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.18)}
@@ -4395,7 +4399,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.9';
+const APP_VERSION='v261209.10';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4653,7 +4657,14 @@ function renderInfos(main){
   main.querySelectorAll('[data-ifdel]').forEach(e=>e.onclick=async()=>{const i=+e.dataset.ifdel,b=L[i];if(!['sep','foldend'].includes(b.t)&&!await confirmBox(`Supprimer ce bloc (${(NM[b.t]||'').toLowerCase()}) ?`,{ok:'Supprimer',danger:true}))return;own().splice(i,1);redraw()});
   main.querySelectorAll('[data-ifimdel]').forEach(e=>e.onclick=()=>{const [i,j]=e.dataset.ifimdel.split(':').map(Number),a=own();a[i].src=(a[i].src||[]).filter((_,k)=>k!==j);redraw()});
   main.querySelectorAll('[data-ifimadd]').forEach(e=>e.onchange=async()=>{const i=+e.dataset.ifimadd,fs=[...e.files];if(!fs.length)return;try{const ids=[];for(const f of fs)ids.push((await S.assets.upload(f)).id);const a=own();a[i].src=(a[i].src||[]).concat(ids);redraw();toast(fs.length>1?'Images ajoutées ✓':'Image ajoutée ✓')}catch(_){toast('Envoi impossible',true)}});
-  main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=()=>{const t=e.dataset.ifadd,a=own();a.push(t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='link'?{t,label:'',url:''}:t==='fold'?{t,label:''}:t==='foldend'?{t}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[p.length-1];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
+  // ajout : on choisit l'emplacement (au début, ou après un bloc repéré par ses premiers mots ou ses images)
+  const where=(t)=>new Promise(res=>{const a=L,lab=b=>{const w=x=>esc(String(x||'').replace(/\s+/g,' ').trim().split(' ').slice(0,7).join(' '))+(String(x||'').trim().split(/\s+/).length>7?'…':'');
+      if(b.t==='img')return `<span class="ifw-im">${(b.src||[]).slice(0,4).map(x=>`<img src="${esc(EJ.infoSrc(x))}" alt="">`).join('')||'images (vide)'}</span>`;
+      if(b.t==='sep')return '<i>— séparateur —</i>';if(b.t==='foldend')return '<i>fin du dépliable</i>';if(b.t==='fold')return '▸ '+w(b.label||'dépliable');
+      if(b.t==='btn'||b.t==='link')return (b.t==='btn'?'bouton : ':'lien : ')+w(b.label||b.url);return (b.t==='title'?'<b>'+w(b.v)+'</b>':w(b.v))||'<i>(vide)</i>'};
+    const m=openModal(`<div class="mh"><h3>Où placer ce bloc (${esc((NM[t]||'').toLowerCase())}) ?</h3></div><div class="mb ifw"><button class="ifw-o" data-w="0">⤒ au début de la page</button>${a.map((b,k)=>`<button class="ifw-o" data-w="${k+1}"><span class="ifw-n">après</span>${lab(b)}</button>`).join('')}</div><div class="mf"><button class="btn" data-a="no">Annuler</button><button class="btn pri" data-w="${a.length}">À la fin</button></div>`,{cls:'sm',onClose:()=>res(null)});
+    m.el.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){res(+w.dataset.w);m.close();return}if(e.target.closest('[data-a=no]')){res(null);m.close()}})});
+  main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=async()=>{const t=e.dataset.ifadd,pos=await where(t);if(pos==null)return;const a=own();a.splice(pos,0,t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='link'?{t,label:'',url:''}:t==='fold'?{t,label:''}:t==='foldend'?{t}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[pos];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
   }
   main.querySelector('#ifcancel').onclick=()=>{UI.setDraft=null;UI.infPv=false;go('accueil')};
   main.querySelector('#ifsave').onclick=async()=>{const b=main.querySelector('#ifsave');const a=document.activeElement;if(a&&a.blur)a.blur();await new Promise(r=>setTimeout(r,60));
