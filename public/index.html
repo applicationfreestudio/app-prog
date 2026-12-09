@@ -652,7 +652,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-card{background:var(--paper,#fff);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 22px -12px rgba(0,0,0,.22);padding:18px 18px 20px;color:var(--ink,#1d1b20);font-size:15px;line-height:1.5}
 .inf-card>:first-child{margin-top:0}
 .inf-t{margin:14px 0 6px;font-size:17px;line-height:1.3;font-weight:700;color:var(--caln,#700000);text-align:center}
-.inf-p{margin:8px 0}.inf-p .pgap{display:block;height:8px}
+.inf-p{margin:8px 0;text-align:justify}.inf-p .pgap{display:block;height:8px}
 .inf-p .abl{display:flex;gap:8px;margin:2px 0}.inf-p .abl>i{font-style:normal;color:var(--caln,#700000)}
 .inf-im{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin:12px 0}
 .inf-im img{display:block;object-fit:contain}
@@ -1341,7 +1341,11 @@ a.fs-btn.insc-ext{text-decoration:none}
 .env-hd:focus:not(:focus-visible){outline:none}
 .home.envies .env-card{margin-left:12px;margin-right:12px}
 /* la carte ne se tasse plus sur les petits écrans : la page défile */
-.home.envies{overflow-y:auto;overscroll-behavior:contain}
+.pub.ishome.isinf,.pub.ishome.isenv{touch-action:pan-y} /* pages qui défilent : le glissement vertical doit passer */
+.home.envies,.home.infos{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.home.infos>*{flex-shrink:0}.home.infos>.inf-card{margin:0 0 18px}
+.home.infos>.pub-foot{flex:0 0 auto;margin:auto -16px 0;padding-top:0!important}
+.home.infos>.pub-foot::before{content:'';display:block;height:1px;margin:0 22px 4px;background:linear-gradient(90deg,transparent,rgba(20,19,23,.16) 15%,rgba(20,19,23,.16) 85%,transparent)}
 .home.envies>*{flex-shrink:0}
 .env-hd{grid-template-columns:64px minmax(0,1fr) 22px!important;padding-right:10px!important}
 .env-hd{padding-right:6px!important}
@@ -2641,9 +2645,9 @@ const AUTH_RE=/autorisation\s+parentale/i;
 // ---------- Page « les informations » : succession de blocs (titre, texte, images, bouton, séparateur) ----------
 // contenu de départ (document « les infos ») tant que le créateur n'a pas enregistré sa propre page
 const INFO_DEF=[
- {t:'text',v:"l'Espace jeunes de Selles-sur-Cher est une boite à outils pour les jeunes et leurs parents, proposé par le Val de Cher Controis et soutenue par la CAF du Loir-et-Cher,"},
+ {t:'text',v:"l'Espace jeunes de Selles-sur-Cher est une boîte à outils pour les jeunes et leurs parents, proposée par le Val de Cher Controis et soutenue par la CAF du Loir-et-Cher,"},
  {t:'img',size:'s',src:['/infos/label-ij.jpg','/infos/spro.jpg','/infos/caf41.jpg']},
- {t:'text',v:"l'adhésion à l'année n'est pas obligatoire pour venir à l'Espace jeunes,\nl'Information jeunesse et le Service Public Régionale de l'Orientation, SPRO sont des services anonyme et gratuit !\n\nLa structure est ouverte à tous les jeunes, collégiens, lycéens, étudiants, salariés, demandeurs d'emploi, mais aussi aux parents, enseignants, travailleurs sociaux, sur l'ensemble des sujets qui concernent les jeunes : enseignement, formation professionnelle et métiers, emploi, logement, transport, droit, santé, loisirs, culture, mobilité internationale.\n\nl'Espace jeunes est avant tout un lieu de vie sociale, d'implication et d'émancipation pour les jeunes."},
+ {t:'text',v:"l'adhésion à l'année n'est pas obligatoire pour venir à l'Espace jeunes,\nl'Information jeunesse et le Service Public Régional de l'Orientation, SPRO, sont des services anonymes et gratuits !\n\nLa structure est ouverte à tous les jeunes, collégiens, lycéens, étudiants, salariés, demandeurs d'emploi, mais aussi aux parents, enseignants, travailleurs sociaux, sur l'ensemble des sujets qui concernent les jeunes : enseignement, formation professionnelle et métiers, emploi, logement, transport, droit, santé, loisirs, culture, mobilité internationale.\n\nl'Espace jeunes est avant tout un lieu de vie sociale, d'implication et d'émancipation pour les jeunes."},
  {t:'sep'},
  {t:'img',size:'s',src:['/infos/horaires.png']},
  {t:'title',v:"l'accueil est ouvert en périodes scolaires, le mardi, jeudi et vendredi de 15h à 18h"},
@@ -2651,41 +2655,42 @@ const INFO_DEF=[
  {t:'btn',label:'le programme',to:'prog'},
  {t:'sep'},
  {t:'img',size:'s',src:['/infos/promeneurs-du-net.png']},
- {t:'text',v:"Notre équipe est également présente sur internet,\nles jeunes peuvent créer des groupes et y ajouter un animateur ou plusieurs et avoir les informations,\nles échanges avec les jeunes s'inscrivent dans la charte des Promeneurs du Net ; l'objectif de ce dispositif est de proposer une présence éducative sur Internet par des professionnelles de l'enfance et de la jeunesse,\n\nLes Promeneurs du Net ont pour objectif d'accompagner les jeunes et leurs parents en termes d'écoute, d'orientation, de prévention et de soutien."},
+ {t:'text',v:"Notre équipe est également présente sur internet,\nles jeunes peuvent créer des groupes et y ajouter un animateur ou plusieurs et avoir les informations,\nles échanges avec les jeunes s'inscrivent dans la charte des Promeneurs du Net ; l'objectif de ce dispositif est de proposer une présence éducative sur Internet par des professionnels de l'enfance et de la jeunesse,\n\nLes Promeneurs du Net ont pour objectif d'accompagner les jeunes et leurs parents en termes d'écoute, d'orientation, de prévention et de soutien."},
  {t:'sep'},
  {t:'img',size:'s',src:['/infos/tirelire.jpg','/infos/animations.png']},
  {t:'text',v:"Pour participer aux animations encadrées,\nune autorisation parentale est nécessaire, ainsi que le paiement d'une adhésion, elle est de 6€ pour l'année, 18€ pour les habitants hors du Val de Cher Controis."},
  {t:'btn',label:"l'inscription",to:'insc'},
- {t:'text',v:"Pour certaines activités un complément est à payer, les réservations et les règlements se font sur l'Espace famille,\nles bons vacances et passeport temps libre de la CAF et MSA sont déduits pour les activités des vacances, les chèques vacances sont acceptés également.\n\nCertaines activités, en particuliers les séjours sont proposés par groupe d'age :\n- pré-Ados : 6ème, 5ème ou 4ème\n- Ados : 3ème et plus"},
+ {t:'text',v:"Pour certaines activités un complément est à payer, les réservations et les règlements se font sur l'Espace famille,\nles bons vacances et passeport temps libre de la CAF et MSA sont déduits pour les activités des vacances, les chèques vacances sont acceptés également.\n\nCertaines activités, en particulier les séjours, sont proposées par groupe d'âge :\n- pré-Ados : 6ème, 5ème ou 4ème\n- Ados : 3ème et plus"},
  {t:'title',v:"Les autorisations de départ seul et de situation d'autonomie :"},
  {t:'text',v:"jusqu'à ses 16 ans, vous pouvez autoriser ou non votre enfant à quitter seul l'accueil, à partir de 16 ans les jeunes sont considérés comme autorisés.\n\nMême autorisés à quitter seul l'accueil, à partir de 21h les jeunes de moins de 14 ans doivent être accompagnés par une personne d'au moins 16 ans autorisée par la famille.\n\nLa situation d'autonomie : se déplacer en petit groupe de jeunes dans un parc à thème par exemple, est appréciée par le directeur-trice de l'accueil ; les jeunes restent sous la responsabilité de l'équipe.\n\nJusqu'à ses 14 ans, vous pouvez autoriser ou non votre enfant à être en situation d'autonomie ; à partir de 14 ans les jeunes sont considérés comme autorisés."},
  {t:'sep'},
  {t:'img',size:'s',src:['/infos/asso-jeunesse.png']},
- {t:'text',v:"A partir de la 4ème, les jeunes décident et s'organisent avec l'Association Jeunesse de Selles/Cher,\nils ont leur compte en banque, leur assurance et décident en assemblée ; les animateurs de l'Espace jeunes les accompagnent dans leurs projets, les conseillent, assurent une veille juridique.\n\nL'adhésion 2026 est de 2€"},
+ {t:'text',v:"À partir de la 4ème, les jeunes décident et s'organisent avec l'Association Jeunesse de Selles/Cher,\nils ont leur compte en banque, leur assurance et décident en assemblée ; les animateurs de l'Espace jeunes les accompagnent dans leurs projets, les conseillent, assurent une veille juridique.\n\nL'adhésion 2026 est de 2€"},
  {t:'sep'},
  {t:'img',size:'s',src:['/infos/sac.png']},
  {t:'text',v:"Le matériel à apporter pour une activité est indiqué dans le programme, sans celui-ci la participation peut ne pas être possible, sans possibilité de remboursement."},
  {t:'title',v:"Pour une journée habituelle à l'Espace jeunes, il faut :"},
- {t:'text',v:"- un petit goûter, un repas avec des couverts et un gobelet/gourde pour manger sur place\n- une tenue de sport et des chaussures propres pour les gymnases ou le dojo, un déo !\n- pour la piscine, un maillot de bain, pas de short ! une serviette et 1€\n- pour la patinoire, une paire de gants et des grosses chaussettes\n\nQuand il fait froid et pluvieux :\n- un vêtement chaud et imperméable pour les activités d'extérieurs\n\nQuand il fait chaud :\n- une gourde, casquette et de la crème solaire"},
+ {t:'text',v:"- un petit goûter, un repas avec des couverts et un gobelet/gourde pour manger sur place\n- une tenue de sport et des chaussures propres pour les gymnases ou le dojo, un déo !\n- pour la piscine, un maillot de bain, pas de short ! une serviette et 1€\n- pour la patinoire, une paire de gants et des grosses chaussettes\n\nQuand il fait froid et pluvieux :\n- un vêtement chaud et imperméable pour les activités en extérieur\n\nQuand il fait chaud :\n- une gourde, casquette et de la crème solaire"},
  {t:'sep'},
  {t:'img',size:'s',src:['/infos/navette.png']},
  {t:'title',v:"la Navette :"},
- {t:'text',v:"- pendant les vacances, pour se rendre à l'Espace jeunes, une navette est proposée ; elle passe entre 10h et 11h30, il ne faut pas la faire attendre !\n- Le jeune participant doit habiter à plus de 2km et ne pas pouvoir venir seul,\n- la navette passe uniquement sur les communes du secteur du collège de Selles-sur-Cher ; il n'y a pas de retour d'organisé,\n- le jeune participant doit être joignable par téléphone s'il n'est pas sur le groupe snap de l'accueil,\n- la navette se réserve pour la semaine, le dimanche avant 17h sur l'Espace famille."},
+ {t:'text',v:"- pendant les vacances, pour se rendre à l'Espace jeunes, une navette est proposée ; elle passe entre 10h et 11h30, il ne faut pas la faire attendre !\n- le jeune participant doit habiter à plus de 2 km et ne pas pouvoir venir seul,\n- la navette passe uniquement sur les communes du secteur du collège de Selles-sur-Cher ; il n'y a pas de retour organisé,\n- le jeune participant doit être joignable par téléphone s'il n'est pas sur le groupe snap de l'accueil,\n- la navette se réserve pour la semaine, le dimanche avant 17h sur l'Espace famille."},
  {t:'sep'},
  {t:'img',size:'s',src:['/infos/regles.png']},
  {t:'title',v:"Les règles de vie :"},
- {t:'text',v:"Il est demandé à chacun,\n- d'avoir un langage agréable, un comportement respectueux qui permettent à tous de vivre un moment convivial,\n- de prendre soin du matériel mis à disposition, de ses affaires et de celles des autres,\n- de participer aux activités, échanger et donner son avis,\n- de respecter les horaires de la structure, de prévoir une tenue et une alimentation adaptées aux activités,\n- de participer aux projets organisés pour les autres,\n- de prévenir l'animateur de vos arrivées et départs,\n- L'accueil de jeunes est un espace de liberté accompagnée ; le tabac n'y a pas sa place,\n- Les familles sont prévenues d'un manquement aux règles de vie ; une réparation sera demandée et une sanction appliquée, selon la gravité,"},
+ {t:'text',v:"Il est demandé à chacun,\n- d'avoir un langage agréable, un comportement respectueux qui permettent à tous de vivre un moment convivial,\n- de prendre soin du matériel mis à disposition, de ses affaires et de celles des autres,\n- de participer aux activités, échanger et donner son avis,\n- de respecter les horaires de la structure, de prévoir une tenue et une alimentation adaptées aux activités,\n- de participer aux projets organisés pour les autres,\n- de prévenir l'animateur de ses arrivées et départs,\n- l'accueil de jeunes est un espace de liberté accompagnée ; le tabac n'y a pas sa place,\n- les familles sont prévenues d'un manquement aux règles de vie ; une réparation sera demandée et une sanction appliquée, selon la gravité."},
  {t:'sep'},
  {t:'img',size:'s',src:['/infos/objectifs.png']},
  {t:'title',v:"Les objectifs pédagogiques de l'accueil :"},
- {t:'text',v:"l'Espace jeunes de Selles-sur-Cher est un lieu d'animation et de projets qui s'inscrit dans un projet éducatif global du Val de Cher Controis.\n\nCet établissement est déclaré « accueil collectif de mineurs » ; il se déroule selon la réglementation en vigueur,\n\nIl s'agit d'un lieu de respect de la laïcité, de mixité sociales, d'apprentissage de la citoyenneté, de développement de compétences psychosociales et de comportements prosociaux, un lieu d'émancipation.\n\nLes enfants et les jeunes sont accueillis dans un climat d'autonomie maîtrisée et de situations de réussite.\n\nAu delà de pratiques de loisirs, il leur est proposé de s'impliquer dans la vie locale, d'être accompagné dans leurs projets.\n\nL'équipe d'animation met en œuvre le projet pédagogique, dans le respect de ces principes :\n- la non-discrimination,\n- le respect des valeurs et des croyances des mineurs accueillis et de leur famille,\n- l'égal accès aux garçons et aux filles,\n- la prévention des conduites à risque et de la santé,\n- le respect des lois et règlements."}
+ {t:'text',v:"l'Espace jeunes de Selles-sur-Cher est un lieu d'animation et de projets qui s'inscrit dans un projet éducatif global du Val de Cher Controis.\n\nCet établissement est déclaré « accueil collectif de mineurs » ; il se déroule selon la réglementation en vigueur,\n\nIl s'agit d'un lieu de respect de la laïcité, de mixité sociale, d'apprentissage de la citoyenneté, de développement de compétences psychosociales et de comportements prosociaux, un lieu d'émancipation.\n\nLes enfants et les jeunes sont accueillis dans un climat d'autonomie maîtrisée et de situations de réussite.\n\nAu-delà de pratiques de loisirs, il leur est proposé de s'impliquer dans la vie locale, d'être accompagné dans leurs projets.\n\nL'équipe d'animation met en œuvre le projet pédagogique, dans le respect de ces principes :\n- la non-discrimination,\n- le respect des valeurs et des croyances des mineurs accueillis et de leur famille,\n- l'égal accès aux garçons et aux filles,\n- la prévention des conduites à risque et de la santé,\n- le respect des lois et règlements."}
 ];
+function infoTypo(t){return String(t).replace(/[ \u00A0]+([!?:;»])/g,'\u202F$1').replace(/«[ \u00A0]+/g,'«\u202F')}
 function infoBlocks(info){return Array.isArray((info||{}).infoPage)&&info.infoPage.length?info.infoPage:INFO_DEF}
 function infoSrc(s){s=String(s||'');return /^(\/|https?:|data:|blob:)/.test(s)?s:(window.EJ_ASSET_BASE||'/_blob/')+s}
 function infoBlockHTML(b){
   if(!b||!b.t)return '';
-  if(b.t==='title')return b.v?`<h2 class="inf-t">${esc(b.v)}</h2>`:'';
-  if(b.t==='text')return b.v?`<div class="inf-p">${aboutHTML(String(b.v).trim())}</div>`:'';
+  if(b.t==='title')return b.v?`<h2 class="inf-t">${esc(infoTypo(b.v))}</h2>`:'';
+  if(b.t==='text')return b.v?`<div class="inf-p">${aboutHTML(infoTypo(String(b.v).trim()))}</div>`:'';
   if(b.t==='sep')return '<hr class="inf-sep">';
   if(b.t==='img'){const L=(b.src||[]).filter(Boolean);return L.length?`<div class="inf-im inf-${['s','m','l'].includes(b.size)?b.size:'s'}">${L.map(x=>`<img src="${esc(infoSrc(x))}" alt="" loading="lazy">`).join('')}</div>`:''}
   if(b.t==='btn'){const l=esc(b.label||'en savoir plus'),ar='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -3300,7 +3305,7 @@ function mountPublic(root,data,opts){
     const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
-    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoBlocks(info).map(infoBlockHTML).join('')}</div></main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'?'':footHTML(info)}</div>`;envBind();return}
+    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoBlocks(info).map(infoBlockHTML).join('')}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();return}
     root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
@@ -4370,7 +4375,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.2';
+const APP_VERSION='v261209.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
