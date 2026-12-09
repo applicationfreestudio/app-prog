@@ -67,7 +67,7 @@ export async function handleApi(request, env) {
     // cartes types utilisées par les journées en ligne (le site les affiche à jour, sans republier)
     const used = new Set(JSON.stringify(d.public).match(/"templateId":"[^"]+"/g) || []);
     const lib = ((d.library || {}).items || []).filter(x => used.has('"templateId":"' + x.id + '"'));
-    return json({ library: lib, days: d.public, settings: { info: s.info || {}, periods: s.periods || [], tarifs: s.tarifs || [] } }, 200, { 'cache-control': 'public, max-age=30' });
+    return json({ library: lib, days: d.public, settings: { info: s.info || {}, periods: s.periods || [], tarifs: s.tarifs || [] } }, 200, { 'cache-control': 'no-cache' });
   }
   // ----- Application installable : manifeste et icônes (générées depuis le logo par l'éditeur, sinon icônes par défaut) -----
   if ((route === 'manifest' || route === 'appicon') && m === 'GET') {

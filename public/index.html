@@ -4378,7 +4378,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.5';
+const APP_VERSION='v261209.6';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4587,12 +4587,14 @@ function renderInfos(main){
   const L=Array.isArray(I.infoPage)&&I.infoPage.length?I.infoPage:EJ.INFO_DEF;
   const NM={title:'Titre',text:'Texte',img:'Images',btn:'Bouton',sep:'Séparateur'};
   const redraw=()=>{const y=window.scrollY;renderInfos(main);window.scrollTo(0,y)};
-  const bar=()=>{const b=main.querySelector('#ifsave');if(b)b.disabled=!setDirty()};
+  // bouton Enregistrer toujours utilisable ; mis en évidence dès qu'il y a une modification (vérifié à chaque saisie, collage, dictée, correction automatique)
+  const bar=()=>{const b=main.querySelector('#ifsave');if(b)b.classList.toggle('pri',setDirty())};
+  main.oninput=main.onchange=main.onkeyup=main.onpaste=()=>setTimeout(bar,0);main.addEventListener('compositionend',()=>setTimeout(bar,0));
   const th=(I.theme||{}).color||'#700000',font=EJ.FONTS&&EJ.FONTS[I.font]?I.font:'Poppins';try{EJ.loadFont(font)}catch(e){}
   if(UI.infPv){
     main.innerHTML=`<div class="h-row"><h1>Les informations</h1><button class="btn" id="ifedit">✏️ Modifier</button></div>
     <div class="inf-pv" style="--caln:${esc(th)};--pf:'${font}',system-ui,sans-serif;font-family:var(--pf)"><div class="inf-card">${L.map(EJ.infoBlockHTML).join('')}</div></div>
-    <div class="sticky-save"><button class="btn" id="ifcancel">Annuler</button><button class="btn pri" id="ifsave" ${setDirty()?'':'disabled'}>💾 Enregistrer</button></div>`;
+    <div class="sticky-save"><button class="btn" id="ifcancel">Annuler</button><button class="btn${setDirty()?' pri':''}" id="ifsave">💾 Enregistrer</button></div>`;
     main.querySelectorAll('.inf-pv a,.inf-pv button').forEach(x=>x.addEventListener('click',e=>e.preventDefault()));
     main.querySelector('#ifedit').onclick=()=>{UI.infPv=false;renderInfos(main)};
   }else{
@@ -4611,7 +4613,7 @@ function renderInfos(main){
   <p class="hint" style="margin:8px 0 0">La page est une suite de blocs. Dans un texte, une ligne qui commence par un tiret devient une puce ; une ligne vide fait un espace.${Array.isArray(I.infoPage)&&I.infoPage.length?' <button class="btn sm ghost" id="ifreset">revenir au contenu de départ</button>':' Contenu de départ : celui du document « les infos ».'}</p></div>
   ${L.map(blk).join('')}
   <div class="panel ifnew"><b>Ajouter un bloc</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${Object.entries(NM).map(([k,l])=>`<button class="btn sm" data-ifadd="${k}">＋ ${l}</button>`).join('')}</div></div>
-  <div class="sticky-save"><button class="btn" id="ifcancel">Annuler</button><button class="btn pri" id="ifsave" ${setDirty()?'':'disabled'}>💾 Enregistrer</button></div>`;
+  <div class="sticky-save"><button class="btn" id="ifcancel">Annuler</button><button class="btn${setDirty()?' pri':''}" id="ifsave">💾 Enregistrer</button></div>`;
   main.querySelector('#ifpv').onclick=()=>{UI.infPv=true;renderInfos(main);window.scrollTo(0,0)};
   main.querySelector('#ifon').onchange=e=>{I.infoOff=!e.target.checked;if(!I.infoOff)delete I.infoOff;bar()};
   const rs=main.querySelector('#ifreset');if(rs)rs.onclick=async()=>{if(!await confirmBox('Remplacer la page par le contenu de départ (document « les infos ») ? Tes modifications non enregistrées seront perdues.',{ok:'Remplacer',danger:true}))return;delete I.infoPage;redraw()};
@@ -4628,7 +4630,9 @@ function renderInfos(main){
   main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=()=>{const t=e.dataset.ifadd,a=own();a.push(t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[p.length-1];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
   }
   main.querySelector('#ifcancel').onclick=()=>{UI.setDraft=null;UI.infPv=false;go('accueil')};
-  main.querySelector('#ifsave').onclick=async()=>{const b=main.querySelector('#ifsave');b.disabled=true;try{await setSaveDraft();renderInfos(main)}catch(e){b.disabled=false}};
+  main.querySelector('#ifsave').onclick=async()=>{const b=main.querySelector('#ifsave');const a=document.activeElement;if(a&&a.blur)a.blur();await new Promise(r=>setTimeout(r,60));
+    if(!setDirty()){toast('Aucune modification à enregistrer');return}
+    b.disabled=true;try{await setSaveDraft();UI.infPv=false;renderInfos(main)}catch(e){b.disabled=false;toast('Enregistrement impossible : '+(e&&e.message||'erreur'),true)}};
 }
 function renderNotifParam(main){
   const P=window.EJ_PUSH,L=P.list(settings().info).map(([id,label,t])=>({id,label,soon:!!t.soon,hidden:!!t.hidden}));
