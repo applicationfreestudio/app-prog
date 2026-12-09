@@ -675,7 +675,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 /* paragraphe dépliable : intitulé + chevron à droite */
 .inf-fd{margin:0}
 .inf-fd>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:6px 2px 6px 1.3em;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:18.5px;line-height:1.3;-webkit-tap-highlight-color:transparent}
-.inf-fd>summary::-webkit-details-marker{display:none}.inf-fd>summary{justify-content:flex-start}.inf-fd>summary>span{flex:0 1 auto}
+.inf-fd>summary::-webkit-details-marker{display:none}.inf-fd>summary{justify-content:flex-start}.inf-fd>summary>span{flex:0 1 auto}.inf-fdp{font-style:normal}
 .inf-fd>summary>svg{flex:0 0 auto;transition:transform .2s}.inf-fd[open]>summary>svg{transform:rotate(90deg)}
 .inf-fd>.inf-fdb{padding:0}.inf-fdb .inf-lk{padding-left:2px} /* liens : retrait de paragraphe dans le texte, alignés à gauche dans un dépliable */.inf-fdb>:first-child{margin-top:0}.inf-fdb>:last-child,.inf-fdb>:last-child>:last-child{margin-bottom:0}
 .inf-fd+.inf-fd{margin-top:0}
@@ -1107,7 +1107,7 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .pub-head .dvdate .dvhh b{font-size:21px!important;line-height:1!important}
 .pub-head .dvdate .dvhh small{font-size:16px!important;line-height:1!important;margin-top:3px!important}
 /* bandeau de titre opaque (seul le logo en filigrane apparaît) ; il couvre aussi la zone de sécurité du haut en plein écran, filigrane compris */
-html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;background:#EDEBE8!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;margin-top:env(safe-area-inset-top,0px)!important;top:calc(var(--top,0px) + env(safe-area-inset-top,0px))!important;padding-top:0!important;padding-bottom:0!important;height:var(--hh)!important;box-sizing:border-box;align-items:center!important}
+html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;background:#EDEBE8!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;margin-top:0!important;top:var(--top,0px)!important;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:0!important;height:calc(var(--hh) + env(safe-area-inset-top,0px))!important;box-sizing:border-box;align-items:center!important}
 /* zone de sécurité du haut (plein écran) : transparente, la page défile derrière ; le filigrane y reste visible par-dessus */
 .pub>.wm{top:calc(var(--top,0px) + env(safe-area-inset-top,0px) - 40px)!important}
 .pub>.wm-safe{position:fixed!important;z-index:8!important;pointer-events:none;top:calc(var(--top,0px) + env(safe-area-inset-top,0px) - 40px)!important;right:calc(max(0px,(100vw - 680px) / 2) - 56px)!important;width:220px;height:220px;object-fit:contain;clip-path:inset(0 0 calc(100% - 40px) 0)!important}
@@ -2724,7 +2724,7 @@ function infoSrc(s){s=String(s||'');return /^(\/|https?:|data:|blob:)/.test(s)?s
 window.infRow=function(im){try{im.dataset.r=(im.naturalWidth/im.naturalHeight)||1;const row=im.parentElement,L=[...row.querySelectorAll('img')];if(L.length<2||L.some(x=>!x.dataset.r))return;const t=L.reduce((a,x)=>a+ +x.dataset.r,0);L.forEach(x=>{x.style.width=`calc((100% - ${12*(L.length-1)}px) * ${(+x.dataset.r/t).toFixed(5)})`})}catch(_){}};
 let INFO_CTX={};
 function infoPageHTML(L,ctx){INFO_CTX=ctx||{};let o='',open=false;const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-  (L||[]).forEach(b=>{if(!b)return;if(b.t==='fold'){if(open)o+='</div></details>';o+=`<details class="inf-fd"><summary><span>${esc(infoTypo(b.label||'en savoir plus'))}</span>${CH}</summary><div class="inf-fdb">`;open=true}else if(b.t==='foldend'){if(open){o+='</div></details>';open=false}}else o+=infoBlockHTML(b)});
+  (L||[]).forEach(b=>{if(!b)return;if(b.t==='fold'){if(open)o+='</div></details>';o+=`<details class="inf-fd"><summary><span>${(()=>{const t=infoTypo(b.label||'en savoir plus'),m=/^\s*[-–—]\s*(\S.*)$/.exec(t);return m?`<i class="inf-fdp" aria-hidden="true">•</i> ${esc(m[1])}`:esc(t)})()}</span>${CH}</summary><div class="inf-fdb">`;open=true}else if(b.t==='foldend'){if(open){o+='</div></details>';open=false}}else o+=infoBlockHTML(b)});
   if(open)o+='</div></details>';return o}
 function infoBlockHTML(b){
   if(!b||!b.t)return '';
@@ -4438,7 +4438,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.20';
+const APP_VERSION='v261209.21';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
