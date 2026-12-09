@@ -152,6 +152,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cal-ico .h span{white-space:nowrap}
 .realview{position:fixed;inset:0;z-index:200;background:var(--cream);overflow:auto}
 .realview .pub{--top:0px}
+.rv-small{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;background:#2a282e;overflow:hidden}.rv-phone{transform-origin:top center;border:10px solid #111;border-radius:30px;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;background:#fff;flex:0 0 auto}.rv-phone iframe{display:block;border:0;width:360px;height:640px}.rv-cap{color:#ddd;font:500 13px var(--body,system-ui);margin:0 0 10px}
 .rv-exit{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:210;border:0;border-radius:999px;padding:11px 18px;background:rgba(20,19,23,.86);color:#fff;font:500 14px/1 var(--body);box-shadow:0 8px 24px -6px rgba(20,19,23,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
 /* --- v8 : étiquettes, horaires, alerte, infos pratiques, partenaires --- */
@@ -1389,6 +1390,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 .ishome .contact .cn{font-size:18px!important}
 .ishome .contact li{font-size:16px!important;line-height:1.4!important}
 .ishome .contact li svg{width:20px;height:20px}
+.ishome .hgrid .ht.on:not(.hfam){font-size:clamp(14px,2.3vh,19px)!important}
 .ishome .hgrid .ht.on:not(.hfam) span.ktx:not(.kic){font-weight:800!important;letter-spacing:.01em;-webkit-text-fill-color:#fff!important;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.5))!important}
 }
 /* v261209.20 : retrait de première ligne des paragraphes = alignement du texte du cartouche horaires (2 + 22 + 12 px) */
@@ -4466,7 +4468,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.26';
+const APP_VERSION='v261209.27';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -6041,6 +6043,20 @@ function openRealView(o){o=o||{};
   mountPublic(ov.querySelector('.rv-root'),{days,settings:{info:settings().info,periods:settings().periods}},o.insc?{home:true,inscDev:true,startView:'insc'}:{home:true});
   ov.querySelector('.rv-exit').onclick=()=>{ov.remove();document.body.style.overflow='';window.EJ_INSC_DEV=false};
 }
+// vue réelle petit écran : la page publique dans un cadre de 360 × 640 (les réglages « petits écrans » s'appliquent dans le cadre)
+function openSmallView(){
+  const PM=UI.pvMode||'all';
+  const days=PM==='pub'?Object.assign({},S.pub):PM==='draft'?Object.fromEntries(Object.keys(S.drafts).filter(k=>!S.pub[k]||status(k)==='mod').map(k=>[k,S.drafts[k]])):Object.assign({},S.pub,S.drafts);
+  const css=document.getElementById('public-css').textContent,lib=document.getElementById('public-lib').textContent;
+  const json=JSON.stringify({days,settings:{info:settings().info,periods:settings().periods}}).replace(/</g,'\\u003c');
+  const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="${location.origin}/"><meta name="viewport" content="width=device-width, initial-scale=1"><link href="${location.origin}/fonts/inter.css" rel="stylesheet"><style>${css}</style></head><body><div id="app"></div><script>window.EJ_ASSET_BASE=${JSON.stringify(window.EJ_ASSET_BASE||'/_blob/')};<\/script><script>${lib}<\/script><script>try{sessionStorage.setItem('ej-onb','1')}catch(e){};EJ.mountPublic(document.getElementById('app'),${json},{home:true});<\/script></body></html>`;
+  const ov=document.createElement('div');ov.className='realview rv-small';
+  ov.innerHTML='<div class="rv-cap">petit écran · 360 × 640</div><div class="rv-phone"><iframe title="Rendu petit écran" width="360" height="640"></iframe></div><button class="rv-exit">Quitter le rendu petit écran</button>';
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  const fr=ov.querySelector('iframe');fr.srcdoc=html;
+  const fit=()=>{const k=Math.min(1,(innerHeight-130)/660,(innerWidth-24)/380);ov.querySelector('.rv-phone').style.transform=`scale(${k.toFixed(3)})`};fit();addEventListener('resize',fit);
+  ov.querySelector('.rv-exit').onclick=()=>{removeEventListener('resize',fit);ov.remove();document.body.style.overflow=''};
+}
 function renderPreview(main){
   const PM=UI.pvMode||'all';
   const src=PM==='pub'?S.pub:PM==='draft'?Object.fromEntries(Object.keys(S.drafts).filter(k=>!S.pub[k]||status(k)==='mod').map(k=>[k,S.drafts[k]])):Object.assign({},S.pub,S.drafts);
@@ -6052,11 +6068,13 @@ function renderPreview(main){
       <button class="btn sm" id="copylink">Copier le lien</button>
       <span style="flex:1"></span>
       <button class="btn sm pri" id="realview">Vue réelle</button>
+      <button class="btn sm" id="realsmall" title="Rendu sur un téléphone à petit écran (360 × 640)">📱 Petit écran</button>
       ${S.downloads?'<button class="btn sm" id="export">Exporter (HTML)</button>':''}
     </div><div id="pvroot"></div>`;
   mountPublic(main.querySelector('#pvroot'),{days,settings:{info:settings().info,periods:settings().periods}},{allDays:true,noFs:true,periodTitles:true});
   syncBars();
   main.querySelector('#realview').onclick=()=>openRealView();
+  main.querySelector('#realsmall').onclick=()=>openSmallView();
   main.querySelector('#pvseg').onclick=()=>{UI.pvMode=({all:'draft',draft:'pub',pub:'all'})[UI.pvMode||'all'];render()};
 
   // clic sur un jour ou une activité de l'aperçu : ouvre l'édition correspondante
