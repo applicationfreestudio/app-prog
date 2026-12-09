@@ -656,7 +656,11 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-p .abl{display:flex;gap:8px;margin:2px 0}.inf-p .abl>i{font-style:normal;color:var(--caln,#700000)}
 .inf-im{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin:12px 0}
 .inf-im img{display:block;object-fit:contain}.inf-im.inf-rd img{border-radius:var(--r,16px)} /* option « arrondir les bords » : même arrondi que les cartes du programme */
-.inf-s img{height:78px;max-width:42%}.inf-m img{height:130px;max-width:48%}.inf-l img{width:100%;height:auto;border-radius:12px}
+.inf-s img{height:78px;max-width:42%}
+.inf-im.inf-m{display:block}
+.inf-m .inf-row{display:block;text-align:center;font-size:0;line-height:0}.inf-m .inf-row+.inf-row{margin-top:12px}
+.inf-m .inf-row img{display:inline-block;vertical-align:middle;width:calc(50% - 6px);height:auto;max-width:none}.inf-m .inf-row img+img{margin-left:12px}
+.inf-m .inf-row.inf-one img{width:80%}.inf-m .inf-row.inf-full img{width:100%}
 .inf-sep{border:0;height:1px;background:color-mix(in srgb,var(--caln,#700000) 22%,transparent);margin:20px 8px}
 .inf-b{margin:12px 0;text-align:center}
 .inf-lkw{margin:2px 0}
@@ -2703,6 +2707,8 @@ const INFO_DEF=[
 function infoTypo(t){return String(t).replace(/[ \u00A0]+([!?:;»])/g,'\u202F$1').replace(/«[ \u00A0]+/g,'«\u202F')}
 function infoBlocks(info){return Array.isArray((info||{}).infoPage)&&info.infoPage.length?info.infoPage:INFO_DEF}
 function infoSrc(s){s=String(s||'');return /^(\/|https?:|data:|blob:)/.test(s)?s:(window.EJ_ASSET_BASE||'/_blob/')+s}
+// taille moyenne : quand les images d'une ligne sont chargées, chacune prend une largeur proportionnelle à son format → même hauteur, ligne pleine
+window.infRow=function(im){try{im.dataset.r=(im.naturalWidth/im.naturalHeight)||1;const row=im.parentElement,L=[...row.querySelectorAll('img')];if(L.length<2||L.some(x=>!x.dataset.r))return;const t=L.reduce((a,x)=>a+ +x.dataset.r,0);L.forEach(x=>{x.style.width=`calc((100% - ${12*(L.length-1)}px) * ${(+x.dataset.r/t).toFixed(5)})`})}catch(_){}};
 function infoPageHTML(L){let o='',open=false;const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   (L||[]).forEach(b=>{if(!b)return;if(b.t==='fold'){if(open)o+='</div></details>';o+=`<details class="inf-fd"><summary><span>${esc(infoTypo(b.label||'en savoir plus'))}</span>${CH}</summary><div class="inf-fdb">`;open=true}else if(b.t==='foldend'){if(open){o+='</div></details>';open=false}}else o+=infoBlockHTML(b)});
   if(open)o+='</div></details>';return o}
@@ -2711,7 +2717,10 @@ function infoBlockHTML(b){
   if(b.t==='title')return b.v?`<h2 class="inf-t">${esc(infoTypo(b.v))}</h2>`:'';
   if(b.t==='text')return b.v?`<div class="inf-p">${infoTypo(String(b.v).trim()).split(/\n[ \t]*\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p class="inf-pp">${aboutHTML(x)}</p>`).join('')}</div>`:'';
   if(b.t==='sep')return '<hr class="inf-sep">';
-  if(b.t==='img'){const L=(b.src||[]).filter(Boolean);return L.length?`<div class="inf-im inf-${['s','m','l'].includes(b.size)?b.size:'s'}${b.round?' inf-rd':''}">${L.map(x=>`<img src="${esc(infoSrc(x))}" alt="" loading="lazy">`).join('')}</div>`:''}
+  if(b.t==='img'){const L=(b.src||[]).filter(Boolean);if(!L.length)return '';const sz=['s','m','l'].includes(b.size)?b.size:'s',I=x=>`<img src="${esc(infoSrc(x))}" alt="" loading="lazy"${sz==='m'?' onload="infRow(this)"':''}>`;
+    // taille moyenne : 2 images par ligne sur toute la largeur du texte (même hauteur) ; une image seule : 80 % (100 % si elle termine une série)
+    if(sz==='m'){const R=[];for(let k=0;k<L.length;k+=2)R.push(L.slice(k,k+2));return `<div class="inf-im inf-m${b.round?' inf-rd':''}">${R.map(r=>`<div class="inf-row${r.length===1?(L.length===1?' inf-one':' inf-full'):''}">${r.map(I).join('')}</div>`).join('')}</div>`}
+    return `<div class="inf-im inf-${sz}${b.round?' inf-rd':''}">${L.map(I).join('')}</div>`}
   if(b.t==='link'){const u=String(b.url||'').trim();if(!/^https?:\/\//i.test(u))return '';let host='';try{host=new URL(u).hostname.replace(/^www\./,'')}catch(_){}
     return `<p class="inf-lkw"><a class="inf-lk" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><svg class="inf-lki" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span class="inf-lkt"><b>${esc(b.label||host||u)}</b>${host?`<small>${esc(host)}</small>`:''}</span><svg class="inf-lkx" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></p>`}
   if(b.t==='btn'){const l=esc(b.label||'en savoir plus'),ar='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -4399,7 +4408,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.14';
+const APP_VERSION='v261209.15';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
