@@ -648,6 +648,18 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .card-info .badges+.bring,.card-info .badges+.about{margin-top:12px}
 .pj-from{display:block;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px}
 .card.zoomed .pj-from{font-size:15px}
+.infos{flex:1 0 auto;padding:6px 14px 8px}
+.inf-card{background:var(--paper,#fff);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 22px -12px rgba(0,0,0,.22);padding:18px 18px 20px;color:var(--ink,#1d1b20);font-size:15px;line-height:1.5}
+.inf-card>:first-child{margin-top:0}
+.inf-t{margin:14px 0 6px;font-size:17px;line-height:1.3;font-weight:700;color:var(--caln,#700000);text-align:center}
+.inf-p{margin:8px 0}.inf-p .pgap{display:block;height:8px}
+.inf-p .abl{display:flex;gap:8px;margin:2px 0}.inf-p .abl>i{font-style:normal;color:var(--caln,#700000)}
+.inf-im{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin:12px 0}
+.inf-im img{display:block;object-fit:contain}
+.inf-s img{height:64px;max-width:40%}.inf-m img{height:110px;max-width:46%}.inf-l img{width:100%;height:auto;border-radius:12px}
+.inf-sep{border:0;height:1px;background:color-mix(in srgb,var(--caln,#700000) 22%,transparent);margin:20px 8px}
+.inf-b{margin:12px 0;text-align:center}
+.inf-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:0;border-radius:999px;background:var(--caln,#700000);color:#fff;font:600 15px var(--pf);text-decoration:none;cursor:pointer}
 .about .abl{display:flex;gap:7px;text-align:left}.about .abl>i{font-style:normal;flex:0 0 auto;color:var(--caln,#700000)}.about .abl>span{flex:1 1 auto;min-width:0}
 .about{margin:8px 0 0;font-size:14px;line-height:1.5;color:#3E3B44}
 .card-info .about{margin-left:-72px}
@@ -1997,6 +2009,12 @@ textarea.in{min-height:64px;resize:vertical}
 .setx label.btn{all:unset;display:inline-block;font-size:14px;padding:4px 12px;border:1px solid #c9c4bc;border-radius:6px;background:#fff;cursor:pointer}
 .setx .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .setx .thopts,.setx .kits,.setx .cmodes{gap:8px}
+.ifb{padding:10px 12px}.ifb-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}.ifb-h b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6b6575}
+.ifb-a{display:flex;gap:4px}.ifb .in{width:100%;box-sizing:border-box}.ifta{resize:vertical;min-height:60px;line-height:1.45}
+.ifimgs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ifimg{position:relative;display:inline-flex;width:64px;height:64px;border:1px solid #e4e0e8;border-radius:10px;background:#fff;align-items:center;justify-content:center}
+.ifimg img{max-width:56px;max-height:56px;object-fit:contain}.ifimg .ico{position:absolute;top:-8px;right:-8px;width:22px;height:22px;padding:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);font-size:11px}
+.ifadd{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border:1.5px dashed #cfc8d6;border-radius:10px;font-size:12px;color:#6b6575;cursor:pointer}
+.ifb-sep{padding:6px 12px}.ifb-sep .ifb-h{margin:0}.inf-pv{max-width:430px;margin:0 auto 70px}
 .sticky-save{position:sticky;bottom:12px;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
 .sticky-save>*{pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 /* Aperçu téléphone */
@@ -2620,6 +2638,62 @@ const DN_WARN=`<svg class="warn" viewBox="0 0 24 24" width="22" height="22" aria
 const lc1=t=>{t=String(t||'').trim();return t.charAt(0).toLowerCase()+t.slice(1)};
 const AUTH_RE=/autorisation\s+parentale/i;
 // texte sur plusieurs lignes : une ligne vide ne compte que pour une demi-ligne
+// ---------- Page « les informations » : succession de blocs (titre, texte, images, bouton, séparateur) ----------
+// contenu de départ (document « les infos ») tant que le créateur n'a pas enregistré sa propre page
+const INFO_DEF=[
+ {t:'text',v:"l'Espace jeunes de Selles-sur-Cher est une boite à outils pour les jeunes et leurs parents, proposé par le Val de Cher Controis et soutenue par la CAF du Loir-et-Cher,"},
+ {t:'img',size:'s',src:['/infos/label-ij.jpg','/infos/spro.jpg','/infos/caf41.jpg']},
+ {t:'text',v:"l'adhésion à l'année n'est pas obligatoire pour venir à l'Espace jeunes,\nl'Information jeunesse et le Service Public Régionale de l'Orientation, SPRO sont des services anonyme et gratuit !\n\nLa structure est ouverte à tous les jeunes, collégiens, lycéens, étudiants, salariés, demandeurs d'emploi, mais aussi aux parents, enseignants, travailleurs sociaux, sur l'ensemble des sujets qui concernent les jeunes : enseignement, formation professionnelle et métiers, emploi, logement, transport, droit, santé, loisirs, culture, mobilité internationale.\n\nl'Espace jeunes est avant tout un lieu de vie sociale, d'implication et d'émancipation pour les jeunes."},
+ {t:'sep'},
+ {t:'img',size:'s',src:['/infos/horaires.png']},
+ {t:'title',v:"l'accueil est ouvert en périodes scolaires, le mardi, jeudi et vendredi de 15h à 18h"},
+ {t:'text',v:"le mercredi de 11h à 18h30 et le samedi de 13h à 18h, pour les temps d'animations\n\nPendant les vacances, c'est ouvert du lundi au vendredi, selon les horaires du programme"},
+ {t:'btn',label:'le programme',to:'prog'},
+ {t:'sep'},
+ {t:'img',size:'s',src:['/infos/promeneurs-du-net.png']},
+ {t:'text',v:"Notre équipe est également présente sur internet,\nles jeunes peuvent créer des groupes et y ajouter un animateur ou plusieurs et avoir les informations,\nles échanges avec les jeunes s'inscrivent dans la charte des Promeneurs du Net ; l'objectif de ce dispositif est de proposer une présence éducative sur Internet par des professionnelles de l'enfance et de la jeunesse,\n\nLes Promeneurs du Net ont pour objectif d'accompagner les jeunes et leurs parents en termes d'écoute, d'orientation, de prévention et de soutien."},
+ {t:'sep'},
+ {t:'img',size:'s',src:['/infos/tirelire.jpg','/infos/animations.png']},
+ {t:'text',v:"Pour participer aux animations encadrées,\nune autorisation parentale est nécessaire, ainsi que le paiement d'une adhésion, elle est de 6€ pour l'année, 18€ pour les habitants hors du Val de Cher Controis."},
+ {t:'btn',label:"l'inscription",to:'insc'},
+ {t:'text',v:"Pour certaines activités un complément est à payer, les réservations et les règlements se font sur l'Espace famille,\nles bons vacances et passeport temps libre de la CAF et MSA sont déduits pour les activités des vacances, les chèques vacances sont acceptés également.\n\nCertaines activités, en particuliers les séjours sont proposés par groupe d'age :\n- pré-Ados : 6ème, 5ème ou 4ème\n- Ados : 3ème et plus"},
+ {t:'title',v:"Les autorisations de départ seul et de situation d'autonomie :"},
+ {t:'text',v:"jusqu'à ses 16 ans, vous pouvez autoriser ou non votre enfant à quitter seul l'accueil, à partir de 16 ans les jeunes sont considérés comme autorisés.\n\nMême autorisés à quitter seul l'accueil, à partir de 21h les jeunes de moins de 14 ans doivent être accompagnés par une personne d'au moins 16 ans autorisée par la famille.\n\nLa situation d'autonomie : se déplacer en petit groupe de jeunes dans un parc à thème par exemple, est appréciée par le directeur-trice de l'accueil ; les jeunes restent sous la responsabilité de l'équipe.\n\nJusqu'à ses 14 ans, vous pouvez autoriser ou non votre enfant à être en situation d'autonomie ; à partir de 14 ans les jeunes sont considérés comme autorisés."},
+ {t:'sep'},
+ {t:'img',size:'s',src:['/infos/asso-jeunesse.png']},
+ {t:'text',v:"A partir de la 4ème, les jeunes décident et s'organisent avec l'Association Jeunesse de Selles/Cher,\nils ont leur compte en banque, leur assurance et décident en assemblée ; les animateurs de l'Espace jeunes les accompagnent dans leurs projets, les conseillent, assurent une veille juridique.\n\nL'adhésion 2026 est de 2€"},
+ {t:'sep'},
+ {t:'img',size:'s',src:['/infos/sac.png']},
+ {t:'text',v:"Le matériel à apporter pour une activité est indiqué dans le programme, sans celui-ci la participation peut ne pas être possible, sans possibilité de remboursement."},
+ {t:'title',v:"Pour une journée habituelle à l'Espace jeunes, il faut :"},
+ {t:'text',v:"- un petit goûter, un repas avec des couverts et un gobelet/gourde pour manger sur place\n- une tenue de sport et des chaussures propres pour les gymnases ou le dojo, un déo !\n- pour la piscine, un maillot de bain, pas de short ! une serviette et 1€\n- pour la patinoire, une paire de gants et des grosses chaussettes\n\nQuand il fait froid et pluvieux :\n- un vêtement chaud et imperméable pour les activités d'extérieurs\n\nQuand il fait chaud :\n- une gourde, casquette et de la crème solaire"},
+ {t:'sep'},
+ {t:'img',size:'s',src:['/infos/navette.png']},
+ {t:'title',v:"la Navette :"},
+ {t:'text',v:"- pendant les vacances, pour se rendre à l'Espace jeunes, une navette est proposée ; elle passe entre 10h et 11h30, il ne faut pas la faire attendre !\n- Le jeune participant doit habiter à plus de 2km et ne pas pouvoir venir seul,\n- la navette passe uniquement sur les communes du secteur du collège de Selles-sur-Cher ; il n'y a pas de retour d'organisé,\n- le jeune participant doit être joignable par téléphone s'il n'est pas sur le groupe snap de l'accueil,\n- la navette se réserve pour la semaine, le dimanche avant 17h sur l'Espace famille."},
+ {t:'sep'},
+ {t:'img',size:'s',src:['/infos/regles.png']},
+ {t:'title',v:"Les règles de vie :"},
+ {t:'text',v:"Il est demandé à chacun,\n- d'avoir un langage agréable, un comportement respectueux qui permettent à tous de vivre un moment convivial,\n- de prendre soin du matériel mis à disposition, de ses affaires et de celles des autres,\n- de participer aux activités, échanger et donner son avis,\n- de respecter les horaires de la structure, de prévoir une tenue et une alimentation adaptées aux activités,\n- de participer aux projets organisés pour les autres,\n- de prévenir l'animateur de vos arrivées et départs,\n- L'accueil de jeunes est un espace de liberté accompagnée ; le tabac n'y a pas sa place,\n- Les familles sont prévenues d'un manquement aux règles de vie ; une réparation sera demandée et une sanction appliquée, selon la gravité,"},
+ {t:'sep'},
+ {t:'img',size:'s',src:['/infos/objectifs.png']},
+ {t:'title',v:"Les objectifs pédagogiques de l'accueil :"},
+ {t:'text',v:"l'Espace jeunes de Selles-sur-Cher est un lieu d'animation et de projets qui s'inscrit dans un projet éducatif global du Val de Cher Controis.\n\nCet établissement est déclaré « accueil collectif de mineurs » ; il se déroule selon la réglementation en vigueur,\n\nIl s'agit d'un lieu de respect de la laïcité, de mixité sociales, d'apprentissage de la citoyenneté, de développement de compétences psychosociales et de comportements prosociaux, un lieu d'émancipation.\n\nLes enfants et les jeunes sont accueillis dans un climat d'autonomie maîtrisée et de situations de réussite.\n\nAu delà de pratiques de loisirs, il leur est proposé de s'impliquer dans la vie locale, d'être accompagné dans leurs projets.\n\nL'équipe d'animation met en œuvre le projet pédagogique, dans le respect de ces principes :\n- la non-discrimination,\n- le respect des valeurs et des croyances des mineurs accueillis et de leur famille,\n- l'égal accès aux garçons et aux filles,\n- la prévention des conduites à risque et de la santé,\n- le respect des lois et règlements."}
+];
+function infoBlocks(info){return Array.isArray((info||{}).infoPage)&&info.infoPage.length?info.infoPage:INFO_DEF}
+function infoSrc(s){s=String(s||'');return /^(\/|https?:|data:|blob:)/.test(s)?s:(window.EJ_ASSET_BASE||'/_blob/')+s}
+function infoBlockHTML(b){
+  if(!b||!b.t)return '';
+  if(b.t==='title')return b.v?`<h2 class="inf-t">${esc(b.v)}</h2>`:'';
+  if(b.t==='text')return b.v?`<div class="inf-p">${aboutHTML(String(b.v).trim())}</div>`:'';
+  if(b.t==='sep')return '<hr class="inf-sep">';
+  if(b.t==='img'){const L=(b.src||[]).filter(Boolean);return L.length?`<div class="inf-im inf-${['s','m','l'].includes(b.size)?b.size:'s'}">${L.map(x=>`<img src="${esc(infoSrc(x))}" alt="" loading="lazy">`).join('')}</div>`:''}
+  if(b.t==='btn'){const l=esc(b.label||'en savoir plus'),ar='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    if(b.to==='prog')return `<p class="inf-b"><button type="button" class="inf-btn" data-go="prog">${l}${ar}</button></p>`;
+    if(b.to==='insc')return `<p class="inf-b"><button type="button" class="inf-btn" data-ipop="1">${l}${ar}</button></p>`;
+    const u=String(b.url||'').trim();return /^https?:\/\//i.test(u)?`<p class="inf-b"><a class="inf-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l}${ar}</a></p>`:''}
+  return '';
+}
 // description : une ligne qui commence par un tiret devient une ligne à puce (les tirets dans les mots, « pré-ados », restent)
 function aboutHTML(t){const out=[];let buf=[];const fl=()=>{if(buf.length){const gap=out.length&&!String(buf[0]).trim(),h=nlb(buf.join('\n').replace(/^\s*\n|\n\s*$/g,'')).replace(/^(<br>)+|(<br>)+$/g,'');if(gap)out.push('<span class="pgap"></span>');if(h.trim())out.push(h);buf=[]}};
   String(t).split('\n').forEach(l=>{const m=/^[ \t]*[-–—][ \t]*(\S.*)$/.exec(l);if(m){fl();out.push('<span class="abl"><i aria-hidden="true">•</i><span>'+esc(m[1])+'</span></span>')}else buf.push(l)});fl();return out.join('')}
@@ -2968,8 +3042,8 @@ function mountPublic(root,data,opts){
   const DDATE=opts.hashNav&&/^#jour=\d{4}-\d\d-\d\d$/.test(location.hash)?location.hash.slice(6):'';
   let DIRECT=DDATE?'':opts.hashNav&&(location.hash==='#jour'||location.hash==='#defile'||location.hash==='#filtre')?location.hash.slice(1):'';
   window.EJ_INSC_DEV=!!opts.inscDev;
-  const st={animT:performance.now(),days:{},settings:{},sheet:false,past:false,view:opts.home&&!DIRECT&&!DDATE&&!(opts.hashNav&&location.hash==='#programme')?(opts.startView||(opts.hashNav&&location.hash==='#envies'?'envies':opts.hashNav&&location.hash==='#inscription'&&opts.inscDev?'insc':opts.hashNav&&location.hash==='#reservation'?'resa':'home')):'prog'};
-  if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;const v=location.hash==='#programme'?'prog':location.hash==='#envies'?'envies':location.hash==='#inscription'&&opts.inscDev?'insc':location.hash==='#reservation'?'resa':'home';if(v!==st.view){const bk=v==='prog'&&st.back;st.back=null;st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();if(bk){const sc=root.closest('.realview')||document.scrollingElement;[0,120,350,700].forEach(t=>setTimeout(()=>{sc.scrollTop=bk.y},t))}else window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH()}});
+  const st={animT:performance.now(),days:{},settings:{},sheet:false,past:false,view:opts.home&&!DIRECT&&!DDATE&&!(opts.hashNav&&location.hash==='#programme')?(opts.startView||(opts.hashNav&&location.hash==='#infos'?'infos':opts.hashNav&&location.hash==='#envies'?'envies':opts.hashNav&&location.hash==='#inscription'&&opts.inscDev?'insc':opts.hashNav&&location.hash==='#reservation'?'resa':'home')):'prog'};
+  if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;const v=location.hash==='#programme'?'prog':location.hash==='#infos'?'infos':location.hash==='#envies'?'envies':location.hash==='#inscription'&&opts.inscDev?'insc':location.hash==='#reservation'?'resa':'home';if(v!==st.view){const bk=v==='prog'&&st.back;st.back=null;st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();if(bk){const sc=root.closest('.realview')||document.scrollingElement;[0,120,350,700].forEach(t=>setTimeout(()=>{sc.scrollTop=bk.y},t))}else window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH()}});
   const HICO={famille:'<circle cx="8" cy="7.5" r="2.6"/><path d="M3.5 18.5v-1.3a4.5 4.5 0 0 1 9 0v1.3"/><circle cx="16.5" cy="8.5" r="2.2"/><path d="M14.2 13.1a3.8 3.8 0 0 1 6.3 2.9v1.5"/>',horaires:'<path d="M12 19.6c-1.1-.7-8.4-5.1-8.4-10.2A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.4 2.8c0 5.1-7.3 9.5-8.4 10.2z"/>',programme:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',informations:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',inscription:'<path d="M9 4h6l1 2h2.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H8z"/><path d="M9 13l2 2 4-4"/>'};
   const kico=(k,info)=>{const sv=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${info.tileBold?3.1:2.6}" stroke-linecap="round" stroke-linejoin="round">${HICO[k]}</svg>`,u=`url('data:image/svg+xml,${encodeURIComponent(sv)}')`;return `<span class="kicw" aria-hidden="true"><i class="kic ktx" style="-webkit-mask-image:${u};mask-image:${u}"></i></span>`};
   // lettrage « découpé » : on y voit le fond (photo ou couleur) exactement aligné
@@ -3127,7 +3201,7 @@ function mountPublic(root,data,opts){
   async function envPhoto(f){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}localStorage.setItem(MYBG_LS,d);mySet('bg','local');render()}catch(e){alert("Impossible d'enregistrer cette photo sur l'appareil.")}}
   function homeHTML(info){
-    return `<main class="home"><div class="hgrid">${[['informations','les informations'],['programme','le programme'],['horaires','mes envies'],['inscription','l\'inscription']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&(INSC_URL&&opts.inscDev||RESA_URL)?(()=>{const it=INSC_URL&&opts.inscDev?`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:`<button class="ht on" data-ipop="1">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`,fu=RESA_URL;if(!fu)return it;
+    return `<main class="home"><div class="hgrid">${[['informations','les informations'],['programme','le programme'],['horaires','mes envies'],['inscription','l\'inscription']].map(([k,l])=>{const v=((info.homeTiles||{})[k]||'').trim();return [k,(k==='horaires'&&/^(les horaires|tes envies)$/i.test(v))?(v===v.toUpperCase()?l.toUpperCase():l):v||l]}).map(([k,l])=>k==='informations'&&!info.infoOff?`<button class="ht on" data-go="infos">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='programme'?`<button class="ht on" data-go="prog">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='horaires'?`<button class="ht on" data-go="envies">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:k==='inscription'&&(INSC_URL&&opts.inscDev||RESA_URL)?(()=>{const it=INSC_URL&&opts.inscDev?`<button class="ht on" data-go="insc">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:`<button class="ht on" data-ipop="1">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`,fu=RESA_URL;if(!fu)return it;
           // portail famille : bouton à part sous l'inscription, même rendu que les tuiles, couleur du logo du portail
           const fc='#1CB8CF',TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),fm=a=>`color-mix(in srgb,color-mix(in srgb,${fc} ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
           return `<div class="hcol">${it}<a class="ht on hfam" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" style="--caln:${fc};--t1:${fm(TA)};--t2:${fm(TA*.62)}">${(()=>{const t1=(info.famTop==null||info.famTop==='')?"L'ESPACE":info.famTop.trim()==='-'?'':info.famTop,t2=(info.famMain||'').trim()||'FAMILLE',lg=info.famLogo&&!opts.noAssets?(window.EJ_ASSET_BASE||'/_blob/')+esc(info.famLogo):'/famlogo.png';return `<img class="hflogo" src="${lg}" alt=""><span class="hftx">${t1?`<span class="ktx hfs">${esc(t1)}</span>`:''}<span class="ktx">${esc(t2)}</span></span>`})()}</a></div>`})():k==='inscription'?`<button class="ht on" data-ipop="1">${kico(k,info)}<span class="ktx">${esc(l)}</span></button>`:`<div class="ht off" aria-disabled="true">${kico(k,info)}<span class="ktx">${esc(l)}</span><small class="ktx">bientôt</small></div>`).join('')}</div>${contactHTML(info)}</main>`}
@@ -3222,11 +3296,11 @@ function mountPublic(root,data,opts){
     const font=FONTS[info.font]?info.font:'Poppins';loadFont(font);
     const wm=info.watermark&&!opts.noAssets?`<img class="wm wm-${esc(info.wmStyle||'doux')}" src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(info.watermark)}" alt="" aria-hidden="true">`:'';
     INAPP=!!(opts.home&&!DIRECT);
-    if(opts.home&&(st.view==='home'||st.view==='envies'||st.view==='insc'||st.view==='resa')){requestAnimationFrame(()=>{const c=root.querySelector('.ishome .contact'),pb=root.querySelector('.ishome .partners-box');if(c&&pb)pb.style.setProperty('--ov',Math.round(c.offsetHeight/2)+'px')});const TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),hop=Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100;
+    if(opts.home&&(st.view==='home'||st.view==='envies'||st.view==='infos'||st.view==='insc'||st.view==='resa')){requestAnimationFrame(()=>{const c=root.querySelector('.ishome .contact'),pb=root.querySelector('.ishome .partners-box');if(c&&pb)pb.style.setProperty('--ov',Math.round(c.offsetHeight/2)+'px')});const TI=Math.max(0,Math.min(100,info.tileInt==null?100:+info.tileInt)),TA=Math.max(5,Math.min(100,info.tileOp==null?48:+info.tileOp)),hop=Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100;
     const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
-    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):homeHTML(info)}${st.view==='insc'||st.view==='envies'?'':footHTML(info)}</div>`;envBind();return}
+    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoBlocks(info).map(infoBlockHTML).join('')}</div></main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'?'':footHTML(info)}</div>`;envBind();return}
     root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
@@ -3424,8 +3498,8 @@ function mountPublic(root,data,opts){
       if(go.dataset.home&&st.back&&(prev==='insc'||prev==='resa')){if(opts.hashNav&&location.hash!==''){history.back();return}const bk=st.back;st.back=null;st.view='prog';render();[0,120,350,700].forEach(t=>setTimeout(()=>{sc0.scrollTop=bk.y},t));return}
       // arrivée directe sur le programme (#defile, #jour, #filtre) : le retour mène au menu, puis navigation normale
       if(go.dataset.home&&DIRECT){DIRECT='';INAPP=!!opts.home}
-      st.view=go.dataset.home?'home':go.dataset.go==='envies'?'envies':go.dataset.go==='insc'?'insc':go.dataset.go==='resa'?'resa':'prog';
-      if((st.view==='insc'||st.view==='resa')&&prev==='prog')st.back={y:sc0.scrollTop};else if(st.view!=='prog')st.back=null;if(st.view==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut();const pb=root.querySelector('.pub');if(pb)pb.classList.remove('dayview')}if(st.view==='prog')st.animT=performance.now();if(opts.hashNav){if(st.view==='prog')history.pushState(null,'','#programme');else if(st.view==='envies')history.pushState(null,'','#envies');else if(st.view==='insc')history.pushState(null,'','#inscription');else if(st.view==='resa')history.pushState(null,'','#reservation');else history.pushState(null,'',location.pathname+location.search)}render();(root.closest('.realview')||document.scrollingElement).scrollTop=0;if(st.view==='prog'){onbMaybe();startDay()}if(opts.hashNav&&window.EJ_REFRESH)window.EJ_REFRESH();return}
+      st.view=go.dataset.home?'home':go.dataset.go==='infos'?'infos':go.dataset.go==='envies'?'envies':go.dataset.go==='insc'?'insc':go.dataset.go==='resa'?'resa':'prog';
+      if((st.view==='insc'||st.view==='resa')&&prev==='prog')st.back={y:sc0.scrollTop};else if(st.view!=='prog')st.back=null;if(st.view==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut();const pb=root.querySelector('.pub');if(pb)pb.classList.remove('dayview')}if(st.view==='prog')st.animT=performance.now();if(opts.hashNav){if(st.view==='prog')history.pushState(null,'','#programme');else if(st.view==='envies')history.pushState(null,'','#envies');else if(st.view==='infos')history.pushState(null,'','#infos');else if(st.view==='insc')history.pushState(null,'','#inscription');else if(st.view==='resa')history.pushState(null,'','#reservation');else history.pushState(null,'',location.pathname+location.search)}render();(root.closest('.realview')||document.scrollingElement).scrollTop=0;if(st.view==='prog'){onbMaybe();startDay()}if(opts.hashNav&&window.EJ_REFRESH)window.EJ_REFRESH();return}
     const ci=e.target.closest('.days .cal-ico');
     if(ci&&((st.settings||{}).info||{}).dayByDay&&ci.closest('section.day[id^="j-"]')){dvToggle(ci.closest('section.day'));return}
     if(ci){const sec=ci.closest('section.day');if(sec){const cs=[...sec.querySelectorAll('.card:not(.nofold)')];const anyF=cs.some(c=>c.classList.contains('fold'));cs.filter(c=>c.classList.contains('fold')===anyF).forEach(toggleFold)}return}
@@ -4033,7 +4107,7 @@ function mountPublic(root,data,opts){
   update(data||{});onbMaybe();startDay();
   return {update};
 }
-window.EJ={mcBuild,iso,perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAges:a=>{if(Array.isArray(a)&&a.length)AGES=a},getAges:()=>AGES,spanOf,isInfo,resolveGrid,setTarifs:t=>{TARIFS=t||[]},qfLine,QF_OPS,gridSummary,isNight,LBL_DEF,LBL_NAMES,setLabels,sepLabel,FONTS,loadFont,fsBtn,rng,MONTHS,MONTHS_S,DAYS,DAYS_S,pad,iso,parse,addDays,dow,cap,fmtLong,fmtShortDate,hoursText,fmtT,esc,euro,CATS,VIS,VIS_LIST,visualSVG,actImage,whenText,priceText,PUBLICS,badgesHTML,cardHTML,periodOf,dayHTML,mountPublic};
+window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoSrc,mcBuild,iso,perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAges:a=>{if(Array.isArray(a)&&a.length)AGES=a},getAges:()=>AGES,spanOf,isInfo,resolveGrid,setTarifs:t=>{TARIFS=t||[]},qfLine,QF_OPS,gridSummary,isNight,LBL_DEF,LBL_NAMES,setLabels,sepLabel,FONTS,loadFont,fsBtn,rng,MONTHS,MONTHS_S,DAYS,DAYS_S,pad,iso,parse,addDays,dow,cap,fmtLong,fmtShortDate,hoursText,fmtT,esc,euro,CATS,VIS,VIS_LIST,visualSVG,actImage,whenText,priceText,PUBLICS,badgesHTML,cardHTML,periodOf,dayHTML,mountPublic};
 })();
 </script>
 
@@ -4296,7 +4370,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.1';
+const APP_VERSION='v261209.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4399,7 +4473,7 @@ function confirmBox(msg,{ok='Confirmer',no='Annuler',danger=false}={}){
 
 /* ---------- Rendu principal ---------- */
 function render(){
-  if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','notif','notif-log','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
+  if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','infos-ed','notif','notif-log','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
   const v=UI.view,sec=CR_SEC[v],back='accueil';
   app.innerHTML=`<div class="cr">
     <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span><button class="crprev crdev" id="crinsc" title="Page d'inscription (développement)">inscription dev</button><button class="crprev" id="creye" title="Vue réelle" aria-label="Vue réelle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${EJ.fsBtn('dark')}</div>
@@ -4412,6 +4486,7 @@ function render(){
   else if(v==='notif')renderNotif(main);
   else if(v==='notif-log')renderNotifLog(main);
   else if(v==='notif-param')renderNotifParam(main);
+  else if(v==='infos-ed')renderInfos(main);
   else if(v==='apercu')renderPreview(main);
   else renderCalendar(main);
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
@@ -4423,10 +4498,10 @@ function render(){
 const tabBtn=(k,l)=>`<button class="tab${UI.view===k||(k==='createur'&&UI.view==='programme')?' on':''}" data-tab="${k}">${l}</button>`;
 function go(view){if(location.hash!=='#'+view)location.hash=view;else route()}
 // espace créateur : accueil à 4 boutons, puis une section avec ses onglets
-const CR_SEC={createur:'cal',programme:'cal',activites:'cal',apercu:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-log':'notif','notif-param':'notif',parametres:'par'};
+const CR_SEC={'infos-ed':'menu',createur:'cal',programme:'cal',activites:'cal',apercu:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-log':'notif','notif-param':'notif',parametres:'par'};
 const CR_TITLE={cal:'Calendrier',menu:'Menu principal',notif:'Notifications',par:'Paramètres'};
-const CR_TABS={cal:[['createur','Le programme'],['activites','Les cartes'],['apercu','Vue réelle'],['cal-param','Paramétrage']],menu:[['menu','Paramétrage']],notif:[['notif','Envoyer'],['notif-log','Journal'],['notif-param','Paramètres']],par:[['parametres','Paramètres globaux']]};
-const CR_VIEWS=['accueil','createur','activites','cal-param','menu','notif','notif-log','notif-param','parametres','apercu','programme'];
+const CR_TABS={cal:[['createur','Le programme'],['activites','Les cartes'],['apercu','Vue réelle'],['cal-param','Paramétrage']],menu:[['menu','Paramétrage'],['infos-ed','Les informations']],notif:[['notif','Envoyer'],['notif-log','Journal'],['notif-param','Paramètres']],par:[['parametres','Paramètres globaux']]};
+const CR_VIEWS=['infos-ed','accueil','createur','activites','cal-param','menu','notif','notif-log','notif-param','parametres','apercu','programme'];
 function renderCrHome(main){
   const T=[['createur','Calendrier','c1','<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'],['menu','Menu principal','c2','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],['notif','Notifications','c3','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],['parametres','Paramètres','c4','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>']];
   main.innerHTML=`<div class="crhome">${T.map(([k,l,c,ic])=>`<button class="crh ${c}" data-tab="${k}"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
@@ -4495,6 +4570,58 @@ async function renderNotifLog(main,more){
   ${d.more?'<button class="btn" id="ntmore" style="width:100%">Afficher les envois plus anciens</button>':''}`;
   const mb=main.querySelector('#ntmore');if(mb)mb.onclick=()=>renderNotifLog(main,true);
 }
+// ---------- Éditeur de la page « les informations » (Menu principal) ----------
+// même brouillon que les paramètres : rien n'est enregistré sans « Enregistrer » (confirmation en quittant la page)
+function renderInfos(main){
+  if(!UI.setDraft)UI.setDraft=clone(settings());
+  const I=UI.setDraft.info=UI.setDraft.info||{};
+  const own=()=>{if(!(Array.isArray(I.infoPage)&&I.infoPage.length))I.infoPage=clone(EJ.INFO_DEF);return I.infoPage};
+  const L=Array.isArray(I.infoPage)&&I.infoPage.length?I.infoPage:EJ.INFO_DEF;
+  const NM={title:'Titre',text:'Texte',img:'Images',btn:'Bouton',sep:'Séparateur'};
+  const redraw=()=>{const y=window.scrollY;renderInfos(main);window.scrollTo(0,y)};
+  const bar=()=>{const b=main.querySelector('#ifsave');if(b)b.disabled=!setDirty()};
+  const th=(I.theme||{}).color||'#700000',font=EJ.FONTS&&EJ.FONTS[I.font]?I.font:'Poppins';try{EJ.loadFont(font)}catch(e){}
+  if(UI.infPv){
+    main.innerHTML=`<div class="h-row"><h1>Les informations</h1><button class="btn" id="ifedit">✏️ Modifier</button></div>
+    <div class="inf-pv" style="--caln:${esc(th)};--pf:'${font}',system-ui,sans-serif;font-family:var(--pf)"><div class="inf-card">${L.map(EJ.infoBlockHTML).join('')}</div></div>
+    <div class="sticky-save"><button class="btn" id="ifcancel">Annuler</button><button class="btn pri" id="ifsave" ${setDirty()?'':'disabled'}>💾 Enregistrer</button></div>`;
+    main.querySelectorAll('.inf-pv a,.inf-pv button').forEach(x=>x.addEventListener('click',e=>e.preventDefault()));
+    main.querySelector('#ifedit').onclick=()=>{UI.infPv=false;renderInfos(main)};
+  }else{
+  const blk=(b,i)=>{const h=`<div class="ifb-h"><b>${NM[b.t]||b.t}</b><span class="ifb-a"><button class="ico" data-ifup="${i}" title="Monter" ${i?'':'disabled'}>↑</button><button class="ico" data-ifdn="${i}" title="Descendre" ${i<L.length-1?'':'disabled'}>↓</button><button class="ico" data-ifdel="${i}" title="Supprimer">✕</button></span></div>`;
+    let c='';
+    if(b.t==='title')c=`<input class="in" data-ifv="${i}" value="${esc(b.v||'')}" placeholder="titre">`;
+    else if(b.t==='text')c=`<textarea class="in ifta" data-ifv="${i}" rows="${Math.min(14,Math.max(3,String(b.v||'').split('\n').length+1))}" placeholder="texte">${esc(b.v||'')}</textarea>`;
+    else if(b.t==='img')c=`<div class="ifimgs">${(b.src||[]).map((x,j)=>`<span class="ifimg"><img src="${esc(EJ.infoSrc(x))}" alt=""><button class="ico" data-ifimdel="${i}:${j}" title="Retirer">✕</button></span>`).join('')}${S.assets?`<label class="ifadd"><input type="file" accept="image/*" data-ifimadd="${i}" multiple hidden>＋ image</label>`:''}</div>
+      <label class="fld" style="margin-top:8px"><span>Taille</span><select class="in" data-ifsize="${i}">${[['s','petite (logos, icônes)'],['m','moyenne'],['l','grande (pleine largeur)']].map(([k,l])=>`<option value="${k}" ${(b.size||'s')===k?'selected':''}>${l}</option>`).join('')}</select></label>`;
+    else if(b.t==='btn')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="texte du bouton">
+      <select class="in" data-ifto="${i}" style="margin-top:6px">${[['prog','ouvre le programme'],['insc','ouvre l\'inscription'],['url','ouvre un lien internet']].map(([k,l])=>`<option value="${k}" ${(b.to||'url')===k?'selected':''}>${l}</option>`).join('')}</select>
+      ${(b.to||'url')==='url'?`<input class="in" data-ifu="${i}" value="${esc(b.url||'')}" placeholder="https://…" inputmode="url" style="margin-top:6px">`:''}`;
+    return `<div class="panel ifb ifb-${b.t}">${h}${c}</div>`};
+  main.innerHTML=`<div class="h-row"><h1>Les informations</h1><button class="btn" id="ifpv">👁 Aperçu</button></div>
+  <div class="panel"><label class="sw" style="margin:0"><input type="checkbox" id="ifon" ${I.infoOff?'':'checked'}> Bouton « les informations » actif sur le menu principal</label>
+  <p class="hint" style="margin:8px 0 0">La page est une suite de blocs. Dans un texte, une ligne qui commence par un tiret devient une puce ; une ligne vide fait un espace.${Array.isArray(I.infoPage)&&I.infoPage.length?' <button class="btn sm ghost" id="ifreset">revenir au contenu de départ</button>':' Contenu de départ : celui du document « les infos ».'}</p></div>
+  ${L.map(blk).join('')}
+  <div class="panel ifnew"><b>Ajouter un bloc</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${Object.entries(NM).map(([k,l])=>`<button class="btn sm" data-ifadd="${k}">＋ ${l}</button>`).join('')}</div></div>
+  <div class="sticky-save"><button class="btn" id="ifcancel">Annuler</button><button class="btn pri" id="ifsave" ${setDirty()?'':'disabled'}>💾 Enregistrer</button></div>`;
+  main.querySelector('#ifpv').onclick=()=>{UI.infPv=true;renderInfos(main);window.scrollTo(0,0)};
+  main.querySelector('#ifon').onchange=e=>{I.infoOff=!e.target.checked;if(!I.infoOff)delete I.infoOff;bar()};
+  const rs=main.querySelector('#ifreset');if(rs)rs.onclick=async()=>{if(!await confirmBox('Remplacer la page par le contenu de départ (document « les infos ») ? Tes modifications non enregistrées seront perdues.',{ok:'Remplacer',danger:true}))return;delete I.infoPage;redraw()};
+  main.querySelectorAll('[data-ifv]').forEach(e=>e.oninput=()=>{own()[+e.dataset.ifv].v=e.value;bar()});
+  main.querySelectorAll('[data-ifl]').forEach(e=>e.oninput=()=>{own()[+e.dataset.ifl].label=e.value;bar()});
+  main.querySelectorAll('[data-ifu]').forEach(e=>e.oninput=()=>{own()[+e.dataset.ifu].url=e.value.trim();bar()});
+  main.querySelectorAll('[data-ifto]').forEach(e=>e.onchange=()=>{own()[+e.dataset.ifto].to=e.value;redraw()});
+  main.querySelectorAll('[data-ifsize]').forEach(e=>e.onchange=()=>{own()[+e.dataset.ifsize].size=e.value;bar()});
+  main.querySelectorAll('[data-ifup]').forEach(e=>e.onclick=()=>{const i=+e.dataset.ifup,a=own();[a[i-1],a[i]]=[a[i],a[i-1]];redraw()});
+  main.querySelectorAll('[data-ifdn]').forEach(e=>e.onclick=()=>{const i=+e.dataset.ifdn,a=own();[a[i+1],a[i]]=[a[i],a[i+1]];redraw()});
+  main.querySelectorAll('[data-ifdel]').forEach(e=>e.onclick=async()=>{const i=+e.dataset.ifdel,b=L[i];if(!(b.t==='sep')&&!await confirmBox(`Supprimer ce bloc (${(NM[b.t]||'').toLowerCase()}) ?`,{ok:'Supprimer',danger:true}))return;own().splice(i,1);redraw()});
+  main.querySelectorAll('[data-ifimdel]').forEach(e=>e.onclick=()=>{const [i,j]=e.dataset.ifimdel.split(':').map(Number),a=own();a[i].src=(a[i].src||[]).filter((_,k)=>k!==j);redraw()});
+  main.querySelectorAll('[data-ifimadd]').forEach(e=>e.onchange=async()=>{const i=+e.dataset.ifimadd,fs=[...e.files];if(!fs.length)return;try{const ids=[];for(const f of fs)ids.push((await S.assets.upload(f)).id);const a=own();a[i].src=(a[i].src||[]).concat(ids);redraw();toast(fs.length>1?'Images ajoutées ✓':'Image ajoutée ✓')}catch(_){toast('Envoi impossible',true)}});
+  main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=()=>{const t=e.dataset.ifadd,a=own();a.push(t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[p.length-1];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
+  }
+  main.querySelector('#ifcancel').onclick=()=>{UI.setDraft=null;UI.infPv=false;go('accueil')};
+  main.querySelector('#ifsave').onclick=async()=>{const b=main.querySelector('#ifsave');b.disabled=true;try{await setSaveDraft();renderInfos(main)}catch(e){b.disabled=false}};
+}
 function renderNotifParam(main){
   const P=window.EJ_PUSH,L=P.list(settings().info).map(([id,label,t])=>({id,label,soon:!!t.soon,hidden:!!t.hidden}));
   const save=async(list,msg)=>{const base=clone(settings());base.info=base.info||{};base.info.pushTopics=list;base.updatedAt=new Date().toISOString();try{await docSet('config/settings',base);S.settings=base;if(UI.setDraft){UI.setDraft.info=UI.setDraft.info||{};UI.setDraft.info.pushTopics=list}toast(msg)}catch(e){}renderNotifParam(main)};
@@ -4553,7 +4680,7 @@ function setReorg(main,page){
   const h1=main.querySelector('.h-row h1');if(h1)h1.textContent=title;
   const kb=main.querySelector('.h-row+.kbd');if(kb){if(intro)kb.textContent=intro;else kb.remove()}
 }
-const SET_VIEWS=['parametres','cal-param','menu'];
+const SET_VIEWS=['parametres','cal-param','menu','infos-ed'];
 function setNorm(x){x=clone(x||{});x.tarifs=x.tarifs||[];x.info=x.info||{};if(!Array.isArray(x.info.ages))x.info.ages=[{id:'preados',label:'pré-ados'},{id:'ados',label:'ados'}];x.periods=x.periods||[];x.holidays=x.holidays||[];x.weeks=x.weeks||emptySettings().weeks;delete x.updatedAt;return JSON.stringify(x)}
 function setDirty(){return !!UI.setDraft&&setNorm(UI.setDraft)!==setNorm(settings())}
 async function setSaveDraft(){const out=clone(UI.setDraft);out.updatedAt=new Date().toISOString();await docSet('config/settings',out);S.settings=out;UI.setDraft=null;toast('Paramètres enregistrés ✓')}
