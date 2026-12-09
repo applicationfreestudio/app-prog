@@ -1384,6 +1384,13 @@ a.fs-btn.insc-ext{text-decoration:none}
 .ishome .hgrid .ht.on:not(.hfam){border:0!important;border-radius:16px!important;box-shadow:3px 3px 0 rgba(20,19,23,.22)!important}
 .ishome .hgrid .ht.on:not(.hfam) .ktx:not(.kic){background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;color:#fff!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))!important}
 .ishome .hgrid .ht.on:not(.hfam) .kic{background:#fff!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))!important}
+/* v261209.26 : grands écrans (> 380 px) — contact plus lisible ; texte des tuiles blanc plus gras avec une ombre nette */
+@media (min-width:381px){
+.ishome .contact .cn{font-size:18px!important}
+.ishome .contact li{font-size:16px!important;line-height:1.4!important}
+.ishome .contact li svg{width:20px;height:20px}
+.ishome .hgrid .ht.on:not(.hfam) span.ktx:not(.kic){font-weight:800!important;letter-spacing:.01em;-webkit-text-fill-color:#fff!important;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.5))!important}
+}
 /* v261209.20 : retrait de première ligne des paragraphes = alignement du texte du cartouche horaires (2 + 22 + 12 px) */
 .inf-card{--ind:36px}
 .inf-card .inf-pp{text-indent:var(--ind)}
@@ -4459,7 +4466,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.25';
+const APP_VERSION='v261209.26';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
