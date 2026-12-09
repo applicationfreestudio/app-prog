@@ -659,6 +659,17 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-s img{height:78px;max-width:42%}.inf-m img{height:130px;max-width:48%}.inf-l img{width:100%;height:auto;border-radius:12px}
 .inf-sep{border:0;height:1px;background:color-mix(in srgb,var(--caln,#700000) 22%,transparent);margin:20px 8px}
 .inf-b{margin:12px 0;text-align:center}
+.inf-lkw{margin:0}
+.inf-lk{display:flex;align-items:center;gap:8px;padding:7px 2px;color:var(--caln,#700000);text-decoration:none;text-align:left;text-indent:0;border-bottom:1px solid color-mix(in srgb,var(--caln,#700000) 18%,transparent)}
+.inf-lki{flex:0 0 auto;width:16px;height:16px}.inf-lkx{flex:0 0 auto;width:13px;height:13px;opacity:.6}
+.inf-lkt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;line-height:1.3}.inf-lkt b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.inf-lkt small{flex:0 1 auto;font-size:12px;color:#8a8590;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:2.5em}
+/* paragraphe dépliable : intitulé + chevron à droite */
+.inf-fd{margin:10px 0;border-top:1px solid color-mix(in srgb,var(--caln,#700000) 18%,transparent);border-bottom:1px solid color-mix(in srgb,var(--caln,#700000) 18%,transparent)}
+.inf-fd>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 2px;cursor:pointer;color:var(--caln,#700000);font-weight:700;font-size:16.5px;line-height:1.3;-webkit-tap-highlight-color:transparent}
+.inf-fd>summary::-webkit-details-marker{display:none}.inf-fd>summary>span{flex:1 1 auto}
+.inf-fd>summary>svg{flex:0 0 auto;transition:transform .2s}.inf-fd[open]>summary>svg{transform:rotate(90deg)}
+.inf-fd>.inf-fdb{padding:0 0 8px}
+.inf-fd+.inf-fd{margin-top:-11px;border-top:0}
 .inf-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:0;border-radius:999px;background:var(--caln,#700000);color:#fff;font:600 15px var(--pf);text-decoration:none;cursor:pointer}
 .about .abl{display:flex;gap:7px;text-align:left}.about .abl>i{font-style:normal;flex:0 0 auto;color:var(--caln,#700000)}.about .abl>span{flex:1 1 auto;min-width:0}
 .about{margin:8px 0 0;font-size:14px;line-height:1.5;color:#3E3B44}
@@ -2018,7 +2029,8 @@ textarea.in{min-height:64px;resize:vertical}
 .ifimgs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ifimg{position:relative;display:inline-flex;width:64px;height:64px;border:1px solid #e4e0e8;border-radius:10px;background:#fff;align-items:center;justify-content:center}
 .ifimg img{max-width:56px;max-height:56px;object-fit:contain}.ifimg .ico{position:absolute;top:-8px;right:-8px;width:22px;height:22px;padding:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);font-size:11px}
 .ifadd{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border:1.5px dashed #cfc8d6;border-radius:10px;font-size:12px;color:#6b6575;cursor:pointer}
-.ifb-sep{padding:6px 12px}.ifb-sep .ifb-h{margin:0}.inf-pv{max-width:430px;margin:0 auto 70px}
+.ifb-sep,.ifb-foldend{padding:6px 12px}.ifb-sep .ifb-h,.ifb-foldend .ifb-h{margin:0}
+.ifb.ifin{margin-left:18px;border-left:3px solid #9fc3a9}.ifb-fold,.ifb-foldend{background:#eef6f0}.inf-pv{max-width:430px;margin:0 auto 70px}
 .sticky-save{position:sticky;bottom:12px;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
 .sticky-save>*{pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 /* Aperçu téléphone */
@@ -2687,12 +2699,17 @@ const INFO_DEF=[
 function infoTypo(t){return String(t).replace(/[ \u00A0]+([!?:;»])/g,'\u202F$1').replace(/«[ \u00A0]+/g,'«\u202F')}
 function infoBlocks(info){return Array.isArray((info||{}).infoPage)&&info.infoPage.length?info.infoPage:INFO_DEF}
 function infoSrc(s){s=String(s||'');return /^(\/|https?:|data:|blob:)/.test(s)?s:(window.EJ_ASSET_BASE||'/_blob/')+s}
+function infoPageHTML(L){let o='',open=false;const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  (L||[]).forEach(b=>{if(!b)return;if(b.t==='fold'){if(open)o+='</div></details>';o+=`<details class="inf-fd"><summary><span>${esc(infoTypo(b.label||'en savoir plus'))}</span>${CH}</summary><div class="inf-fdb">`;open=true}else if(b.t==='foldend'){if(open){o+='</div></details>';open=false}}else o+=infoBlockHTML(b)});
+  if(open)o+='</div></details>';return o}
 function infoBlockHTML(b){
   if(!b||!b.t)return '';
   if(b.t==='title')return b.v?`<h2 class="inf-t">${esc(infoTypo(b.v))}</h2>`:'';
   if(b.t==='text')return b.v?`<div class="inf-p">${infoTypo(String(b.v).trim()).split(/\n[ \t]*\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p class="inf-pp">${aboutHTML(x)}</p>`).join('')}</div>`:'';
   if(b.t==='sep')return '<hr class="inf-sep">';
   if(b.t==='img'){const L=(b.src||[]).filter(Boolean);return L.length?`<div class="inf-im inf-${['s','m','l'].includes(b.size)?b.size:'s'}">${L.map(x=>`<img src="${esc(infoSrc(x))}" alt="" loading="lazy">`).join('')}</div>`:''}
+  if(b.t==='link'){const u=String(b.url||'').trim();if(!/^https?:\/\//i.test(u))return '';let host='';try{host=new URL(u).hostname.replace(/^www\./,'')}catch(_){}
+    return `<p class="inf-lkw"><a class="inf-lk" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><svg class="inf-lki" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span class="inf-lkt"><b>${esc(b.label||host||u)}</b>${host?`<small>${esc(host)}</small>`:''}</span><svg class="inf-lkx" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></p>`}
   if(b.t==='btn'){const l=esc(b.label||'en savoir plus'),ar='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
     if(b.to==='prog')return `<p class="inf-b"><button type="button" class="inf-btn" data-go="prog">${l}${ar}</button></p>`;
     if(b.to==='insc')return `<p class="inf-b"><button type="button" class="inf-btn" data-ipop="1">${l}${ar}</button></p>`;
@@ -3305,7 +3322,7 @@ function mountPublic(root,data,opts){
     const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
-    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoBlocks(info).map(infoBlockHTML).join('')}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();return}
+    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoPageHTML(infoBlocks(info))}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();return}
     root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
@@ -4115,7 +4132,7 @@ function mountPublic(root,data,opts){
   update(data||{});onbMaybe();startDay();
   return {update};
 }
-window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoSrc,mcBuild,iso,perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAges:a=>{if(Array.isArray(a)&&a.length)AGES=a},getAges:()=>AGES,spanOf,isInfo,resolveGrid,setTarifs:t=>{TARIFS=t||[]},qfLine,QF_OPS,gridSummary,isNight,LBL_DEF,LBL_NAMES,setLabels,sepLabel,FONTS,loadFont,fsBtn,rng,MONTHS,MONTHS_S,DAYS,DAYS_S,pad,iso,parse,addDays,dow,cap,fmtLong,fmtShortDate,hoursText,fmtT,esc,euro,CATS,VIS,VIS_LIST,visualSVG,actImage,whenText,priceText,PUBLICS,badgesHTML,cardHTML,periodOf,dayHTML,mountPublic};
+window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoPageHTML,infoSrc,mcBuild,iso,perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAges:a=>{if(Array.isArray(a)&&a.length)AGES=a},getAges:()=>AGES,spanOf,isInfo,resolveGrid,setTarifs:t=>{TARIFS=t||[]},qfLine,QF_OPS,gridSummary,isNight,LBL_DEF,LBL_NAMES,setLabels,sepLabel,FONTS,loadFont,fsBtn,rng,MONTHS,MONTHS_S,DAYS,DAYS_S,pad,iso,parse,addDays,dow,cap,fmtLong,fmtShortDate,hoursText,fmtT,esc,euro,CATS,VIS,VIS_LIST,visualSVG,actImage,whenText,priceText,PUBLICS,badgesHTML,cardHTML,periodOf,dayHTML,mountPublic};
 })();
 </script>
 
@@ -4378,7 +4395,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.6';
+const APP_VERSION='v261209.7';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4585,7 +4602,7 @@ function renderInfos(main){
   const I=UI.setDraft.info=UI.setDraft.info||{};
   const own=()=>{if(!(Array.isArray(I.infoPage)&&I.infoPage.length))I.infoPage=clone(EJ.INFO_DEF);return I.infoPage};
   const L=Array.isArray(I.infoPage)&&I.infoPage.length?I.infoPage:EJ.INFO_DEF;
-  const NM={title:'Titre',text:'Texte',img:'Images',btn:'Bouton',sep:'Séparateur'};
+  const NM={title:'Titre',text:'Texte',img:'Images',btn:'Bouton',link:'Lien',sep:'Séparateur',fold:'Début dépliable',foldend:'Fin dépliable'};
   const redraw=()=>{const y=window.scrollY;renderInfos(main);window.scrollTo(0,y)};
   // bouton Enregistrer toujours utilisable ; mis en évidence dès qu'il y a une modification (vérifié à chaque saisie, collage, dictée, correction automatique)
   const bar=()=>{const b=main.querySelector('#ifsave');if(b)b.classList.toggle('pri',setDirty())};
@@ -4593,11 +4610,13 @@ function renderInfos(main){
   const th=(I.theme||{}).color||'#700000',font=EJ.FONTS&&EJ.FONTS[I.font]?I.font:'Poppins';try{EJ.loadFont(font)}catch(e){}
   if(UI.infPv){
     main.innerHTML=`<div class="h-row"><h1>Les informations</h1><button class="btn" id="ifedit">✏️ Modifier</button></div>
-    <div class="inf-pv" style="--caln:${esc(th)};--pf:'${font}',system-ui,sans-serif;font-family:var(--pf)"><div class="inf-card">${L.map(EJ.infoBlockHTML).join('')}</div></div>
+    <div class="inf-pv" style="--caln:${esc(th)};--pf:'${font}',system-ui,sans-serif;font-family:var(--pf)"><div class="inf-card">${EJ.infoPageHTML(L)}</div></div>
     <div class="sticky-save"><button class="btn" id="ifcancel">Annuler</button><button class="btn${setDirty()?' pri':''}" id="ifsave">💾 Enregistrer</button></div>`;
     main.querySelectorAll('.inf-pv a,.inf-pv button').forEach(x=>x.addEventListener('click',e=>e.preventDefault()));
     main.querySelector('#ifedit').onclick=()=>{UI.infPv=false;renderInfos(main)};
   }else{
+  // blocs placés à l'intérieur d'un dépliable : décalés dans l'éditeur
+  const inF=[];{let f=false;L.forEach((b,i)=>{if(b.t==='fold'){f=true;inF[i]=false}else if(b.t==='foldend'){inF[i]=false;f=false}else inF[i]=f})}
   const blk=(b,i)=>{const h=`<div class="ifb-h"><b>${NM[b.t]||b.t}</b><span class="ifb-a"><button class="ico" data-ifup="${i}" title="Monter" ${i?'':'disabled'}>↑</button><button class="ico" data-ifdn="${i}" title="Descendre" ${i<L.length-1?'':'disabled'}>↓</button><button class="ico" data-ifdel="${i}" title="Supprimer">✕</button></span></div>`;
     let c='';
     if(b.t==='title')c=`<input class="in" data-ifv="${i}" value="${esc(b.v||'')}" placeholder="titre">`;
@@ -4607,7 +4626,9 @@ function renderInfos(main){
     else if(b.t==='btn')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="texte du bouton">
       <select class="in" data-ifto="${i}" style="margin-top:6px">${[['prog','ouvre le programme'],['insc','ouvre l\'inscription'],['url','ouvre un lien internet']].map(([k,l])=>`<option value="${k}" ${(b.to||'url')===k?'selected':''}>${l}</option>`).join('')}</select>
       ${(b.to||'url')==='url'?`<input class="in" data-ifu="${i}" value="${esc(b.url||'')}" placeholder="https://…" inputmode="url" style="margin-top:6px">`:''}`;
-    return `<div class="panel ifb ifb-${b.t}">${h}${c}</div>`};
+    else if(b.t==='fold')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="intitulé (affiché avec le chevron)"><p class="hint" style="margin:6px 0 0">Les blocs suivants, jusqu'à « Fin dépliable », se déplient au toucher.</p>`;
+    else if(b.t==='link')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="titre du lien"><input class="in" data-ifu="${i}" value="${esc(b.url||'')}" placeholder="https://…" inputmode="url" style="margin-top:6px">`;
+    return `<div class="panel ifb ifb-${b.t}${inF[i]?' ifin':''}">${h}${c}</div>`};
   main.innerHTML=`<div class="h-row"><h1>Les informations</h1><button class="btn" id="ifpv">👁 Aperçu</button></div>
   <div class="panel"><label class="sw" style="margin:0"><input type="checkbox" id="ifon" ${I.infoOff?'':'checked'}> Bouton « les informations » actif sur le menu principal</label>
   <p class="hint" style="margin:8px 0 0">La page est une suite de blocs. Dans un texte, une ligne qui commence par un tiret devient une puce ; une ligne vide fait un espace.${Array.isArray(I.infoPage)&&I.infoPage.length?' <button class="btn sm ghost" id="ifreset">revenir au contenu de départ</button>':' Contenu de départ : celui du document « les infos ».'}</p></div>
@@ -4624,10 +4645,10 @@ function renderInfos(main){
   main.querySelectorAll('[data-ifsize]').forEach(e=>e.onchange=()=>{own()[+e.dataset.ifsize].size=e.value;bar()});
   main.querySelectorAll('[data-ifup]').forEach(e=>e.onclick=()=>{const i=+e.dataset.ifup,a=own();[a[i-1],a[i]]=[a[i],a[i-1]];redraw()});
   main.querySelectorAll('[data-ifdn]').forEach(e=>e.onclick=()=>{const i=+e.dataset.ifdn,a=own();[a[i+1],a[i]]=[a[i],a[i+1]];redraw()});
-  main.querySelectorAll('[data-ifdel]').forEach(e=>e.onclick=async()=>{const i=+e.dataset.ifdel,b=L[i];if(!(b.t==='sep')&&!await confirmBox(`Supprimer ce bloc (${(NM[b.t]||'').toLowerCase()}) ?`,{ok:'Supprimer',danger:true}))return;own().splice(i,1);redraw()});
+  main.querySelectorAll('[data-ifdel]').forEach(e=>e.onclick=async()=>{const i=+e.dataset.ifdel,b=L[i];if(!['sep','foldend'].includes(b.t)&&!await confirmBox(`Supprimer ce bloc (${(NM[b.t]||'').toLowerCase()}) ?`,{ok:'Supprimer',danger:true}))return;own().splice(i,1);redraw()});
   main.querySelectorAll('[data-ifimdel]').forEach(e=>e.onclick=()=>{const [i,j]=e.dataset.ifimdel.split(':').map(Number),a=own();a[i].src=(a[i].src||[]).filter((_,k)=>k!==j);redraw()});
   main.querySelectorAll('[data-ifimadd]').forEach(e=>e.onchange=async()=>{const i=+e.dataset.ifimadd,fs=[...e.files];if(!fs.length)return;try{const ids=[];for(const f of fs)ids.push((await S.assets.upload(f)).id);const a=own();a[i].src=(a[i].src||[]).concat(ids);redraw();toast(fs.length>1?'Images ajoutées ✓':'Image ajoutée ✓')}catch(_){toast('Envoi impossible',true)}});
-  main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=()=>{const t=e.dataset.ifadd,a=own();a.push(t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[p.length-1];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
+  main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=()=>{const t=e.dataset.ifadd,a=own();a.push(t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='link'?{t,label:'',url:''}:t==='fold'?{t,label:''}:t==='foldend'?{t}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[p.length-1];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
   }
   main.querySelector('#ifcancel').onclick=()=>{UI.setDraft=null;UI.infPv=false;go('accueil')};
   main.querySelector('#ifsave').onclick=async()=>{const b=main.querySelector('#ifsave');const a=document.activeElement;if(a&&a.blur)a.blur();await new Promise(r=>setTimeout(r,60));
