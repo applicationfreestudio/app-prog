@@ -675,7 +675,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 /* paragraphe dépliable : intitulé + chevron à droite */
 .inf-fd{margin:0}
 .inf-fd>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:6px 2px 6px 1.3em;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:18.5px;line-height:1.3;-webkit-tap-highlight-color:transparent}
-.inf-fd>summary::-webkit-details-marker{display:none}.inf-fd>summary>span{flex:1 1 auto}
+.inf-fd>summary::-webkit-details-marker{display:none}.inf-fd>summary{justify-content:flex-start}.inf-fd>summary>span{flex:0 1 auto}
 .inf-fd>summary>svg{flex:0 0 auto;transition:transform .2s}.inf-fd[open]>summary>svg{transform:rotate(90deg)}
 .inf-fd>.inf-fdb{padding:0}.inf-fdb .inf-lk{padding-left:2px} /* liens : retrait de paragraphe dans le texte, alignés à gauche dans un dépliable */.inf-fdb>:first-child{margin-top:0}.inf-fdb>:last-child,.inf-fdb>:last-child>:last-child{margin-bottom:0}
 .inf-fd+.inf-fd{margin-top:0}
@@ -4430,7 +4430,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.18';
+const APP_VERSION='v261209.19';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
