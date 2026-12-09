@@ -3216,7 +3216,7 @@ function mountPublic(root,data,opts){
     return `<span class="logo">${esc(ini)}</span>`;
   }
   function headHTML(info,wm){
-    return `<header class="pub-head">${wm?wm.replace('class="wm ','class="wm wm-in '):''}<div class="brand">${opts.home&&st.view!=='home'?'<button class="back-btn'+(performance.now()-st.animT<950?' anim" style="animation-delay:'+((250-(performance.now()-st.animT))/1000).toFixed(3)+'s':'')+'" data-home="1" aria-label="Retour au menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}${logoHTML(info)}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(opts.home&&st.view==='envies'?'Mes envies':opts.home&&st.view==='insc'?'l\'inscription':opts.home&&st.view==='resa'?'la réservation':opts.home&&st.view==='home'?(info.homeSub||'par la communauté de communes Val de Cher Controis'):(info.sub||'le Programme des animations'))}</small></div></div>${opts.home&&st.view==='home'?`<div class="hb">${opts.noFs?'':fsBtn()}</div>`:`<div class="hb">${opts.home&&(st.view==='insc'&&INSC_URL||st.view==='resa'&&RESA_URL)?`<a class="fs-btn insc-ext" href="${esc(st.view==='resa'?RESA_URL:INSC_URL)}" target="_blank" rel="noopener noreferrer" aria-label="ouvrir dans le navigateur" title="ouvrir dans le navigateur"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:''}${opts.noFs?'':fsBtn()}</div>`}</header>`;
+    return `<header class="pub-head">${wm?wm.replace('class="wm ','class="wm wm-in '):''}<div class="brand">${opts.home&&st.view!=='home'?'<button class="back-btn'+(performance.now()-st.animT<950?' anim" style="animation-delay:'+((250-(performance.now()-st.animT))/1000).toFixed(3)+'s':'')+'" data-home="1" aria-label="Retour au menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}${logoHTML(info)}<div><b>${esc(info.name||'Espace jeunes')}</b><small>${esc(opts.home&&st.view==='infos'?'les Informations':opts.home&&st.view==='envies'?'Mes envies':opts.home&&st.view==='insc'?'l\'inscription':opts.home&&st.view==='resa'?'la réservation':opts.home&&st.view==='home'?(info.homeSub||'par la communauté de communes Val de Cher Controis'):(info.sub||'le Programme des animations'))}</small></div></div>${opts.home&&st.view==='home'?`<div class="hb">${opts.noFs?'':fsBtn()}</div>`:`<div class="hb">${opts.home&&(st.view==='insc'&&INSC_URL||st.view==='resa'&&RESA_URL)?`<a class="fs-btn insc-ext" href="${esc(st.view==='resa'?RESA_URL:INSC_URL)}" target="_blank" rel="noopener noreferrer" aria-label="ouvrir dans le navigateur" title="ouvrir dans le navigateur"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:''}${opts.noFs?'':fsBtn()}</div>`}</header>`;
   }
   function footHTML(info){
     const pl=(info.partners||[]).filter(Boolean);
@@ -3429,7 +3429,10 @@ function mountPublic(root,data,opts){
   // étirement en haut et en bas : la page s'étire quand on tire au-delà du début ou de la fin, puis revient
   {let y0=null,x0=0,tg=null,sc=null,on=false,lock=0;
    const rel=()=>{if(on&&tg){tg.style.transition='transform .42s cubic-bezier(.22,1,.36,1)';tg.style.transform='';const t=tg;setTimeout(()=>{if(!on)t.style.transition=''},450)}on=false;y0=null};
-   root.addEventListener('touchstart',e=>{if(e.touches.length!==1){rel();return}tg=root.querySelector('.pub>main');sc=root.closest('.realview')||document.scrollingElement;y0=e.touches[0].clientY;x0=e.touches[0].clientX;lock=0},{passive:true});
+   root.addEventListener('touchstart',e=>{if(e.touches.length!==1){rel();return}
+     // pas d'étirement sur les pages à zone de défilement propre (les informations, mes envies) ni sur le menu
+     if(root.querySelector('.pub.ishome')){tg=null;y0=null;return}
+     tg=root.querySelector('.pub>main');sc=root.closest('.realview')||document.scrollingElement;y0=e.touches[0].clientY;x0=e.touches[0].clientX;lock=0},{passive:true});
    root.addEventListener('touchmove',e=>{if(y0==null||!tg||!sc)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
      if(!lock){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;lock=Math.abs(dx)>Math.abs(dy)||e.target.closest('.fvbar,.pbar')?2:1}if(lock!==1)return;
      const top=sc.scrollTop<=0,bot=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1;
@@ -4375,7 +4378,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.4';
+const APP_VERSION='v261209.5';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
