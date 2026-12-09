@@ -649,14 +649,14 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .pj-from{display:block;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px}
 .card.zoomed .pj-from{font-size:15px}
 .infos{flex:1 0 auto;padding:6px 14px 8px}
-.inf-card{background:var(--paper,#fff);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 22px -12px rgba(0,0,0,.22);padding:18px 18px 20px;color:var(--ink,#1d1b20);font-size:15px;line-height:1.5}
+.inf-card{background:var(--paper,#fff);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 22px -12px rgba(0,0,0,.22);padding:18px 18px 20px;color:var(--ink,#1d1b20);font-size:16.5px;line-height:1.5}
 .inf-card>:first-child{margin-top:0}
-.inf-t{margin:14px 0 6px;font-size:17px;line-height:1.3;font-weight:700;color:var(--caln,#700000);text-align:center}
-.inf-p{margin:8px 0;text-align:justify}.inf-p .pgap{display:block;height:8px}
+.inf-t{margin:14px 0 6px;font-size:18.5px;line-height:1.3;font-weight:700;color:var(--caln,#700000);text-align:center}
+.inf-p{margin:8px 0;text-align:justify}.inf-pp{margin:0;text-indent:1.3em}.inf-pp+.inf-pp{margin-top:9px}.inf-pp .abl,.inf-pp .abl *{text-indent:0}.inf-p .pgap{display:block;height:8px}
 .inf-p .abl{display:flex;gap:8px;margin:2px 0}.inf-p .abl>i{font-style:normal;color:var(--caln,#700000)}
 .inf-im{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin:12px 0}
 .inf-im img{display:block;object-fit:contain}
-.inf-s img{height:64px;max-width:40%}.inf-m img{height:110px;max-width:46%}.inf-l img{width:100%;height:auto;border-radius:12px}
+.inf-s img{height:78px;max-width:42%}.inf-m img{height:130px;max-width:48%}.inf-l img{width:100%;height:auto;border-radius:12px}
 .inf-sep{border:0;height:1px;background:color-mix(in srgb,var(--caln,#700000) 22%,transparent);margin:20px 8px}
 .inf-b{margin:12px 0;text-align:center}
 .inf-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:0;border-radius:999px;background:var(--caln,#700000);color:#fff;font:600 15px var(--pf);text-decoration:none;cursor:pointer}
@@ -1015,11 +1015,11 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .dvnav .l{left:1px}.dvnav .r{right:1px}
 .dvnav button.off{opacity:.15;pointer-events:none}
 /* chevron de retour : même place sur toutes les pages hors menu (logo décalé), animation logo à droite / à gauche */
-.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head{padding-left:28px}
-.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .brand{position:static}
-.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .back-btn{position:relative!important;left:auto;top:auto;flex:0 0 auto;width:24px!important;height:40px;margin:0 -10px 0 -26px!important;transform:none;overflow:visible!important}
-.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .back-btn.anim{animation:bkin .55s cubic-bezier(.45,0,.2,1) both}
-.pub:is(:not(.ishome),.isenv,.isinsc) .pub-head .back-btn.out{animation:bkout .4s cubic-bezier(.45,0,.2,1) both}
+.pub:is(:not(.ishome),.isenv,.isinf,.isinsc) .pub-head{padding-left:28px}
+.pub:is(:not(.ishome),.isenv,.isinf,.isinsc) .pub-head .brand{position:static}
+.pub:is(:not(.ishome),.isenv,.isinf,.isinsc) .pub-head .back-btn{position:relative!important;left:auto;top:auto;flex:0 0 auto;width:24px!important;height:40px;margin:0 -10px 0 -26px!important;transform:none;overflow:visible!important}
+.pub:is(:not(.ishome),.isenv,.isinf,.isinsc) .pub-head .back-btn.anim{animation:bkin .55s cubic-bezier(.45,0,.2,1) both}
+.pub:is(:not(.ishome),.isenv,.isinf,.isinsc) .pub-head .back-btn.out{animation:bkout .4s cubic-bezier(.45,0,.2,1) both}
 .pub-head .brand:has(>.back-btn.out)>:not(.back-btn){animation:brout .4s cubic-bezier(.45,0,.2,1) both}
 @keyframes bkin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 @keyframes bkout{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-8px)}}
@@ -1329,7 +1329,7 @@ html:has(.pub.dayview),.realview:has(.pub.dayview){overflow-anchor:none}
 .pub.isinsc{min-height:0!important}
 .inscv{display:flex;flex-direction:column;height:calc(var(--apph,100dvh) - var(--hh,88px));position:relative;z-index:2}
 .insc-bar{flex:0 0 auto;text-align:right;padding:4px 14px}
-.pub.isenv .pub-head .brand small,.pub.isinsc .pub-head .brand small{font-size:17px!important}
+.pub.isenv .pub-head .brand small,.pub.isinf .pub-head .brand small,.pub.isinsc .pub-head .brand small{font-size:17px!important}
 a.fs-btn.insc-ext{text-decoration:none}
 .insc-bar a{font:500 12.5px var(--pf);color:#77737d;text-decoration:none}
 .insc-fr{flex:1 1 auto;width:100%;border:0;background:#fff}
@@ -1706,7 +1706,7 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .crsec{align-self:center;flex:0 0 auto;color:#fff;font-weight:700;font-size:15px;padding:0 4px 0 0}
 .crhome{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:8px auto}
 .crh{aspect-ratio:1/1;border:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-weight:700;font-size:17px;cursor:pointer;box-shadow:3px 3px 0 rgba(20,19,23,.25)}
-.crh.c1{background:#7a1f2b}.crh.c2{background:#b5651d}.crh.c3{background:#1f5f7a}.crh.c4{background:#4b4f58}
+.crh.c1{background:#7a1f2b}.crh.c2{background:#b5651d}.crh.c3{background:#1f5f7a}.crh.c4{background:#4b4f58}.crh.c5{background:#3d6b4a}
 .crh:active{transform:scale(.98)}
 .ntp{padding:14px!important;margin-bottom:12px}.ntp .hint{text-align:left}.ntst{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px}.ntst b{text-align:right}.ntst .sub{color:var(--ink2,#77737d)}
 .ntj-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.ntj-h b{font-size:15px}.ntj-h span{font-size:12.5px;color:var(--ink2,#77737d);white-space:nowrap}
@@ -2690,7 +2690,7 @@ function infoSrc(s){s=String(s||'');return /^(\/|https?:|data:|blob:)/.test(s)?s
 function infoBlockHTML(b){
   if(!b||!b.t)return '';
   if(b.t==='title')return b.v?`<h2 class="inf-t">${esc(infoTypo(b.v))}</h2>`:'';
-  if(b.t==='text')return b.v?`<div class="inf-p">${aboutHTML(infoTypo(String(b.v).trim()))}</div>`:'';
+  if(b.t==='text')return b.v?`<div class="inf-p">${infoTypo(String(b.v).trim()).split(/\n[ \t]*\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p class="inf-pp">${aboutHTML(x)}</p>`).join('')}</div>`:'';
   if(b.t==='sep')return '<hr class="inf-sep">';
   if(b.t==='img'){const L=(b.src||[]).filter(Boolean);return L.length?`<div class="inf-im inf-${['s','m','l'].includes(b.size)?b.size:'s'}">${L.map(x=>`<img src="${esc(infoSrc(x))}" alt="" loading="lazy">`).join('')}</div>`:''}
   if(b.t==='btn'){const l=esc(b.label||'en savoir plus'),ar='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -4375,7 +4375,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.3';
+const APP_VERSION='v261209.4';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4503,12 +4503,12 @@ function render(){
 const tabBtn=(k,l)=>`<button class="tab${UI.view===k||(k==='createur'&&UI.view==='programme')?' on':''}" data-tab="${k}">${l}</button>`;
 function go(view){if(location.hash!=='#'+view)location.hash=view;else route()}
 // espace créateur : accueil à 4 boutons, puis une section avec ses onglets
-const CR_SEC={'infos-ed':'menu',createur:'cal',programme:'cal',activites:'cal',apercu:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-log':'notif','notif-param':'notif',parametres:'par'};
+const CR_SEC={createur:'cal',programme:'cal',activites:'cal',apercu:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-log':'notif','notif-param':'notif',parametres:'par'};
 const CR_TITLE={cal:'Calendrier',menu:'Menu principal',notif:'Notifications',par:'Paramètres'};
-const CR_TABS={cal:[['createur','Le programme'],['activites','Les cartes'],['apercu','Vue réelle'],['cal-param','Paramétrage']],menu:[['menu','Paramétrage'],['infos-ed','Les informations']],notif:[['notif','Envoyer'],['notif-log','Journal'],['notif-param','Paramètres']],par:[['parametres','Paramètres globaux']]};
+const CR_TABS={cal:[['createur','Le programme'],['activites','Les cartes'],['apercu','Vue réelle'],['cal-param','Paramétrage']],menu:[['menu','Paramétrage']],notif:[['notif','Envoyer'],['notif-log','Journal'],['notif-param','Paramètres']],par:[['parametres','Paramètres globaux']]};
 const CR_VIEWS=['infos-ed','accueil','createur','activites','cal-param','menu','notif','notif-log','notif-param','parametres','apercu','programme'];
 function renderCrHome(main){
-  const T=[['createur','Calendrier','c1','<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'],['menu','Menu principal','c2','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],['notif','Notifications','c3','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],['parametres','Paramètres','c4','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>']];
+  const T=[['createur','Calendrier','c1','<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'],['menu','Menu principal','c2','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],['notif','Notifications','c3','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],['parametres','Paramètres','c4','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'],['infos-ed','Les informations','c5','<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>']];
   main.innerHTML=`<div class="crhome">${T.map(([k,l,c,ic])=>`<button class="crh ${c}" data-tab="${k}"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
 }
 // ---------- Notifications ----------
