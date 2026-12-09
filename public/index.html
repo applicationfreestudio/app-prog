@@ -660,7 +660,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-sep{border:0;height:1px;background:color-mix(in srgb,var(--caln,#700000) 22%,transparent);margin:20px 8px}
 .inf-b{margin:12px 0;text-align:center}
 .inf-lkw{margin:2px 0}
-.inf-lk{display:flex;align-items:center;gap:8px;padding:5px 2px;color:var(--caln,#700000);text-decoration:none;text-align:left;text-indent:0}
+.inf-lk{display:flex;align-items:center;gap:8px;padding:5px 2px 5px 1.3em;color:var(--caln,#700000);text-decoration:none;text-align:left;text-indent:0}
 .inf-lki{flex:0 0 auto;width:16px;height:16px}.inf-lkx{display:none}
 .inf-lkt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;line-height:1.3}.inf-lkt b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.inf-lkt small{flex:0 1 auto;font-size:12px;color:#8a8590;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:2.5em}
 /* paragraphe dépliable : intitulé + chevron à droite */
@@ -668,7 +668,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-fd>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:6px 2px 6px 1.3em;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:16.5px;line-height:1.3;-webkit-tap-highlight-color:transparent}
 .inf-fd>summary::-webkit-details-marker{display:none}.inf-fd>summary>span{flex:1 1 auto}
 .inf-fd>summary>svg{flex:0 0 auto;transition:transform .2s}.inf-fd[open]>summary>svg{transform:rotate(90deg)}
-.inf-fd>.inf-fdb{padding:0}.inf-fdb>:first-child{margin-top:0}.inf-fdb>:last-child,.inf-fdb>:last-child>:last-child{margin-bottom:0}
+.inf-fd>.inf-fdb{padding:0}.inf-fdb .inf-lk{padding-left:2px} /* liens : retrait de paragraphe dans le texte, alignés à gauche dans un dépliable */.inf-fdb>:first-child{margin-top:0}.inf-fdb>:last-child,.inf-fdb>:last-child>:last-child{margin-bottom:0}
 .inf-fd+.inf-fd{margin-top:0}
 .inf-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:0;border-radius:999px;background:var(--caln,#700000);color:#fff;font:600 15px var(--pf);text-decoration:none;cursor:pointer}
 .about .abl{display:flex;gap:7px;text-align:left}.about .abl>i{font-style:normal;flex:0 0 auto;color:var(--caln,#700000)}.about .abl>span{flex:1 1 auto;min-width:0}
@@ -4399,7 +4399,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.12';
+const APP_VERSION='v261209.13';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
