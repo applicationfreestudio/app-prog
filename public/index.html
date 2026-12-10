@@ -1369,9 +1369,11 @@ a.fs-btn.insc-ext{text-decoration:none}
 @media (max-width:380px){
 .pub{--hh:64px!important}
 .pub-head .logo{width:50px!important;height:50px!important;border-radius:11px!important;font-size:19px!important}
-.pub-head .dvdate{width:50px!important;height:50px!important}.pub-head .dvdate>.cal-ico{width:50px!important;height:50px!important;border-radius:11px!important}
-.pub-head .brand b{font-size:17px!important}
-.pub-head .brand small{font-size:14.5px!important;margin-top:3px!important}
+.pub.fvdate .pub-head .brand{height:58px!important}.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate) small,.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate) small *{font-size:12px!important;line-height:1.1!important}.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate) small{margin-top:1px!important}.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate){justify-content:center!important;padding-top:0!important;padding-bottom:0!important;align-self:center}.pub-head .dvdate{width:50px!important;height:50px!important;align-self:center}.pub-head .dvdate>.cal-ico{width:50px!important;height:50px!important;border-radius:9px!important;overflow:hidden}
+.pub-head .dvdate>.cal-ico .m{font-size:9px!important;padding:2px 0!important;line-height:1.1!important}.pub-head .dvdate>.cal-ico .d{font-size:17px!important;padding:2px 0 0!important}.pub-head .dvdate>.cal-ico .w{font-size:10px!important;padding:1px 0 0!important}
+.pub.pub .pub-head .brand b,.pub.pub .pub-head .brand>div:not(.dvdate) b{font-size:16px!important;line-height:1.15!important}
+.pub.pub .pub-head .brand small,.pub.pub .pub-head .brand>div:not(.dvdate) small{font-size:13px!important;line-height:1.2!important;margin-top:2px!important}
+.pub-head .brand>div:not(.dvdate){transform:translateY(-8px)}
 .dgrid{grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important}
 .dcol .cal-ico{width:64px!important}
 .card h3{white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2!important}
@@ -4468,7 +4470,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.27';
+const APP_VERSION='v261209.29';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
