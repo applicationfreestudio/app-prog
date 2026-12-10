@@ -1398,6 +1398,9 @@ a.fs-btn.insc-ext{text-decoration:none}
 .ishome .hgrid .ht.on:not(.hfam){font-size:clamp(14px,2.3vh,19px)!important}
 .ishome .hgrid .ht.on:not(.hfam) span.ktx:not(.kic){font-weight:800!important;letter-spacing:.01em;-webkit-text-fill-color:#fff!important;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.5))!important}
 }
+/* v261210.1 : cartouche « établissement fermé » d'une carte en couleur pleine (thème de fermeture), texte blanc — aussi en vue agrandie */
+.pub .dnote.cnote.cnote,.pub.rel .dnote.cnote.cnote,.pub .cpre .dnote.cnote.cnote,.pub .cpre:has(+.card.hl) .dnote.cnote.cnote,.pub.rel .cpre:has(+.card.hl) .dnote.cnote.cnote,.zwrap .dnote.cnote.cnote,.zwrap .cpre .dnote.cnote.cnote{background:var(--shn,#065e00)!important;color:#fff!important;box-shadow:none!important;border:0!important}
+.pub .cpre:has(+.card.hl) .dnote.cnote::after{display:none!important}
 /* v261209.31 : chevron retour sans animation (arrivée et retour), grands et petits écrans */
 .pub .back-btn.anim,.pub .back-btn.out,.pub .pub-head .back-btn.anim,.pub .pub-head .back-btn.out,.pub .back-btn.dvback.anim,.pub .back-btn.dvback.out,.pub-head .brand:has(>.back-btn.out)>:not(.back-btn){animation:none!important}
 /* v261209.20 : retrait de première ligne des paragraphes = alignement du texte du cartouche horaires (2 + 22 + 12 px) */
@@ -4475,7 +4478,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.31';
+const APP_VERSION='v261210.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
