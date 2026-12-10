@@ -1375,6 +1375,7 @@ a.fs-btn.insc-ext{text-decoration:none}
 /* positions figées : logo / calendrier à 7 px du haut, titre à 12 px, quelle que soit la page */
 .pub.pub.pub .pub-head .brand{height:var(--hh)!important;align-items:flex-start!important;align-self:stretch!important}
 .pub.pub.pub .pub-head .brand>.logo,.pub.pub.pub .pub-head .brand>.dvdate{margin-top:7px!important;align-self:flex-start!important}
+.pub.pub.pub .pub-head .brand>.back-btn{align-self:flex-start!important;margin-top:12px!important}
 .pub.pub.pub .pub-head .brand>div:not(.dvdate){justify-content:flex-start!important;align-self:flex-start!important;padding:12px 0 0!important;transform:none!important}
 .dgrid{grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important}
 .dcol .cal-ico{width:64px!important}
@@ -1397,6 +1398,8 @@ a.fs-btn.insc-ext{text-decoration:none}
 .ishome .hgrid .ht.on:not(.hfam){font-size:clamp(14px,2.3vh,19px)!important}
 .ishome .hgrid .ht.on:not(.hfam) span.ktx:not(.kic){font-weight:800!important;letter-spacing:.01em;-webkit-text-fill-color:#fff!important;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.5))!important}
 }
+/* v261209.31 : chevron retour sans animation (arrivée et retour), grands et petits écrans */
+.pub .back-btn.anim,.pub .back-btn.out,.pub .pub-head .back-btn.anim,.pub .pub-head .back-btn.out,.pub .back-btn.dvback.anim,.pub .back-btn.dvback.out,.pub-head .brand:has(>.back-btn.out)>:not(.back-btn){animation:none!important}
 /* v261209.20 : retrait de première ligne des paragraphes = alignement du texte du cartouche horaires (2 + 22 + 12 px) */
 .inf-card{--ind:36px}
 .inf-card .inf-pp{text-indent:var(--ind)}
@@ -3595,7 +3598,7 @@ function mountPublic(root,data,opts){
      if(e.target.closest('[data-mygrad]')){const b=e.target.closest('[data-mygrad]');mySet('grad',!b.classList.contains('on'));render();return}
      const eh=e.target.closest('.env-hd');if(eh){const c=eh.closest('.env-card'),o=c.classList.toggle('shut');eh.setAttribute('aria-expanded',String(!o));try{sessionStorage.setItem(eh.dataset.fk||'ej-envc',o?'1':'0')}catch(_){}return}}
     const go=e.target.closest('[data-go],[data-home]');
-    if(go&&go.dataset.home&&!go.classList.contains('out')){go.classList.remove('anim');go.removeAttribute('style');void go.offsetWidth;go.classList.add('out');let done=false;const fin=()=>{if(done)return;done=true;go.click()};go.addEventListener('animationend',fin,{once:true});setTimeout(fin,700);return}
+    // v261209.31 : plus d'animation de sortie du chevron (retour immédiat)
     if(go){if(go.tagName==='A')e.preventDefault();const prev=st.view,sc0=root.closest('.realview')||document.scrollingElement;
       if(go.dataset.home&&st.back&&(prev==='insc'||prev==='resa')){if(opts.hashNav&&location.hash!==''){history.back();return}const bk=st.back;st.back=null;st.view='prog';render();[0,120,350,700].forEach(t=>setTimeout(()=>{sc0.scrollTop=bk.y},t));return}
       // arrivée directe sur le programme (#defile, #jour, #filtre) : le retour mène au menu, puis navigation normale
@@ -4472,7 +4475,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.30';
+const APP_VERSION='v261209.31';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
