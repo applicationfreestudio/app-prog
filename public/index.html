@@ -1369,11 +1369,13 @@ a.fs-btn.insc-ext{text-decoration:none}
 @media (max-width:380px){
 .pub{--hh:64px!important}
 .pub-head .logo{width:50px!important;height:50px!important;border-radius:11px!important;font-size:19px!important}
-.pub.fvdate .pub-head .brand{height:58px!important}.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate) small,.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate) small *{font-size:12px!important;line-height:1.1!important}.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate) small{margin-top:1px!important}.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate){justify-content:center!important;padding-top:0!important;padding-bottom:0!important;align-self:center}.pub-head .dvdate{width:50px!important;height:50px!important;align-self:center}.pub-head .dvdate>.cal-ico{width:50px!important;height:50px!important;border-radius:9px!important;overflow:hidden}
-.pub-head .dvdate>.cal-ico .m{font-size:9px!important;padding:2px 0!important;line-height:1.1!important}.pub-head .dvdate>.cal-ico .d{font-size:17px!important;padding:2px 0 0!important}.pub-head .dvdate>.cal-ico .w{font-size:10px!important;padding:1px 0 0!important}
+.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate) small,.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate) small *{font-size:12px!important;line-height:1.1!important}.pub.fview.fvdate.fvdate .pub-head .brand>div:not(.dvdate) small{margin-top:2px!important}.pub-head .dvdate{width:50px!important;height:50px!important;align-self:center}
 .pub.pub .pub-head .brand b,.pub.pub .pub-head .brand>div:not(.dvdate) b{font-size:16px!important;line-height:1.15!important}
 .pub.pub .pub-head .brand small,.pub.pub .pub-head .brand>div:not(.dvdate) small{font-size:13px!important;line-height:1.2!important;margin-top:2px!important}
-.pub-head .brand>div:not(.dvdate){transform:translateY(-8px)}
+/* positions figées : logo / calendrier à 7 px du haut, titre à 12 px, quelle que soit la page */
+.pub.pub.pub .pub-head .brand{height:var(--hh)!important;align-items:flex-start!important;align-self:stretch!important}
+.pub.pub.pub .pub-head .brand>.logo,.pub.pub.pub .pub-head .brand>.dvdate{margin-top:7px!important;align-self:flex-start!important}
+.pub.pub.pub .pub-head .brand>div:not(.dvdate){justify-content:flex-start!important;align-self:flex-start!important;padding:12px 0 0!important;transform:none!important}
 .dgrid{grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important}
 .dcol .cal-ico{width:64px!important}
 .card h3{white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2!important}
@@ -3874,7 +3876,7 @@ function mountPublic(root,data,opts){
         let fresh=false;if(!dd){fresh=true;dd=document.createElement('div');const lg=br.querySelector('.logo');br.insertBefore(dd,lg?lg.nextSibling:br.firstChild)}
         // même calendrier que dans la journée ; pour plusieurs jours regroupés : horaires dans le calendrier, période en sous-titre
         dd.className='dvdate';dd.innerHTML='';let rng='';if(ci){const cl=ci.cloneNode(true);const r2=cl.querySelector('.rng2');if(multi&&r2){rng=(b=>b.length===2?'du '+b[0].textContent.trim()+' au '+b[1].textContent.trim():r2.textContent.replace(/\s+/g,' ').trim())([...r2.querySelectorAll('b')]);const rr=dayRanges(d)[0]||[];cl.querySelectorAll('.h').forEach(x=>x.remove());r2.outerHTML=`<div class="dvhh">${rr[0]?`<b>${fmtTH(rr[0])}</b>`:''}${rr[1]?`<small>${rr[0]?'à ':'jusqu\'à '}${fmtTH(rr[1])}</small>`:''}</div>`}else cl.querySelectorAll('.h').forEach(x=>x.remove());
-          cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);cl.style.transform='scale('+(72/76)+')';dd.style.width='72px';dd.style.height='72px'}
+          cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);const LZ=innerWidth<=380?50:72;cl.style.transform='scale('+(LZ/76)+')';dd.style.width=LZ+'px';dd.style.height=LZ+'px'}
         if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.textContent=multi&&rng?rng:hoursText(d)||''}
         if(fresh)dd.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}
       if(!nav){nav=document.createElement('div');nav.className='dvnav';nav.innerHTML=`<button type="button" class="l" data-dvgo="-1" aria-label="Jour précédent">${CHEV(-1)}</button><button type="button" class="r" data-dvgo="1" aria-label="Jour suivant">${CHEV(1)}</button>`;pb.appendChild(nav)}
@@ -4125,7 +4127,7 @@ function mountPublic(root,data,opts){
     let fresh=false;if(!dd){fresh=true;dd=document.createElement('div');const lg=br.querySelector('.logo');br.insertBefore(dd,lg?lg.nextSibling:br.firstChild)}
     dd.className='dvdate';dd.dataset.fv='1';dd.innerHTML='';let rng='';
     if(ci){const cl=ci.cloneNode(true);const r2=cl.querySelector('.rng2');if(multi&&r2){rng=(b=>b.length===2?'du '+b[0].textContent.trim()+' au '+b[1].textContent.trim():r2.textContent.replace(/\s+/g,' ').trim())([...r2.querySelectorAll('b')]);const rr=dayRanges(d)[0]||[];cl.querySelectorAll('.h').forEach(x=>x.remove());r2.outerHTML=`<div class="dvhh">${rr[0]?`<b>${fmtTH(rr[0])}</b>`:''}${rr[1]?`<small>${rr[0]?'à ':'jusqu\'à '}${fmtTH(rr[1])}</small>`:''}</div>`}else cl.querySelectorAll('.h').forEach(x=>x.remove());
-      cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);cl.style.transform='scale('+(72/76)+')';dd.style.width='72px';dd.style.height='72px'}
+      cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);const LZ=innerWidth<=380?50:72;cl.style.transform='scale('+(LZ/76)+')';dd.style.width=LZ+'px';dd.style.height=LZ+'px'}
     if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.textContent=isOff?'Fermé'+((d.closedReason||'').trim()?' · '+d.closedReason.trim():''):isSt?stR:multi&&rng?rng:hoursText(d)||'';sm2.classList.remove('sm2l');if(sm2.scrollHeight>parseFloat(getComputedStyle(sm2).lineHeight)*1.5)sm2.classList.add('sm2l')}
     pb.classList.add('fvdate');if(fresh){dd.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});requestAnimationFrame(fvLayout)}}
   {let raf=0;window.addEventListener('scroll',()=>{if(!fv||dv||raf)return;raf=requestAnimationFrame(()=>{raf=0;if(root.isConnected)fvCalc()})},{capture:true,passive:true});window.addEventListener('resize',()=>{if(fv&&!dv)fvLayout()})}
@@ -4470,7 +4472,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261209.29';
+const APP_VERSION='v261209.30';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
