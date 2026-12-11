@@ -1431,7 +1431,7 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .inf-hrt{align-items:flex-start}.inf-hrt>svg,.inf-hrt>.inf-hri{margin-top:-2px}.inf-hrt .inf-p{margin:0;color:#222}.inf-hrt .inf-pp{text-indent:0!important;margin:0 0 4px}.inf-hrt .inf-pp:last-child{margin-bottom:0}
 /* v261211.9 : « les autres jours » dans le cartouche des horaires du jour */
 .inf-hr>svg{flex:0 0 30px!important;width:30px;height:30px}.inf-hri{flex:0 0 30px;width:30px;height:30px;object-fit:contain}
-.inf-hr.inf-hrw{flex-wrap:wrap;row-gap:6px}.inf-hrw>.inf-hrm{flex:0 0 100%;margin-top:0}.inf-hrm>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:.88em;-webkit-tap-highlight-color:transparent}
+.inf-hr.inf-hrw{flex-wrap:wrap;row-gap:6px}.inf-hrm>summary,.inf-hrm>summary>span{white-space:nowrap}.inf-hrm>summary>span{flex:0 0 auto}.inf-hrm>summary svg{flex:0 0 15px}.inf-hrw>.inf-hrm{flex:0 0 100%;margin-top:0}.inf-hrm>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:.88em;-webkit-tap-highlight-color:transparent}
 .inf-hrm>summary::-webkit-details-marker{display:none}.inf-hrm>summary svg{transition:transform .2s}.inf-hrm[open]>summary svg{transform:rotate(90deg)}
 .inf-hrm .inf-p{margin:6px 0 0;color:#222;font-size:.95em}.inf-hrm .inf-pp{text-indent:0!important;margin:0 0 6px}
 /* v261211.8 : information importante de la journée (déroulé) et des cartes : fond uni couleur du thème, texte blanc, même format que « établissement fermé » */
@@ -4561,7 +4561,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261211.11';
+const APP_VERSION='v261211.12';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
