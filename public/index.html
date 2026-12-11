@@ -4277,6 +4277,12 @@ window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoPageHTML,infoSrc,infExt,infSize
     if(window.EJ_LDN>0){if(!ldT&&!H.classList.contains('ejld')){H.classList.remove('ejdone');ldT=setTimeout(()=>{ldT=null;if(window.EJ_LDN>0)H.classList.add('ejld')},1000)}}
     else{clearTimeout(ldT);ldT=null;if(H.classList.contains('ejld')){H.classList.add('ejdone');setTimeout(()=>{if(!window.EJ_LDN)H.classList.remove('ejld','ejdone')},450)}}};
   window.EJ_LD=LD;
+  // changement de page : les images affichées qui se chargent encore en tâche de fond comptent aussi pour la jauge (images hors écran en chargement différé ignorées)
+  (()=>{const seen=new WeakSet();const track=im=>{if(seen.has(im)||im.complete)return;const r=im.getBoundingClientRect();if(!im.getAttribute('src')||(im.loading==='lazy'&&(im.offsetParent===null||r.top>innerHeight*1.5||r.bottom<-innerHeight*.5)))return;
+      seen.add(im);LD(1);let done=false;const fin=()=>{if(done)return;done=true;LD(-1)};im.addEventListener('load',fin,{once:true});im.addEventListener('error',fin,{once:true});setTimeout(fin,15000)};
+    const scan=n=>{if(!n||n.nodeType!==1)return;if(n.tagName==='IMG'){if(n.closest('.pub'))track(n)}else if(n.querySelectorAll)n.querySelectorAll('.pub img, img').forEach(im=>{if(im.closest('.pub'))track(im)})};
+    const go=()=>new MutationObserver(ms=>{const L=[];ms.forEach(m=>m.addedNodes.forEach(x=>L.push(x)));if(L.length)requestAnimationFrame(()=>L.forEach(scan))}).observe(document.body,{childList:true,subtree:true});
+    if(document.body)go();else addEventListener('DOMContentLoaded',go)})();
   function load(){
     if(!loaded)loaded=(async()=>{LD(1);try{
       const r=canEdit?await fetch('/api/all',{headers:auth(),cache:'no-store'}):await fetch('/api/public',{cache:'no-store'});
@@ -4538,7 +4544,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261211.6';
+const APP_VERSION='v261211.7';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
