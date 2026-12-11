@@ -152,6 +152,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cal-ico .h span{white-space:nowrap}
 .realview{position:fixed;inset:0;z-index:200;background:var(--cream);overflow:auto}
 .realview .pub{--top:0px}
+.ifhic{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#f3f1ee;font-size:22px}.ifhic img{width:32px;height:32px;object-fit:contain}
 .iffl{display:flex;flex-direction:column;gap:6px;margin:10px 0 8px}.iffr{display:flex;align-items:center;gap:8px}.iffr .in{flex:1 1 auto;min-width:0}.iffx{flex:0 0 auto;min-width:38px;text-align:center;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.04em;padding:6px 4px;border-radius:6px;background:#efedf3;color:#555}.iffs{flex:0 0 auto;color:#8a8790;font-size:12px;white-space:nowrap}.iffadd{cursor:pointer;display:inline-flex}
 .rv-small{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;background:#2a282e;overflow:hidden}.rv-phone{transform-origin:top center;border:10px solid #111;border-radius:30px;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;background:#fff;flex:0 0 auto}.rv-phone iframe{display:block;border:0;width:360px;height:640px}.rv-cap{color:#ddd;font:500 13px var(--body,system-ui);margin:0 0 10px}
 .rv-exit{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:210;border:0;border-radius:999px;padding:11px 18px;background:rgba(20,19,23,.86);color:#fff;font:500 14px/1 var(--body);box-shadow:0 8px 24px -6px rgba(20,19,23,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -1427,9 +1428,10 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 /* v261211.10 : cartouche des horaires en premier : sans trait du haut */
 .inf-card>.inf-hr:first-child{border-top:0!important;margin-top:0!important;padding-top:2px!important}
 /* v261211.10 : cartouche sans horaires du jour : texte seul */
-.inf-hrt{align-items:flex-start}.inf-hrt>svg{margin-top:2px}.inf-hrt .inf-p{margin:0;color:#222}.inf-hrt .inf-pp{text-indent:0!important;margin:0 0 4px}.inf-hrt .inf-pp:last-child{margin-bottom:0}
+.inf-hrt{align-items:flex-start}.inf-hrt>svg,.inf-hrt>.inf-hri{margin-top:-2px}.inf-hrt .inf-p{margin:0;color:#222}.inf-hrt .inf-pp{text-indent:0!important;margin:0 0 4px}.inf-hrt .inf-pp:last-child{margin-bottom:0}
 /* v261211.9 : « les autres jours » dans le cartouche des horaires du jour */
-.inf-hrm{margin-top:2px}.inf-hr:has(.inf-hrm){align-items:flex-start}.inf-hr:has(.inf-hrm)>svg{margin-top:12px}.inf-hrm>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:.88em;-webkit-tap-highlight-color:transparent}
+.inf-hr>svg{flex:0 0 30px!important;width:30px;height:30px}.inf-hri{flex:0 0 30px;width:30px;height:30px;object-fit:contain}
+.inf-hr.inf-hrw{flex-wrap:wrap;row-gap:6px}.inf-hrw>.inf-hrm{flex:0 0 100%;margin-top:0}.inf-hrm>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:.88em;-webkit-tap-highlight-color:transparent}
 .inf-hrm>summary::-webkit-details-marker{display:none}.inf-hrm>summary svg{transition:transform .2s}.inf-hrm[open]>summary svg{transform:rotate(90deg)}
 .inf-hrm .inf-p{margin:6px 0 0;color:#222;font-size:.95em}.inf-hrm .inf-pp{text-indent:0!important;margin:0 0 6px}
 /* v261211.8 : information importante de la journée (déroulé) et des cartes : fond uni couleur du thème, texte blanc, même format que « établissement fermé » */
@@ -2819,7 +2821,7 @@ function infoBlockHTML(b){
       return `<li><a href="/api/file/${x.id}/${encodeURIComponent(fn)}" download="${esc(fn)}">${DL}<span class="inf-fln">${esc(nm)}</span><small>${esc([ext.toUpperCase(),infSize(x.size)].filter(Boolean).join(' · '))}</small></a></li>`}).join('')}</ul></div></details>`}
   // horaires du jour : périodes d'ouverture de la journée, reprises du programme publié (rien si la journée n'est pas encore publiée)
   if(b.t==='hours'){const now=new Date(),k=iso(now),D=INFO_CTX.days||{},d=D[k];
-    const IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+ const IC=b.icon?`<img class="inf-hri" src="${esc(infoSrc(b.icon))}" alt="" aria-hidden="true">`:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     // pas d'horaires publiés pour aujourd'hui : le texte « les autres jours » s'affiche à la place, avec l'horloge à gauche
     if(!d&&!INFO_CTX.demo)return String(b.more||'').trim()?`<div class="inf-hr inf-hrt">${IC}<span class="inf-hrc">${infoBlockHTML({t:'text',v:b.more})}</span></div>`:'';
     const R=x=>x&&!x.closed?dayRanges(x):[],J=L=>{const P=L.map(([a,c])=>rng(a,c)).filter(Boolean).map(x=>`<span class="nw">${esc(x)}</span>`);return P.length>1?P.slice(0,-1).join(', ')+' et '+P[P.length-1]:P[0]||''};
@@ -2836,7 +2838,7 @@ function infoBlockHTML(b){
       h+=n===1?`<span class="inf-hr2"><small>demain, ${dl}</small><b>l'accueil sera ouvert ${j1}</b></span>`:`<span class="inf-hr2"><small>prochaine ouverture</small><b>l'accueil sera ouvert <span class="nw">${dl}</span> ${j1}</b></span>`;break}}
     // « les autres jours » : petit dépliable sous les horaires, texte saisi dans le bloc
     const MR=String(b.more||'').trim()?`<details class="inf-hrm"><summary><span>${esc(infoTypo(String(b.moreLabel||'').trim()||'les autres jours'))}</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>${infoBlockHTML({t:'text',v:b.more})}</details>`:'';
-    return `<div class="inf-hr${shut?' off':''}">${IC}<span class="inf-hrc">${h}${MR}</span></div>`}
+    return `<div class="inf-hr${shut?' off':''}${MR?' inf-hrw':''}">${IC}<span class="inf-hrc">${h}</span>${MR}</div>`}
   if(b.t==='img'){const L=(b.src||[]).filter(Boolean);if(!L.length)return '';const sz=['s','m','l'].includes(b.size)?b.size:'s',I=x=>`<img src="${esc(infoSrc(x))}" alt="" loading="lazy"${sz==='m'?' onload="infRow(this)"':''}>`;
     // taille moyenne : 2 images par ligne sur toute la largeur du texte (même hauteur) ; une image seule : 80 % (100 % si elle termine une série)
     if(sz==='m'){const R=[];for(let k=0;k<L.length;k+=2)R.push(L.slice(k,k+2));return `<div class="inf-im inf-m${b.round?' inf-rd':''}">${R.map(r=>`<div class="inf-row${r.length===1?(L.length===1?' inf-one':' inf-full'):''}">${r.map(I).join('')}</div>`).join('')}</div>`}
@@ -4559,7 +4561,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261211.10';
+const APP_VERSION='v261211.11';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4792,7 +4794,7 @@ function renderInfos(main){
       <select class="in" data-ifto="${i}" style="margin-top:6px">${[['prog','ouvre le programme'],['insc','ouvre l\'inscription'],['url','ouvre un lien internet']].map(([k,l])=>`<option value="${k}" ${(b.to||'url')===k?'selected':''}>${l}</option>`).join('')}</select>
       ${(b.to||'url')==='url'?`<input class="in" data-ifu="${i}" value="${esc(b.url||'')}" placeholder="https://…" inputmode="url" style="margin-top:6px">`:''}`;
     else if(b.t==='fold')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="intitulé (affiché avec le chevron)"><p class="hint" style="margin:6px 0 0">Les blocs suivants, jusqu'à « Fin dépliable », se déplient au toucher.</p>`;
-    else if(b.t==='hours')c=`<input class="in" data-ifml="${i}" value="${esc(b.moreLabel||'')}" placeholder="titre du dépliable (par défaut : les autres jours)"><textarea class="in ifta" data-ifmore="${i}" rows="${Math.min(10,Math.max(3,String(b.more||'').split('\n').length+1))}" placeholder="texte qui se déplie sous les horaires (vide = pas de dépliable)" style="margin-top:6px">${esc(b.more||'')}</textarea><p class="hint" style="margin:6px 0 0">Affiche les périodes d'ouverture d'aujourd'hui, reprises du programme publié, ou « fermé ». Rien n'apparaît si la journée n'est pas encore publiée.</p>`;
+    else if(b.t==='hours')c=`<div class="row" style="gap:10px;align-items:center;margin-bottom:8px"><span class="ifhic">${b.icon?`<img src="${esc(EJ.infoSrc(b.icon))}" alt="">`:'🕒'}</span>${S.assets?`<label class="btn sm" style="cursor:pointer"><input type="file" accept="image/*" data-ifhic="${i}" hidden>${b.icon?'changer l\'image':'＋ image à la place de l\'horloge'}</label>`:''}${b.icon?`<button class="btn sm ghost" data-ifhicx="${i}">remettre l'horloge</button>`:''}</div><input class="in" data-ifml="${i}" value="${esc(b.moreLabel||'')}" placeholder="titre du dépliable (par défaut : les autres jours)"><textarea class="in ifta" data-ifmore="${i}" rows="${Math.min(10,Math.max(3,String(b.more||'').split('\n').length+1))}" placeholder="texte qui se déplie sous les horaires (vide = pas de dépliable)" style="margin-top:6px">${esc(b.more||'')}</textarea><p class="hint" style="margin:6px 0 0">Affiche les périodes d'ouverture d'aujourd'hui, reprises du programme publié, ou « fermé ». Rien n'apparaît si la journée n'est pas encore publiée.</p>`;
     else if(b.t==='files')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="intitulé du dépliable (par défaut : documents à télécharger)">
       <div class="iffl">${(b.items||[]).map((x,j)=>`<div class="iffr"><span class="iffx">${esc((EJ.infExt(x)||'?').toUpperCase())}</span><input class="in" data-iffn="${i}:${j}" value="${esc(x.name||'')}" placeholder="nom du document"><small class="iffs">${esc(EJ.infSize(x.size))}</small><button class="ico" data-iffd="${i}:${j}" title="Supprimer ce fichier">✕</button></div>`).join('')||'<p class="hint" style="margin:0">Aucun fichier pour l\'instant.</p>'}</div>
       <label class="btn sm iffadd"><input type="file" data-iffa="${i}" multiple hidden>＋ déposer des fichiers</label><p class="hint" style="margin:6px 0 0">25 Mo maximum par fichier. Le nom affiché se modifie à côté de chaque fichier ; le fichier est supprimé du serveur à l'enregistrement.</p>`;
@@ -4821,6 +4823,8 @@ function renderInfos(main){
   main.querySelectorAll('[data-ifup]').forEach(e=>e.onclick=()=>mv(+e.dataset.ifup,-1));
   main.querySelectorAll('[data-ifdn]').forEach(e=>e.onclick=()=>mv(+e.dataset.ifdn,1));
   main.querySelectorAll('[data-ifdel]').forEach(e=>e.onclick=async()=>{const i=+e.dataset.ifdel,b=L[i];if(!['sep','foldend'].includes(b.t)&&!await confirmBox(`Supprimer ce bloc (${(NM[b.t]||'').toLowerCase()}) ?`,{ok:'Supprimer',danger:true}))return;own().splice(i,1);redraw()});
+  main.querySelectorAll('[data-ifhic]').forEach(e=>e.onchange=async()=>{const f=e.files[0];if(!f)return;try{const r=await S.assets.upload(f);own()[+e.dataset.ifhic].icon=r.id;redraw();toast('Image ajoutée ✓')}catch(_){toast('Envoi impossible',true)}});
+  main.querySelectorAll('[data-ifhicx]').forEach(e=>e.onclick=()=>{delete own()[+e.dataset.ifhicx].icon;redraw()});
   main.querySelectorAll('[data-ifml]').forEach(e=>e.oninput=()=>{own()[+e.dataset.ifml].moreLabel=e.value;bar()});
   main.querySelectorAll('[data-ifmore]').forEach(e=>e.oninput=()=>{own()[+e.dataset.ifmore].more=e.value;bar()});
   main.querySelectorAll('[data-iffn]').forEach(e=>e.oninput=()=>{const [i,j]=e.dataset.iffn.split(':').map(Number);own()[i].items[j].name=e.value;bar()});
