@@ -1424,6 +1424,9 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .inf-card .inf-fl{padding-left:0!important}
 .inf-card .inf-fl a{padding-left:0!important;padding-right:2px!important}
 .inf-card .inf-fl svg{order:3}
+/* v261211.8 : information importante de la journée (déroulé) et des cartes : fond uni couleur du thème, texte blanc, même format que « établissement fermé » */
+.pub .dnote:not(.cnote).dnote.dnote,.pub.rel .dnote:not(.cnote).dnote.dnote,.pub .acts>.dnote:not(.cnote).dnote.dnote,.pub .cpre .dnote:not(.cnote).dnote.dnote,.pub .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.pub.rel .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.zwrap .dnote:not(.cnote).dnote.dnote,.zwrap .cpre .dnote:not(.cnote).dnote.dnote{border:0!important;box-shadow:none!important;background:var(--caln,#700000)!important;color:#fff!important;font-size:12px!important;font-weight:400!important;letter-spacing:.02em!important;padding:0 14px!important;border-radius:14px!important}
+.pub .acts>.dnote:not(.cnote)::after,.pub .cpre .dnote:not(.cnote)::after{display:none!important}
 /* v261210.1 : cartouche « établissement fermé » d'une carte en couleur pleine (thème de fermeture), texte blanc — aussi en vue agrandie */
 .pub .dnote.cnote.cnote,.pub.rel .dnote.cnote.cnote,.pub .cpre .dnote.cnote.cnote,.pub .cpre:has(+.card.hl) .dnote.cnote.cnote,.pub.rel .cpre:has(+.card.hl) .dnote.cnote.cnote,.zwrap .dnote.cnote.cnote,.zwrap .cpre .dnote.cnote.cnote{background:var(--shn,#065e00)!important;color:#fff!important;box-shadow:none!important;border:0!important}
 .pub .cpre:has(+.card.hl) .dnote.cnote::after{display:none!important}
@@ -4544,7 +4547,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261211.7';
+const APP_VERSION='v261211.8';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
