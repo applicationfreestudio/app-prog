@@ -1405,6 +1405,12 @@ a.fs-btn.insc-ext{text-decoration:none}
 .ishome .hgrid .ht.on:not(.hfam){font-size:clamp(14px,2.3vh,19px)!important}
 .ishome .hgrid .ht.on:not(.hfam) span.ktx:not(.kic){font-weight:800!important;letter-spacing:.01em;-webkit-text-fill-color:#fff!important;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.5))!important}
 }
+/* v261211.2 : titres dépliables (et fichiers à télécharger) alignés sur le texte des puces : une puce invisible occupe la place de la puce */
+.inf-card .inf-fd>summary{padding-left:0!important}
+.inf-card .inf-fd>summary>span{display:flex;align-items:baseline;gap:8px}
+.inf-card .inf-fd>summary>span::before{content:"•";visibility:hidden;font-size:.89em;font-weight:400;flex:0 0 auto}
+.inf-card .inf-fd>summary>span:has(>.inf-fdp)::before{display:none}
+.inf-card .inf-fdp{font-size:.89em;font-weight:400;flex:0 0 auto;margin:0!important}
 /* v261210.1 : cartouche « établissement fermé » d'une carte en couleur pleine (thème de fermeture), texte blanc — aussi en vue agrandie */
 .pub .dnote.cnote.cnote,.pub.rel .dnote.cnote.cnote,.pub .cpre .dnote.cnote.cnote,.pub .cpre:has(+.card.hl) .dnote.cnote.cnote,.pub.rel .cpre:has(+.card.hl) .dnote.cnote.cnote,.zwrap .dnote.cnote.cnote,.zwrap .cpre .dnote.cnote.cnote{background:var(--shn,#065e00)!important;color:#fff!important;box-shadow:none!important;border:0!important}
 .pub .cpre:has(+.card.hl) .dnote.cnote::after{display:none!important}
@@ -2773,7 +2779,7 @@ let INFO_CTX={};
 const infExt=x=>{const m=/\.([a-z0-9]{1,5})$/i.exec(String(x.file||''));return m?m[1].toLowerCase():''};
 const infSize=n=>!n?'':n<1024*1024?Math.max(1,Math.round(n/1024))+' Ko':(n/1048576).toFixed(n<10485760?1:0).replace('.',',')+' Mo';
 function infoPageHTML(L,ctx){INFO_CTX=ctx||{};let o='',open=false;const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-  (L||[]).forEach(b=>{if(!b)return;if(b.t==='fold'){if(open)o+='</div></details>';o+=`<details class="inf-fd"><summary><span>${(()=>{const t=infoTypo(b.label||'en savoir plus'),m=/^\s*[-–—]\s*(\S.*)$/.exec(t);return m?`<i class="inf-fdp" aria-hidden="true">•</i> ${esc(m[1])}`:esc(t)})()}</span>${CH}</summary><div class="inf-fdb">`;open=true}else if(b.t==='foldend'){if(open){o+='</div></details>';open=false}}else o+=infoBlockHTML(b)});
+  (L||[]).forEach(b=>{if(!b)return;if(b.t==='fold'){if(open)o+='</div></details>';o+=`<details class="inf-fd"><summary><span>${(()=>{const t=infoTypo(b.label||'en savoir plus'),m=/^\s*[-–—]\s*(\S.*)$/.exec(t);return m?`<i class="inf-fdp" aria-hidden="true">•</i>${esc(m[1])}`:esc(t)})()}</span>${CH}</summary><div class="inf-fdb">`;open=true}else if(b.t==='foldend'){if(open){o+='</div></details>';open=false}}else o+=infoBlockHTML(b)});
   if(open)o+='</div></details>';return o}
 function infoBlockHTML(b){
   if(!b||!b.t)return '';
@@ -2785,7 +2791,7 @@ function infoBlockHTML(b){
     const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
     const DL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>';
     const t=infoTypo(b.label||'documents à télécharger'),m=/^\s*[-–—]\s*(\S.*)$/.exec(t);
-    return `<details class="inf-fd inf-files"><summary><span>${m?`<i class="inf-fdp" aria-hidden="true">•</i> ${esc(m[1])}`:esc(t)}</span>${CH}</summary><div class="inf-fdb"><ul class="inf-fl">${F.map(x=>{const ext=infExt(x),nm=String(x.name||'').trim()||'document',fn=nm+(ext&&!nm.toLowerCase().endsWith('.'+ext)?'.'+ext:'');
+    return `<details class="inf-fd inf-files"><summary><span>${m?`<i class="inf-fdp" aria-hidden="true">•</i>${esc(m[1])}`:esc(t)}</span>${CH}</summary><div class="inf-fdb"><ul class="inf-fl">${F.map(x=>{const ext=infExt(x),nm=String(x.name||'').trim()||'document',fn=nm+(ext&&!nm.toLowerCase().endsWith('.'+ext)?'.'+ext:'');
       return `<li><a href="/api/file/${x.id}/${encodeURIComponent(fn)}" download="${esc(fn)}">${DL}<span class="inf-fln">${esc(nm)}</span><small>${esc([ext.toUpperCase(),infSize(x.size)].filter(Boolean).join(' · '))}</small></a></li>`}).join('')}</ul></div></details>`}
   // horaires du jour : périodes d'ouverture de la journée, reprises du programme publié (rien si la journée n'est pas encore publiée)
   if(b.t==='hours'){const now=new Date(),k=iso(now),D=INFO_CTX.days||{},d=D[k];if(!d&&!INFO_CTX.demo)return '';
@@ -3593,7 +3599,7 @@ function mountPublic(root,data,opts){
         else{const fades=parts().map(e=>e.animate([{opacity:1},{opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'}));c._anim=true;
           setTimeout(()=>{const an=swap();fades.forEach(x=>x.cancel());an.onfinish=()=>{c._anim=null;wmTick()}},120)}
   }
-  {const sv=()=>document.documentElement.style.setProperty('--apph',Math.round((window.visualViewport?visualViewport.height:innerHeight))+'px');sv();
+  {const sv=()=>document.documentElement.style.setProperty('--apph',Math.round((window.visualViewport?visualViewport.height*(visualViewport.scale||1):innerHeight))+'px');sv();
     (window.visualViewport||window).addEventListener('resize',sv);window.addEventListener('resize',sv);document.addEventListener('fullscreenchange',()=>setTimeout(sv,60))}
   root.addEventListener('touchmove',e=>{if(st.view==='home'&&root.querySelector('.pub.ishome')&&!(e.target.closest&&e.target.closest('input')))e.preventDefault()},{passive:false});
   // l'animation d'arrivée du chevron ne doit jouer qu'une fois (sinon le logo / la date rejouent leur glissement à chaque remplacement)
@@ -4497,7 +4503,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261211.1';
+const APP_VERSION='v261211.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
