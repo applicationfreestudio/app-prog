@@ -1411,6 +1411,12 @@ a.fs-btn.insc-ext{text-decoration:none}
 .inf-card .inf-fd>summary>span::before{content:"•";visibility:hidden;font-size:.89em;font-weight:400;flex:0 0 auto}
 .inf-card .inf-fd>summary>span:has(>.inf-fdp)::before{display:none}
 .inf-card .inf-fdp{font-size:.89em;font-weight:400;flex:0 0 auto;margin:0!important}
+/* v261211.3 : contenu des dépliables et noms des fichiers alignés sur le texte du titre (largeur d'une puce + 8 px) ; icône de téléchargement à droite */
+.inf-card .inf-fd>.inf-fdb{padding-left:calc(.333em + 8px)!important}
+.inf-card .inf-fdb .inf-lk{padding-left:0!important}
+.inf-card .inf-fl{padding-left:0!important}
+.inf-card .inf-fl a{padding-left:0!important;padding-right:2px!important}
+.inf-card .inf-fl svg{order:3}
 /* v261210.1 : cartouche « établissement fermé » d'une carte en couleur pleine (thème de fermeture), texte blanc — aussi en vue agrandie */
 .pub .dnote.cnote.cnote,.pub.rel .dnote.cnote.cnote,.pub .cpre .dnote.cnote.cnote,.pub .cpre:has(+.card.hl) .dnote.cnote.cnote,.pub.rel .cpre:has(+.card.hl) .dnote.cnote.cnote,.zwrap .dnote.cnote.cnote,.zwrap .cpre .dnote.cnote.cnote{background:var(--shn,#065e00)!important;color:#fff!important;box-shadow:none!important;border:0!important}
 .pub .cpre:has(+.card.hl) .dnote.cnote::after{display:none!important}
@@ -4503,7 +4509,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261211.2';
+const APP_VERSION='v261211.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
