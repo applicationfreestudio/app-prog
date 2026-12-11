@@ -87,6 +87,8 @@ export async function handleApi(request, env) {
     return new Response(JSON.stringify(man), { headers: { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-cache' } });
   }
   if (route === 'img' && m === 'GET' && seg[1]) return serveImg(env, seg[1]);
+  // fichiers à télécharger (page « les informations ») : stockés dans R2, servis en téléchargement
+  if (route === 'file' && m === 'GET' && seg[1]) return serveFile(env, seg[1], seg[2]);
   if (route === 'health') {
     // diagnostic : noms des variables présentes (jamais leurs valeurs)
     return json({ app: 'app-prog', ok: true, db: !!env.DB, token: !!env.APP_TOKEN, variables: Object.keys(env).filter(k => !['ASSETS', 'DB'].includes(k)) }, 200, { 'cache-control': 'no-store' });
@@ -147,6 +149,31 @@ export async function handleApi(request, env) {
     return json({ id });
   }
   // doublons d'images (même contenu) : { idDoublon: idOriginal }
+  // dépôt d'un fichier (corps brut, nom dans l'en-tête x-name) : 25 Mo maximum
+  if (route === 'file' && m === 'POST') {
+    if (!env.IMG) return bad('Stockage R2 non lié (liaison « IMG »).', 500);
+    const len = +(request.headers.get('content-length') || 0);
+    if (len > FILE_MAX) return bad('Fichier trop lourd (25 Mo maximum).', 413);
+    const buf = await request.arrayBuffer();
+    if (!buf.byteLength) return bad('Fichier vide.');
+    if (buf.byteLength > FILE_MAX) return bad('Fichier trop lourd (25 Mo maximum).', 413);
+    let name = 'fichier';
+    try { name = decodeURIComponent(request.headers.get('x-name') || 'fichier'); } catch (e) {}
+    name = name.replace(/[\u0000-\u001f\\/]/g, ' ').trim().slice(0, 180) || 'fichier';
+    const type = (request.headers.get('content-type') || 'application/octet-stream').slice(0, 120);
+    const id = 'f-' + crypto.randomUUID();
+    await env.IMG.put('files/' + id, buf, { httpMetadata: { contentType: type }, customMetadata: { name } });
+    return json({ id, name, size: buf.byteLength, type });
+  }
+  // suppression d'un fichier : refusée s'il est encore cité dans les réglages enregistrés
+  if (route === 'file' && m === 'DELETE' && seg[1]) {
+    const id = seg[1];
+    if (!FILE_ID.test(id)) return bad('Identifiant invalide.');
+    const used = await env.DB.prepare('SELECT path FROM docs WHERE data LIKE ?1 LIMIT 1').bind('%' + id + '%').first();
+    if (used) return bad('Fichier utilisé : suppression impossible.', 409);
+    if (env.IMG) await env.IMG.delete('files/' + id);
+    return json({ ok: true });
+  }
   if (route === 'imgdups' && m === 'GET') {
     const { results } = await env.DB.prepare('SELECT i.id AS id, (SELECT j.id FROM images j WHERE j.type = i.type AND length(j.data) = length(i.data) AND j.data = i.data ORDER BY j.created_at, j.id LIMIT 1) AS orig FROM images i').all();
     const map = {};
@@ -202,4 +229,21 @@ async function serveImg(env, id) {
   const bin = b64ToBytes(r.data);
   if (env.IMG) { try { await env.IMG.put(id, bin, { httpMetadata: { contentType: r.type } }); } catch (e) {} }
   return new Response(bin, { headers: H(r.type) });
+}
+
+// ----- Fichiers à télécharger : servis depuis R2, toujours en pièce jointe -----
+const FILE_MAX = 25 * 1024 * 1024;
+const FILE_ID = /^f-[0-9a-f-]{36}$/;
+async function serveFile(env, id, nameSeg) {
+  if (!FILE_ID.test(id) || !env.IMG) return new Response('Introuvable', { status: 404 });
+  const o = await env.IMG.get('files/' + id);
+  if (!o) return new Response('Introuvable', { status: 404 });
+  let name = (o.customMetadata && o.customMetadata.name) || 'fichier';
+  if (nameSeg) { try { name = decodeURIComponent(nameSeg); } catch (e) {} }
+  name = name.replace(/[\u0000-\u001f\\/"]/g, ' ').trim().slice(0, 180) || 'fichier';
+  const ascii = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '_');
+  return new Response(o.body, { headers: {
+    'content-type': (o.httpMetadata && o.httpMetadata.contentType) || 'application/octet-stream',
+    'content-disposition': `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+    'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=86400' } });
 }

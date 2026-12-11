@@ -152,6 +152,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cal-ico .h span{white-space:nowrap}
 .realview{position:fixed;inset:0;z-index:200;background:var(--cream);overflow:auto}
 .realview .pub{--top:0px}
+.iffl{display:flex;flex-direction:column;gap:6px;margin:10px 0 8px}.iffr{display:flex;align-items:center;gap:8px}.iffr .in{flex:1 1 auto;min-width:0}.iffx{flex:0 0 auto;min-width:38px;text-align:center;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.04em;padding:6px 4px;border-radius:6px;background:#efedf3;color:#555}.iffs{flex:0 0 auto;color:#8a8790;font-size:12px;white-space:nowrap}.iffadd{cursor:pointer;display:inline-flex}
 .rv-small{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;background:#2a282e;overflow:hidden}.rv-phone{transform-origin:top center;border:10px solid #111;border-radius:30px;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;background:#fff;flex:0 0 auto}.rv-phone iframe{display:block;border:0;width:360px;height:640px}.rv-cap{color:#ddd;font:500 13px var(--body,system-ui);margin:0 0 10px}
 .rv-exit{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:210;border:0;border-radius:999px;padding:11px 18px;background:rgba(20,19,23,.86);color:#fff;font:500 14px/1 var(--body);box-shadow:0 8px 24px -6px rgba(20,19,23,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
@@ -675,6 +676,12 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-lkt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;line-height:1.3}.inf-lkt b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.inf-lkt small{flex:0 1 auto;font-size:12px;color:#8a8590;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:2.5em}
 /* paragraphe dépliable : intitulé + chevron à droite */
 .inf-fd{margin:0}
+.inf-fl{list-style:none;margin:2px 0 6px;padding:0 0 0 1.3em;display:flex;flex-direction:column;gap:2px}
+.inf-fl a{display:flex;align-items:center;gap:10px;padding:8px 4px;color:inherit;text-decoration:none;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.inf-fl a:active{background:color-mix(in srgb,var(--caln,#700000) 8%,transparent)}
+.inf-fl svg{flex:0 0 20px;color:var(--caln,#700000)}
+.inf-fl .inf-fln{flex:1 1 auto;min-width:0;font-weight:500;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--caln,#700000) 40%,transparent);text-underline-offset:3px}
+.inf-fl small{flex:0 0 auto;color:#8a8790;font-size:.8em;white-space:nowrap}
 .inf-fd>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:6px 2px 6px 1.3em;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:18.5px;line-height:1.3;-webkit-tap-highlight-color:transparent}
 .inf-fd>summary::-webkit-details-marker{display:none}.inf-fd>summary{justify-content:flex-start}.inf-fd>summary>span{flex:0 1 auto}.inf-fdp{font-style:normal}
 .inf-fd>summary>svg{flex:0 0 auto;transition:transform .2s}.inf-fd[open]>summary>svg{transform:rotate(90deg)}
@@ -2763,6 +2770,8 @@ function infoSrc(s){s=String(s||'');return /^(\/|https?:|data:|blob:)/.test(s)?s
 // taille moyenne : quand les images d'une ligne sont chargées, chacune prend une largeur proportionnelle à son format → même hauteur, ligne pleine
 window.infRow=function(im){try{im.dataset.r=(im.naturalWidth/im.naturalHeight)||1;const row=im.parentElement,L=[...row.querySelectorAll('img')];if(L.length<2||L.some(x=>!x.dataset.r))return;const t=L.reduce((a,x)=>a+ +x.dataset.r,0);L.forEach(x=>{x.style.width=`calc((100% - ${12*(L.length-1)}px) * ${(+x.dataset.r/t).toFixed(5)})`})}catch(_){}};
 let INFO_CTX={};
+const infExt=x=>{const m=/\.([a-z0-9]{1,5})$/i.exec(String(x.file||''));return m?m[1].toLowerCase():''};
+const infSize=n=>!n?'':n<1024*1024?Math.max(1,Math.round(n/1024))+' Ko':(n/1048576).toFixed(n<10485760?1:0).replace('.',',')+' Mo';
 function infoPageHTML(L,ctx){INFO_CTX=ctx||{};let o='',open=false;const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   (L||[]).forEach(b=>{if(!b)return;if(b.t==='fold'){if(open)o+='</div></details>';o+=`<details class="inf-fd"><summary><span>${(()=>{const t=infoTypo(b.label||'en savoir plus'),m=/^\s*[-–—]\s*(\S.*)$/.exec(t);return m?`<i class="inf-fdp" aria-hidden="true">•</i> ${esc(m[1])}`:esc(t)})()}</span>${CH}</summary><div class="inf-fdb">`;open=true}else if(b.t==='foldend'){if(open){o+='</div></details>';open=false}}else o+=infoBlockHTML(b)});
   if(open)o+='</div></details>';return o}
@@ -2771,6 +2780,13 @@ function infoBlockHTML(b){
   if(b.t==='title')return b.v?`<h2 class="inf-t">${esc(infoTypo(b.v))}</h2>`:'';
   if(b.t==='text')return b.v?`<div class="inf-p">${infoTypo(String(b.v).trim()).split(/\n[ \t]*\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p class="inf-pp">${aboutHTML(x)}</p>`).join('')}</div>`:'';
   if(b.t==='sep')return '<hr class="inf-sep">';
+  // fichiers à télécharger : un dépliable (même présentation que le titre dépliable) qui liste les documents
+  if(b.t==='files'){const F=(b.items||[]).filter(x=>x&&/^f-[0-9a-f-]{36}$/.test(x.id||''));if(!F.length)return '';
+    const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    const DL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>';
+    const t=infoTypo(b.label||'documents à télécharger'),m=/^\s*[-–—]\s*(\S.*)$/.exec(t);
+    return `<details class="inf-fd inf-files"><summary><span>${m?`<i class="inf-fdp" aria-hidden="true">•</i> ${esc(m[1])}`:esc(t)}</span>${CH}</summary><div class="inf-fdb"><ul class="inf-fl">${F.map(x=>{const ext=infExt(x),nm=String(x.name||'').trim()||'document',fn=nm+(ext&&!nm.toLowerCase().endsWith('.'+ext)?'.'+ext:'');
+      return `<li><a href="/api/file/${x.id}/${encodeURIComponent(fn)}" download="${esc(fn)}">${DL}<span class="inf-fln">${esc(nm)}</span><small>${esc([ext.toUpperCase(),infSize(x.size)].filter(Boolean).join(' · '))}</small></a></li>`}).join('')}</ul></div></details>`}
   // horaires du jour : périodes d'ouverture de la journée, reprises du programme publié (rien si la journée n'est pas encore publiée)
   if(b.t==='hours'){const now=new Date(),k=iso(now),D=INFO_CTX.days||{},d=D[k];if(!d&&!INFO_CTX.demo)return '';
     const IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -4215,7 +4231,7 @@ function mountPublic(root,data,opts){
   update(data||{});onbMaybe();startDay();
   return {update};
 }
-window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoPageHTML,infoSrc,mcBuild,iso,perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAges:a=>{if(Array.isArray(a)&&a.length)AGES=a},getAges:()=>AGES,spanOf,isInfo,resolveGrid,setTarifs:t=>{TARIFS=t||[]},qfLine,QF_OPS,gridSummary,isNight,LBL_DEF,LBL_NAMES,setLabels,sepLabel,FONTS,loadFont,fsBtn,rng,MONTHS,MONTHS_S,DAYS,DAYS_S,pad,iso,parse,addDays,dow,cap,fmtLong,fmtShortDate,hoursText,fmtT,esc,euro,CATS,VIS,VIS_LIST,visualSVG,actImage,whenText,priceText,PUBLICS,badgesHTML,cardHTML,periodOf,dayHTML,mountPublic};
+window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoPageHTML,infoSrc,infExt,infSize,mcBuild,iso,perSort,resetVisitor,linkAct,linkDays,tplOf,OWN_KEYS,themeVars,setAges:a=>{if(Array.isArray(a)&&a.length)AGES=a},getAges:()=>AGES,spanOf,isInfo,resolveGrid,setTarifs:t=>{TARIFS=t||[]},qfLine,QF_OPS,gridSummary,isNight,LBL_DEF,LBL_NAMES,setLabels,sepLabel,FONTS,loadFont,fsBtn,rng,MONTHS,MONTHS_S,DAYS,DAYS_S,pad,iso,parse,addDays,dow,cap,fmtLong,fmtShortDate,hoursText,fmtT,esc,euro,CATS,VIS,VIS_LIST,visualSVG,actImage,whenText,priceText,PUBLICS,badgesHTML,cardHTML,periodOf,dayHTML,mountPublic};
 })();
 </script>
 
@@ -4328,6 +4344,9 @@ window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoPageHTML,infoSrc,mcBuild,iso,pe
   window.EJ_CF={
     async api(path,body){const r=await fetch('/api/'+path,body===undefined?{headers:auth(),cache:'no-store'}:{method:'POST',headers:Object.assign({'Content-Type':'application/json'},auth()),body:JSON.stringify(body)});
       const j=await r.json().catch(()=>({}));if(r.status===401)window.EJ_CF.expired();if(!r.ok)throw new Error(j.error||('API '+r.status));return j},
+    async upFile(f){const r=await fetch('/api/file',{method:'POST',headers:Object.assign({'Content-Type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name)},auth()),body:f});
+      const j=await r.json().catch(()=>({}));if(r.status===401)window.EJ_CF.expired();if(!r.ok)throw new Error(j.error||('API '+r.status));return j},
+    async delFile(id){const r=await fetch('/api/file/'+encodeURIComponent(id),{method:'DELETE',headers:auth()});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('API '+r.status));return j},
     logout(){try{localStorage.removeItem(LS)}catch(e){}location.hash='';location.reload()},
     expired(){if(!window.EJ_CF._warned){window.EJ_CF._warned=true;try{localStorage.removeItem(LS)}catch(e){}alert('Le jeton n\'est plus valide : reconnecte-toi.');location.reload()}},
     async backup(){
@@ -4478,7 +4497,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261210.1';
+const APP_VERSION='v261211.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4685,7 +4704,7 @@ function renderInfos(main){
   const I=UI.setDraft.info=UI.setDraft.info||{};
   const own=()=>{if(!(Array.isArray(I.infoPage)&&I.infoPage.length))I.infoPage=clone(EJ.INFO_DEF);return I.infoPage};
   const L=Array.isArray(I.infoPage)&&I.infoPage.length?I.infoPage:EJ.INFO_DEF;
-  const NM={title:'Titre',text:'Texte',img:'Images',btn:'Bouton',link:'Lien',hours:'Horaires du jour',sep:'Séparateur',fold:'Début dépliable',foldend:'Fin dépliable'};
+  const NM={title:'Titre',text:'Texte',img:'Images',btn:'Bouton',link:'Lien',hours:'Horaires du jour',files:'Fichiers à télécharger',sep:'Séparateur',fold:'Début dépliable',foldend:'Fin dépliable'};
   const redraw=()=>{const y=window.scrollY;renderInfos(main);window.scrollTo(0,y)};
   // bouton Enregistrer toujours utilisable ; mis en évidence dès qu'il y a une modification (vérifié à chaque saisie, collage, dictée, correction automatique)
   const bar=()=>{const b=main.querySelector('#ifsave');if(b)b.classList.toggle('pri',setDirty())};
@@ -4712,6 +4731,9 @@ function renderInfos(main){
       ${(b.to||'url')==='url'?`<input class="in" data-ifu="${i}" value="${esc(b.url||'')}" placeholder="https://…" inputmode="url" style="margin-top:6px">`:''}`;
     else if(b.t==='fold')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="intitulé (affiché avec le chevron)"><p class="hint" style="margin:6px 0 0">Les blocs suivants, jusqu'à « Fin dépliable », se déplient au toucher.</p>`;
     else if(b.t==='hours')c=`<p class="hint" style="margin:0">Affiche les périodes d'ouverture d'aujourd'hui, reprises du programme publié, ou « fermé ». Rien n'apparaît si la journée n'est pas encore publiée.</p>`;
+    else if(b.t==='files')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="intitulé du dépliable (par défaut : documents à télécharger)">
+      <div class="iffl">${(b.items||[]).map((x,j)=>`<div class="iffr"><span class="iffx">${esc((EJ.infExt(x)||'?').toUpperCase())}</span><input class="in" data-iffn="${i}:${j}" value="${esc(x.name||'')}" placeholder="nom du document"><small class="iffs">${esc(EJ.infSize(x.size))}</small><button class="ico" data-iffd="${i}:${j}" title="Supprimer ce fichier">✕</button></div>`).join('')||'<p class="hint" style="margin:0">Aucun fichier pour l\'instant.</p>'}</div>
+      <label class="btn sm iffadd"><input type="file" data-iffa="${i}" multiple hidden>＋ déposer des fichiers</label><p class="hint" style="margin:6px 0 0">25 Mo maximum par fichier. Le nom affiché se modifie à côté de chaque fichier ; le fichier est supprimé du serveur à l'enregistrement.</p>`;
     else if(b.t==='link')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="titre du lien"><input class="in" data-ifu="${i}" value="${esc(b.url||'')}" placeholder="https://…" inputmode="url" style="margin-top:6px">`;
     return `<div class="panel ifb ifb-${b.t}${inF[i]?' ifin':''}">${h}${c}</div>`};
   main.innerHTML=`<div class="h-row"><h1>Les informations</h1><button class="btn" id="ifpv">👁 Aperçu</button></div>
@@ -4737,21 +4759,26 @@ function renderInfos(main){
   main.querySelectorAll('[data-ifup]').forEach(e=>e.onclick=()=>mv(+e.dataset.ifup,-1));
   main.querySelectorAll('[data-ifdn]').forEach(e=>e.onclick=()=>mv(+e.dataset.ifdn,1));
   main.querySelectorAll('[data-ifdel]').forEach(e=>e.onclick=async()=>{const i=+e.dataset.ifdel,b=L[i];if(!['sep','foldend'].includes(b.t)&&!await confirmBox(`Supprimer ce bloc (${(NM[b.t]||'').toLowerCase()}) ?`,{ok:'Supprimer',danger:true}))return;own().splice(i,1);redraw()});
+  main.querySelectorAll('[data-iffn]').forEach(e=>e.oninput=()=>{const [i,j]=e.dataset.iffn.split(':').map(Number);own()[i].items[j].name=e.value;bar()});
+  main.querySelectorAll('[data-iffd]').forEach(e=>e.onclick=async()=>{const [i,j]=e.dataset.iffd.split(':').map(Number),a=own(),x=(a[i].items||[])[j];if(!x)return;if(!await confirmBox(`Supprimer le fichier « ${x.name||x.file||'document'} » ? Il sera effacé du serveur à l'enregistrement.`,{ok:'Supprimer',danger:true}))return;
+    a[i].items.splice(j,1);UI.fileDel=(UI.fileDel||[]).concat(x.id);redraw()});
+  main.querySelectorAll('[data-iffa]').forEach(e=>e.onchange=async()=>{const i=+e.dataset.iffa,fs=[...e.files];if(!fs.length)return;const big=fs.filter(f=>f.size>25*1024*1024);if(big.length){toast('Trop lourd (25 Mo maximum) : '+big.map(f=>f.name).join(', '),true);return}
+    toast(fs.length>1?'Envoi des fichiers…':'Envoi du fichier…');try{for(const f of fs){const r=await window.EJ_CF.upFile(f);UI.fileNew=(UI.fileNew||[]).concat(r.id);const a=own();a[i].items=(a[i].items||[]).concat({id:r.id,name:f.name.replace(/\.[a-z0-9]{1,5}$/i,''),file:f.name,size:r.size,type:r.type})}redraw();toast(fs.length>1?'Fichiers déposés ✓':'Fichier déposé ✓')}catch(err){redraw();toast('Envoi impossible : '+(err&&err.message||'erreur'),true)}});
   main.querySelectorAll('[data-ifimdel]').forEach(e=>e.onclick=()=>{const [i,j]=e.dataset.ifimdel.split(':').map(Number),a=own();a[i].src=(a[i].src||[]).filter((_,k)=>k!==j);redraw()});
   main.querySelectorAll('[data-ifimadd]').forEach(e=>e.onchange=async()=>{const i=+e.dataset.ifimadd,fs=[...e.files];if(!fs.length)return;try{const ids=[];for(const f of fs)ids.push((await S.assets.upload(f)).id);const a=own();a[i].src=(a[i].src||[]).concat(ids);redraw();toast(fs.length>1?'Images ajoutées ✓':'Image ajoutée ✓')}catch(_){toast('Envoi impossible',true)}});
   // ajout : on choisit l'emplacement (au début, ou après un bloc repéré par ses premiers mots ou ses images)
   const where=(t)=>new Promise(res=>{const a=L,lab=b=>{const w=x=>esc(String(x||'').replace(/\s+/g,' ').trim().split(' ').slice(0,7).join(' '))+(String(x||'').trim().split(/\s+/).length>7?'…':'');
       if(b.t==='img')return `<span class="ifw-im">${(b.src||[]).slice(0,4).map(x=>`<img src="${esc(EJ.infoSrc(x))}" alt="">`).join('')||'images (vide)'}</span>`;
       if(b.t==='sep')return '<i>— séparateur —</i>';if(b.t==='foldend')return '<i>fin du dépliable</i>';if(b.t==='fold')return '▸ '+w(b.label||'dépliable');
-      if(b.t==='hours')return '🕒 horaires du jour';if(b.t==='btn'||b.t==='link')return (b.t==='btn'?'bouton : ':'lien : ')+w(b.label||b.url);return (b.t==='title'?'<b>'+w(b.v)+'</b>':w(b.v))||'<i>(vide)</i>'};
+      if(b.t==='hours')return '🕒 horaires du jour';if(b.t==='files')return '📎 '+w(b.label||'documents à télécharger');if(b.t==='btn'||b.t==='link')return (b.t==='btn'?'bouton : ':'lien : ')+w(b.label||b.url);return (b.t==='title'?'<b>'+w(b.v)+'</b>':w(b.v))||'<i>(vide)</i>'};
     const m=openModal(`<div class="mh"><h3>Où placer ce bloc (${esc((NM[t]||'').toLowerCase())}) ?</h3></div><div class="mb ifw"><button class="ifw-o" data-w="0">⤒ au début de la page</button>${a.map((b,k)=>`<button class="ifw-o" data-w="${k+1}"><span class="ifw-n">après</span>${lab(b)}</button>`).join('')}</div><div class="mf"><button class="btn" data-a="no">Annuler</button><button class="btn pri" data-w="${a.length}">À la fin</button></div>`,{cls:'sm',onClose:()=>res(null)});
     m.el.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){res(+w.dataset.w);m.close();return}if(e.target.closest('[data-a=no]')){res(null);m.close()}})});
-  main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=async()=>{const t=e.dataset.ifadd,pos=await where(t);if(pos==null)return;const a=own();a.splice(pos,0,t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='link'?{t,label:'',url:''}:t==='hours'?{t,label:''}:t==='fold'?{t,label:''}:t==='foldend'?{t}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[pos];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
+  main.querySelectorAll('[data-ifadd]').forEach(e=>e.onclick=async()=>{const t=e.dataset.ifadd,pos=await where(t);if(pos==null)return;const a=own();a.splice(pos,0,t==='img'?{t,size:'s',src:[]}:t==='btn'?{t,label:'',to:'url',url:''}:t==='link'?{t,label:'',url:''}:t==='hours'?{t,label:''}:t==='files'?{t,label:'',items:[]}:t==='fold'?{t,label:''}:t==='foldend'?{t}:t==='sep'?{t}:{t,v:''});redraw();setTimeout(()=>{const p=main.querySelectorAll('.ifb');const last=p[pos];if(last){last.scrollIntoView({block:'center'});const f=last.querySelector('input,textarea');if(f)f.focus()}},50)});
   }
-  main.querySelector('#ifcancel').onclick=()=>{UI.setDraft=null;UI.infPv=false;go('accueil')};
+  main.querySelector('#ifcancel').onclick=()=>{const nw=UI.fileNew||[];UI.fileNew=[];UI.fileDel=[];nw.forEach(id=>window.EJ_CF.delFile(id).catch(()=>{}));UI.setDraft=null;UI.infPv=false;go('accueil')};
   main.querySelector('#ifsave').onclick=async()=>{const b=main.querySelector('#ifsave');const a=document.activeElement;if(a&&a.blur)a.blur();await new Promise(r=>setTimeout(r,60));
     if(!setDirty()){toast('Aucune modification à enregistrer');return}
-    b.disabled=true;try{await setSaveDraft();UI.infPv=false;renderInfos(main)}catch(e){b.disabled=false;toast('Enregistrement impossible : '+(e&&e.message||'erreur'),true)}};
+    b.disabled=true;try{await setSaveDraft();const dl=UI.fileDel||[];UI.fileDel=[];UI.fileNew=[];dl.forEach(id=>window.EJ_CF.delFile(id).catch(()=>{}));UI.infPv=false;renderInfos(main)}catch(e){b.disabled=false;toast('Enregistrement impossible : '+(e&&e.message||'erreur'),true)}};
 }
 function renderNotifParam(main){
   const P=window.EJ_PUSH,L=P.list(settings().info).map(([id,label,t])=>({id,label,soon:!!t.soon,hidden:!!t.hidden}));
