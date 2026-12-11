@@ -660,6 +660,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-im{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin:12px 0}
 .inf-im img{display:block;object-fit:contain}.inf-im.inf-rd img{border-radius:var(--r,16px)} /* option « arrondir les bords » : même arrondi que les cartes du programme */
 .inf-s img{height:78px;max-width:42%}
+.inf-im.inf-l{display:flex;flex-direction:column;align-items:stretch}.inf-im.inf-l img{width:100%;height:auto;max-width:100%}
 .inf-im.inf-m{display:block}
 .inf-m .inf-row{display:block;text-align:center;font-size:0;line-height:0}.inf-m .inf-row+.inf-row{margin-top:12px}
 .inf-m .inf-row img{display:inline-block;vertical-align:middle;width:calc(50% - 6px);height:auto;max-width:none}.inf-m .inf-row img+img{margin-left:12px}
@@ -1431,7 +1432,7 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .inf-hrt{align-items:flex-start}.inf-hrt>svg,.inf-hrt>.inf-hri{margin-top:-2px}.inf-hrt .inf-p{margin:0;color:#222}.inf-hrt .inf-pp{text-indent:0!important;margin:0 0 4px}.inf-hrt .inf-pp:last-child{margin-bottom:0}
 /* v261211.9 : « les autres jours » dans le cartouche des horaires du jour */
 .inf-hr>svg{flex:0 0 30px!important;width:30px;height:30px}.inf-hri{flex:0 0 30px;width:30px;height:30px;object-fit:contain}
-.inf-hr.inf-hrw{flex-wrap:wrap;row-gap:6px}.inf-hrm>summary,.inf-hrm>summary>span{white-space:nowrap}.inf-hrm>summary>span{flex:0 0 auto}.inf-hrm>summary svg{flex:0 0 15px}.inf-hrw>.inf-hrm{flex:0 0 100%;margin-top:0}.inf-hrm>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:.88em;-webkit-tap-highlight-color:transparent}
+.inf-hr.inf-hrw{flex-wrap:wrap;row-gap:6px}.inf-hrm>summary,.inf-hrm>summary>span{white-space:nowrap}.inf-hrw>.inf-hrm>summary{margin-left:42px}.inf-hrw>.inf-hrm[open]>summary{margin-left:0}.inf-hrm>summary>span{flex:0 0 auto}.inf-hrm>summary svg{flex:0 0 15px}.inf-hrw>.inf-hrm{flex:0 0 100%;margin-top:0}.inf-hrm>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:.88em;-webkit-tap-highlight-color:transparent}
 .inf-hrm>summary::-webkit-details-marker{display:none}.inf-hrm>summary svg{transition:transform .2s}.inf-hrm[open]>summary svg{transform:rotate(90deg)}
 .inf-hrm .inf-p{margin:6px 0 0;color:#222;font-size:.95em}.inf-hrm .inf-pp{text-indent:0!important;margin:0 0 6px}
 /* v261211.8 : information importante de la journée (déroulé) et des cartes : fond uni couleur du thème, texte blanc, même format que « établissement fermé » */
@@ -4561,7 +4562,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261211.12';
+const APP_VERSION='v261211.14';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
