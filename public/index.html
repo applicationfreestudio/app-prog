@@ -1424,6 +1424,10 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .inf-card .inf-fl{padding-left:0!important}
 .inf-card .inf-fl a{padding-left:0!important;padding-right:2px!important}
 .inf-card .inf-fl svg{order:3}
+/* v261211.9 : « les autres jours » dans le cartouche des horaires du jour */
+.inf-hrm{margin-top:2px}.inf-hr:has(.inf-hrm){align-items:flex-start}.inf-hr:has(.inf-hrm)>svg{margin-top:12px}.inf-hrm>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--caln,#700000);font-weight:600;font-size:.88em;-webkit-tap-highlight-color:transparent}
+.inf-hrm>summary::-webkit-details-marker{display:none}.inf-hrm>summary svg{transition:transform .2s}.inf-hrm[open]>summary svg{transform:rotate(90deg)}
+.inf-hrm .inf-p{margin:6px 0 0;color:#222;font-size:.95em}.inf-hrm .inf-pp{text-indent:0!important;margin:0 0 6px}
 /* v261211.8 : information importante de la journée (déroulé) et des cartes : fond uni couleur du thème, texte blanc, même format que « établissement fermé » */
 .pub .dnote:not(.cnote).dnote.dnote,.pub.rel .dnote:not(.cnote).dnote.dnote,.pub .acts>.dnote:not(.cnote).dnote.dnote,.pub .cpre .dnote:not(.cnote).dnote.dnote,.pub .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.pub.rel .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.zwrap .dnote:not(.cnote).dnote.dnote,.zwrap .cpre .dnote:not(.cnote).dnote.dnote{border:0!important;box-shadow:none!important;background:var(--caln,#700000)!important;color:#fff!important;font-size:12px!important;font-weight:400!important;letter-spacing:.02em!important;padding:0 14px!important;border-radius:14px!important}
 .pub .acts>.dnote:not(.cnote)::after,.pub .cpre .dnote:not(.cnote)::after{display:none!important}
@@ -2824,7 +2828,9 @@ function infoBlockHTML(b){
     if(shut){const t=new Date(now);for(let n=1;n<=62;n++){t.setDate(t.getDate()+1);const k1=iso(t),d1=D[k1];if(!d1)break;const j1=J(R(d1));if(!j1)continue;
       const dl=`${DAYS[dow(k1)]} ${t.getDate()===1?'1er':t.getDate()} ${MONTHS[t.getMonth()]}`;
       h+=n===1?`<span class="inf-hr2"><small>demain, ${dl}</small><b>l'accueil sera ouvert ${j1}</b></span>`:`<span class="inf-hr2"><small>prochaine ouverture</small><b>l'accueil sera ouvert <span class="nw">${dl}</span> ${j1}</b></span>`;break}}
-    return `<div class="inf-hr${shut?' off':''}">${IC}<span class="inf-hrc">${h}</span></div>`}
+    // « les autres jours » : petit dépliable sous les horaires, texte saisi dans le bloc
+    const MR=String(b.more||'').trim()?`<details class="inf-hrm"><summary><span>${esc(infoTypo(String(b.moreLabel||'').trim()||'les autres jours'))}</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>${infoBlockHTML({t:'text',v:b.more})}</details>`:'';
+    return `<div class="inf-hr${shut?' off':''}">${IC}<span class="inf-hrc">${h}${MR}</span></div>`}
   if(b.t==='img'){const L=(b.src||[]).filter(Boolean);if(!L.length)return '';const sz=['s','m','l'].includes(b.size)?b.size:'s',I=x=>`<img src="${esc(infoSrc(x))}" alt="" loading="lazy"${sz==='m'?' onload="infRow(this)"':''}>`;
     // taille moyenne : 2 images par ligne sur toute la largeur du texte (même hauteur) ; une image seule : 80 % (100 % si elle termine une série)
     if(sz==='m'){const R=[];for(let k=0;k<L.length;k+=2)R.push(L.slice(k,k+2));return `<div class="inf-im inf-m${b.round?' inf-rd':''}">${R.map(r=>`<div class="inf-row${r.length===1?(L.length===1?' inf-one':' inf-full'):''}">${r.map(I).join('')}</div>`).join('')}</div>`}
@@ -4547,7 +4553,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261211.8';
+const APP_VERSION='v261211.9';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4780,7 +4786,7 @@ function renderInfos(main){
       <select class="in" data-ifto="${i}" style="margin-top:6px">${[['prog','ouvre le programme'],['insc','ouvre l\'inscription'],['url','ouvre un lien internet']].map(([k,l])=>`<option value="${k}" ${(b.to||'url')===k?'selected':''}>${l}</option>`).join('')}</select>
       ${(b.to||'url')==='url'?`<input class="in" data-ifu="${i}" value="${esc(b.url||'')}" placeholder="https://…" inputmode="url" style="margin-top:6px">`:''}`;
     else if(b.t==='fold')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="intitulé (affiché avec le chevron)"><p class="hint" style="margin:6px 0 0">Les blocs suivants, jusqu'à « Fin dépliable », se déplient au toucher.</p>`;
-    else if(b.t==='hours')c=`<p class="hint" style="margin:0">Affiche les périodes d'ouverture d'aujourd'hui, reprises du programme publié, ou « fermé ». Rien n'apparaît si la journée n'est pas encore publiée.</p>`;
+    else if(b.t==='hours')c=`<input class="in" data-ifml="${i}" value="${esc(b.moreLabel||'')}" placeholder="titre du dépliable (par défaut : les autres jours)"><textarea class="in ifta" data-ifmore="${i}" rows="${Math.min(10,Math.max(3,String(b.more||'').split('\n').length+1))}" placeholder="texte qui se déplie sous les horaires (vide = pas de dépliable)" style="margin-top:6px">${esc(b.more||'')}</textarea><p class="hint" style="margin:6px 0 0">Affiche les périodes d'ouverture d'aujourd'hui, reprises du programme publié, ou « fermé ». Rien n'apparaît si la journée n'est pas encore publiée.</p>`;
     else if(b.t==='files')c=`<input class="in" data-ifl="${i}" value="${esc(b.label||'')}" placeholder="intitulé du dépliable (par défaut : documents à télécharger)">
       <div class="iffl">${(b.items||[]).map((x,j)=>`<div class="iffr"><span class="iffx">${esc((EJ.infExt(x)||'?').toUpperCase())}</span><input class="in" data-iffn="${i}:${j}" value="${esc(x.name||'')}" placeholder="nom du document"><small class="iffs">${esc(EJ.infSize(x.size))}</small><button class="ico" data-iffd="${i}:${j}" title="Supprimer ce fichier">✕</button></div>`).join('')||'<p class="hint" style="margin:0">Aucun fichier pour l\'instant.</p>'}</div>
       <label class="btn sm iffadd"><input type="file" data-iffa="${i}" multiple hidden>＋ déposer des fichiers</label><p class="hint" style="margin:6px 0 0">25 Mo maximum par fichier. Le nom affiché se modifie à côté de chaque fichier ; le fichier est supprimé du serveur à l'enregistrement.</p>`;
@@ -4809,6 +4815,8 @@ function renderInfos(main){
   main.querySelectorAll('[data-ifup]').forEach(e=>e.onclick=()=>mv(+e.dataset.ifup,-1));
   main.querySelectorAll('[data-ifdn]').forEach(e=>e.onclick=()=>mv(+e.dataset.ifdn,1));
   main.querySelectorAll('[data-ifdel]').forEach(e=>e.onclick=async()=>{const i=+e.dataset.ifdel,b=L[i];if(!['sep','foldend'].includes(b.t)&&!await confirmBox(`Supprimer ce bloc (${(NM[b.t]||'').toLowerCase()}) ?`,{ok:'Supprimer',danger:true}))return;own().splice(i,1);redraw()});
+  main.querySelectorAll('[data-ifml]').forEach(e=>e.oninput=()=>{own()[+e.dataset.ifml].moreLabel=e.value;bar()});
+  main.querySelectorAll('[data-ifmore]').forEach(e=>e.oninput=()=>{own()[+e.dataset.ifmore].more=e.value;bar()});
   main.querySelectorAll('[data-iffn]').forEach(e=>e.oninput=()=>{const [i,j]=e.dataset.iffn.split(':').map(Number);own()[i].items[j].name=e.value;bar()});
   main.querySelectorAll('[data-iffd]').forEach(e=>e.onclick=async()=>{const [i,j]=e.dataset.iffd.split(':').map(Number),a=own(),x=(a[i].items||[])[j];if(!x)return;if(!await confirmBox(`Supprimer le fichier « ${x.name||x.file||'document'} » ? Il sera effacé du serveur à l'enregistrement.`,{ok:'Supprimer',danger:true}))return;
     a[i].items.splice(j,1);UI.fileDel=(UI.fileDel||[]).concat(x.id);redraw()});
