@@ -668,10 +668,12 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-hr{--hc:var(--caln,#700000);display:flex;align-items:center;gap:12px;margin:14px 0;padding:12px 2px;border:0;border-top:1.5px solid color-mix(in srgb,var(--hc) 55%,transparent);border-bottom:1.5px solid color-mix(in srgb,var(--hc) 55%,transparent);background:transparent;color:var(--hc)}
 .inf-hr svg{flex:0 0 22px}.inf-hr .nw{white-space:nowrap}.inf-hr .inf-hrc{display:flex;flex-direction:column;gap:10px;min-width:0}.inf-hrc>span{display:flex;flex-direction:column;gap:2px;min-width:0}.inf-hrc>.inf-hr2{color:var(--caln,#700000)}.inf-hrc>.inf-hr2.off{color:var(--shn,#065e00)}
 .inf-hr small{font-size:1em;font-weight:600;line-height:1.3}.inf-hr b{font-size:1em;font-weight:600;line-height:1.3;color:#222}.inf-hr em{font-style:normal;font-size:1em;color:#555}
+.inf-hrcl{display:block;margin-top:3px;line-height:1.3}.inf-hrcl em{font-size:.94em;color:#555}
 .inf-hr.off{--hc:var(--shn,#065e00)}
 .inf-hrx b,.inf-hrx em{color:var(--shn,#065e00)}
 .inf-sep{border:0;height:1px;background:color-mix(in srgb,var(--caln,#700000) 22%,transparent);margin:20px 8px}
 .inf-b{margin:12px 0;text-align:center}
+.inf-prog{color:var(--caln,#700000);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}
 .inf-lkw{margin:2px 0}
 .inf-lk{display:flex;align-items:center;gap:8px;padding:5px 2px 5px 1.3em;color:var(--caln,#700000);text-decoration:none;text-align:left;text-indent:0}
 .inf-lki{flex:0 0 auto;width:16px;height:16px}.inf-lkx{display:none}
@@ -2819,10 +2821,12 @@ const infSize=n=>!n?'':n<1024*1024?Math.max(1,Math.round(n/1024))+' Ko':(n/10485
 function infoPageHTML(L,ctx){INFO_CTX=ctx||{};let o='',open=false;const CH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   (L||[]).forEach(b=>{if(!b)return;if(b.t==='fold'){if(open)o+='</div></details>';o+=`<details class="inf-fd"><summary><span>${(()=>{const t=infoTypo(b.label||'en savoir plus'),m=/^\s*[-–—]\s*(\S.*)$/.exec(t);return m?`<i class="inf-fdp" aria-hidden="true">•</i>${esc(m[1])}`:esc(t)})()}</span>${CH}</summary><div class="inf-fdb">`;open=true}else if(b.t==='foldend'){if(open){o+='</div></details>';open=false}}else o+=infoBlockHTML(b)});
   if(open)o+='</div></details>';return o}
+// v261212.4 : dans les textes de la page « les infos », le mot « programme » mène à la page du programme (hors balises et liens existants)
+function infProg(h){let inA=0;return String(h).split(/(<[^>]*>)/).map(x=>{if(x[0]==='<'){if(/^<a[\s>]/i.test(x))inA++;else if(/^<\/a>/i.test(x))inA=Math.max(0,inA-1);return x}return inA?x:x.replace(/(?<![\p{L}\p{N}])(programmes?)(?![\p{L}\p{N}])/giu,'<a href="#" class="inf-prog" data-go="prog">$1</a>')}).join('')}
 function infoBlockHTML(b){
   if(!b||!b.t)return '';
   if(b.t==='title')return b.v?`<h2 class="inf-t">${esc(infoTypo(b.v))}</h2>`:'';
-  if(b.t==='text')return b.v?`<div class="inf-p">${infoTypo(String(b.v).trim()).split(/\n[ \t]*\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p class="inf-pp">${aboutHTML(x)}</p>`).join('')}</div>`:'';
+  if(b.t==='text')return b.v?`<div class="inf-p">${infoTypo(String(b.v).trim()).split(/\n[ \t]*\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p class="inf-pp">${infProg(aboutHTML(x))}</p>`).join('')}</div>`:'';
   if(b.t==='sep')return '<hr class="inf-sep">';
   // fichiers à télécharger : un dépliable (même présentation que le titre dépliable) qui liste les documents
   if(b.t==='files'){const F=(b.items||[]).filter(x=>x&&/^f-[0-9a-f-]{36}$/.test(x.id||''));if(!F.length)return '';
@@ -2843,11 +2847,14 @@ function infoBlockHTML(b){
     const last=r0.length?r0[r0.length-1]:null,lastS=last?tm(last[0]):null,lastE=last?tm(last[1]):null;
     const past=!!(last&&lastE!=null&&(lastS==null||lastE>lastS)&&mn>=lastE);
     const j0=past?'':J(r0),why=d&&d.closed?String(d.closedReason||'').trim():'',shut=past||(d&&!j0);
-    let h=shut?`<span class="inf-hrx"><b>aujourd'hui, l'accueil est fermé</b>${why?`<em>${esc(why)}</em>`:''}</span>`:`<span><small>${lab("aujourd'hui",k)}</small><b>l'accueil est ouvert ${j0}</b></span>`;
+    // v261212.5 : activité « établissement fermé » : une ligne sous les heures d'ouverture (accueil fermé de … à … pour l'activité …)
+    const CL=(x,fut)=>{if(!x||x.closed)return '';const o=[];(x.slots||[]).forEach(sl=>(sl.acts||[]).forEach(a=>{if(!a||!a.closedDuring)return;const t=a.timing||{},hasT=t.mode!=='none'&&(t.start||t.end),a0=hasT?t.start||sl.start:sl.start,a1=hasT?t.end||sl.end:sl.end;if(!a0&&!a1)return;if(!fut&&a1&&tm(a1)!=null&&mn>=tm(a1))return;
+      o.push(`<span class="inf-hrcl"><em>l'accueil ${fut?'sera':'est'} fermé <span class="nw">${esc(rng(a0,a1))}</span> pour l'activité « ${esc(infoTypo(String(a.title||'').trim()||'sortie'))} »</em></span>`)}));return o.join('')};
+    let h=shut?`<span class="inf-hrx"><b>aujourd'hui, l'accueil est fermé</b>${why?`<em>${esc(why)}</em>`:''}</span>`:`<span><small>${lab("aujourd'hui",k)}</small><b>l'accueil est ouvert ${j0}</b>${CL(d,false)}</span>`;
     // accueil fermé : prochaine journée d'ouverture publiée (demain, ou plus loin si plusieurs jours de fermeture)
     if(shut){const t=new Date(now);for(let n=1;n<=62;n++){t.setDate(t.getDate()+1);const k1=iso(t),d1=D[k1];if(!d1)break;const j1=J(R(d1));if(!j1)continue;
       const dl=`${DAYS[dow(k1)]} ${t.getDate()===1?'1er':t.getDate()} ${MONTHS[t.getMonth()]}`;
-      h+=n===1?`<span class="inf-hr2"><small>demain, ${dl}</small><b>l'accueil sera ouvert ${j1}</b></span>`:`<span class="inf-hr2"><small>prochaine ouverture</small><b>l'accueil sera ouvert <span class="nw">${dl}</span> ${j1}</b></span>`;break}}
+      h+=n===1?`<span class="inf-hr2"><small>demain, ${dl}</small><b>l'accueil sera ouvert ${j1}</b>${CL(d1,true)}</span>`:`<span class="inf-hr2"><small>prochaine ouverture</small><b>l'accueil sera ouvert <span class="nw">${dl}</span> ${j1}</b>${CL(d1,true)}</span>`;break}}
     // « les autres jours » : petit dépliable sous les horaires, texte saisi dans le bloc
     const MR=String(b.more||'').trim()?`<details class="inf-hrm"><summary><span>${esc(infoTypo(String(b.moreLabel||'').trim()||'les autres jours'))}</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>${infoBlockHTML({t:'text',v:b.more})}</details>`:'';
     return `<div class="inf-hr${shut?' off':''}${MR?' inf-hrw':''}">${IC}<span class="inf-hrc">${h}</span>${MR}</div>`}
@@ -4576,7 +4583,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261212.3';
+const APP_VERSION='v261212.5';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
