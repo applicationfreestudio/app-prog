@@ -1429,6 +1429,9 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 /* v261211.10 : cartouche des horaires en premier : sans trait du haut */
 .inf-card>.inf-hr:first-child{border-top:0!important;margin-top:0!important;padding-top:2px!important}
 /* v261211.10 : cartouche sans horaires du jour : texte seul */
+/* v261212.1 : cartouche « du … au … » du bandeau : les dates tiennent dans la case, avec une marge en bas (petits et grands écrans) */
+.pub-head .dvdate>.cal-ico .rngc{flex:1 1 auto;justify-content:center;padding:1px 0 6px!important;min-height:0}
+.pub-head .dvdate>.cal-ico .rngc b{font-size:15px!important;line-height:1!important}.pub-head .dvdate>.cal-ico .rngc b:first-child{font-size:12.5px!important}.pub-head .dvdate>.cal-ico .rngc span{font-size:10px!important;margin:1px 0 0!important;line-height:1!important}
 .inf-hrt{align-items:flex-start}.inf-hrt>svg,.inf-hrt>.inf-hri{margin-top:-2px}.inf-hrt .inf-p{margin:0;color:#222}.inf-hrt .inf-pp{text-indent:0!important;margin:0 0 4px}.inf-hrt .inf-pp:last-child{margin-bottom:0}
 /* v261211.9 : « les autres jours » dans le cartouche des horaires du jour */
 .inf-hr>svg{flex:0 0 30px!important;width:30px;height:30px}.inf-hri{flex:0 0 30px;width:30px;height:30px;object-fit:contain}
@@ -4115,12 +4118,13 @@ function mountPublic(root,data,opts){
   function fvTodayAny(){const t=iso(new Date());return dvSecs().find(x=>(x.dataset.until||x.id.slice(2))>=t)||null}
   function fvTodaySec(){const t=iso(new Date());return dvSecs().find(x=>x.offsetParent&&!x.classList.contains('fvoff')&&(x.dataset.until||x.id.slice(2))>=t)||null}
   // journée courante : celle dont la dernière carte est encore entièrement visible sous le bandeau
+  // v261212.1 : carte dépliée (ou toujours ouverte) : la journée reste nette tant que le bas de la carte est visible sous le bandeau
   // carte dépliée / repliée : la journée de cette carte reste la journée courante jusqu'au prochain geste de défilement
   let fvPin=null;['touchstart','wheel','keydown'].forEach(ev=>window.addEventListener(ev,()=>{fvPin=null},{passive:true,capture:true}));
   function fvCalc(){if(!fv||dv)return;const pb=root.querySelector('.pub');if(!pb||!pb.classList.contains('fview'))return;const base=(refBase()||0)-1;
     // journées et séjours (cartes sur plusieurs jours) ; les fermetures ne sont jamais la journée courante
     const ss=[...root.querySelectorAll('.days>section.day')].filter(x=>x.offsetParent&&(x.id||x.classList.contains('stay')));let cur=null;
-    for(const x of ss.filter(x=>!x.classList.contains('fvoff')||x.classList.contains('hascl'))){const it=[...x.querySelectorAll('.acts .card,.acts>:not(.cards)')].filter(e=>e.offsetParent);const last=it[it.length-1]||x,lr=last.getBoundingClientRect(),fm=last.querySelector&&last.querySelector('.inscp,.authp:not([hidden])');if(lr.top>=base||(fm&&lr.bottom-50>=base)){cur=x;break}}
+    for(const x of ss.filter(x=>!x.classList.contains('fvoff')||x.classList.contains('hascl'))){const it=[...x.querySelectorAll('.acts .card,.acts>:not(.cards)')].filter(e=>e.offsetParent);const last=it[it.length-1]||x,lr=last.getBoundingClientRect(),fm=last.querySelector&&last.querySelector('.inscp,.authp:not([hidden])'),op=last.matches&&last.matches('.card:not(.fold)');if(lr.top>=base||(fm&&lr.bottom-50>=base)||(op&&lr.bottom-28>=base)){cur=x;break}}
     // saisie en cours dans un formulaire (autorisation parentale, demande d'inscription) : la journée reste nette
     {const ae=document.activeElement,fs=ae&&ae.matches&&ae.matches('input[type=tel],input[type=email],input:not([type]),textarea')&&ae.closest('.inscp,.authp')&&ae.closest('.days>section.day');if(fs&&fs.offsetParent)cur=fs}
     {const sc=ss[0]&&scrollerOf(ss[0]);if(!cur||(sc&&sc.scrollTop>0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2))cur=ss.filter(x=>!x.classList.contains('fvoff')).pop()||cur||null}
@@ -4562,7 +4566,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261211.14';
+const APP_VERSION='v261212.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
