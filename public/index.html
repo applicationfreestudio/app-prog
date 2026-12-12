@@ -1511,7 +1511,7 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .env-c.add{border-style:dashed}
 .env-ch .env-reps{margin-top:-1px}
 .env-c small{display:block;font:500 11px var(--pf);color:#8a8590;margin-top:2px}
-/* v261212.2 : Mes envies — trois cartouches d'image identiques, croix de suppression, option « dans le programme » */
+/* v261212.2 : Mes envies — trois cartouches d'image identiques, croix de suppression (option « image dans le programme » retirée en v261212.3) */
 .env-ch .env-c{width:100%}
 .env-c>span:last-child{min-width:0}
 .env-c .th0{background:#fff linear-gradient(to top right,transparent calc(50% - .75px),#D2CDD4 calc(50% - .75px) calc(50% + .75px),transparent calc(50% + .75px))!important;border:1px solid #E4E0DA;box-sizing:border-box}
@@ -1519,8 +1519,6 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .env-c.add .th{border:1.5px dashed #C9C4CC;box-sizing:border-box;background:#fff}
 .env-cw{position:relative}
 .env-x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border:2px solid #fff;border-radius:50%;background:#5d5864;color:#fff;font:600 14px/1 var(--pf);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(20,19,23,.25)}
-.env-tgw{display:flex;justify-content:center}.env-tg.lock{opacity:.45;pointer-events:none}
-.pub>.pbg{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:680px;height:100lvh;object-fit:cover;z-index:0;pointer-events:none}
 .env-pvw{position:relative;height:172px;aspect-ratio:3/5;border-radius:12px;overflow:hidden;background:var(--cream,#F4F2EE);border:1.5px solid #ECE8E2}
 .th-ed{padding:4px 16px 16px;margin:6px 0 10px;font-family:var(--pf,inherit);max-width:460px}.th-ed h3{margin:14px 0 8px}.th-ed .env-pg i{-webkit-backdrop-filter:blur(var(--tbl,0px));backdrop-filter:blur(var(--tbl,0px))}.th-ed .sw{font-size:13.5px}
 .env-pbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -3322,7 +3320,7 @@ function mountPublic(root,data,opts){
   function enviesHTML(info,base){if(window.EJ_PUSH)window.EJ_PT=window.EJ_PUSH.list(base);const m=myTh(),sw=(a,b)=>`<span class="env-sw" style="--a:${a};--b:${b}"></span>`,d0=[(base.theme||{}).color||'#E1306C',(base.themeClosed||{}).color||'#141317'],lb=myBg();
     const duos=[`<button class="env-o adm${m.duo?'':' on'}" data-duo="" title="couleurs de l'espace jeunes">${sw(d0[0],d0[1])}</button>`].concat(DUOS.map(([a,b],i)=>{const on=m.duo&&m.duo[0]===a&&m.duo[1]===b;return `<button class="env-o${on?' on':''}" data-duo="${on?'':i}">${sw(a,b)}</button>`})).join('');
     root.__d0=d0;const rl=m.rel==null?/r$/.test((base.theme||{}).style||'gr'):!!m.rel,cur0=m.duo||d0,cur=balDuo(cur0,m.bal),bal=+m.bal||0,it=100,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
-    const hs=base.homeBg?hbgSrc(base.homeBg):'',TI0=Math.max(0,Math.min(100,base.tileInt==null?100:+base.tileInt)),CB=base.tileOp==null?48:+base.tileOp,tvB=m.tileOp!=null?+m.tileOp:CB,TI=envTI(TI0,CB,tvB),sel=m.bg==='none'||(m.bg==='local'&&!lb)?'none':m.bg==='local'?'local':'',pvSrc=sel==='none'?'':sel==='local'?lb:hs,bgP=!!m.bgProg;
+    const hs=base.homeBg?hbgSrc(base.homeBg):'',TI0=Math.max(0,Math.min(100,base.tileInt==null?100:+base.tileInt)),CB=base.tileOp==null?48:+base.tileOp,tvB=m.tileOp!=null?+m.tileOp:CB,TI=envTI(TI0,CB,tvB),sel=m.bg==='none'||(m.bg==='local'&&!lb)?'none':m.bg==='local'?'local':'',pvSrc=sel==='none'?'':sel==='local'?lb:hs;
     // v261212.2 : trois cartouches identiques (image de l'espace jeunes, sans image, ma photo) ; petite croix pour supprimer ma photo
     const bgs=`<div class="env-ch"><button type="button" class="env-c${sel===''?' on':''}" data-hbg=""><span class="th"${hs?` style="background-image:url('${hs}')"`:''}></span><span>celle de l'espace jeunes</span></button>`
       +`<button type="button" class="env-c${sel==='none'?' on':''}" data-hbg="none"><span class="th th0"></span><span>sans image</span></button>`
@@ -3343,8 +3341,7 @@ function mountPublic(root,data,opts){
         ${(m.duo||m.bal||m.grad!=null||m.rel!=null||m.tileOp!=null)?`<button type="button" class="env-reset" data-myreset>revenir aux couleurs de l'espace jeunes</button>`:`<p class="env-reset env-pers">personnalise ton thème</p>`}</div>
       <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
       <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs2">${bgs}</div>
-      <label class="env-rg${pvSrc?'':' lock'}"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label>
-      <div class="env-tgw"><button type="button" class="env-tg${bgP?' on':''}${pvSrc?'':' lock'}" data-mybgprog aria-pressed="${bgP}"><span class="env-sw2"></span>image dans le programme</button></div></div>
+      <label class="env-rg${pvSrc?'':' lock'}"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label></div>
       ${(()=>{const cb=base.tileOp==null?48:+base.tileOp,mn=Math.min(40,Math.floor(cb/5)*5),tv=Math.max(mn,m.tileOp!=null?+m.tileOp:cb);return `<label class="env-rg env-top${base.forceTheme?' lock':''}"><span>intensité des boutons <b>${tv} %</b></span><input type="range" min="${mn}" max="100" step="1" value="${tv}" data-mytop></label>`})()}
       <p class="env-hint env-hint2">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p>
       </div></section>${footHTML(info)}</main>`}
@@ -3475,7 +3472,7 @@ function mountPublic(root,data,opts){
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
     root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoPageHTML(infoBlocks(info),{days:st.days})}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();return}
-    root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}${myTh().bgProg&&info.homeBg&&!opts.noAssets?' haspbg':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${myTh().bgProg&&info.homeBg&&!opts.noAssets?`<img class="pbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}
+    root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
     markWraps();wmClip();fitStay();fvApply();dvApply();pbUpdate();
@@ -3666,7 +3663,6 @@ function mountPublic(root,data,opts){
      const du=e.target.closest('[data-duo]');if(du){const i=du.dataset.duo;mySet('duo',i===''?null:DUOS[+i]);render();return}
      const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);if(v==='')mySet('bgOp',null);render();return}
      if(e.target.closest('[data-mydel]')){try{localStorage.removeItem(MYBG_LS)}catch(_){}if(myTh().bg==='local')mySet('bg','none');render();return}
-     if(e.target.closest('[data-mybgprog]')){const b=e.target.closest('[data-mybgprog]');mySet('bgProg',b.classList.contains('on')?null:true);render();return}
      if(e.target.closest('[data-myrel]')){const b=e.target.closest('[data-myrel]');mySet('rel',!b.classList.contains('on'));render();return}
      if(e.target.closest('[data-mygrad]')){const b=e.target.closest('[data-mygrad]');mySet('grad',!b.classList.contains('on'));render();return}
      const eh=e.target.closest('.env-hd');if(eh){const c=eh.closest('.env-card'),o=c.classList.toggle('shut');eh.setAttribute('aria-expanded',String(!o));try{sessionStorage.setItem(eh.dataset.fk||'ej-envc',o?'1':'0')}catch(_){}return}}
@@ -4580,7 +4576,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261212.2';
+const APP_VERSION='v261212.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
