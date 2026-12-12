@@ -668,7 +668,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-hr{--hc:var(--caln,#700000);display:flex;align-items:center;gap:12px;margin:14px 0;padding:12px 2px;border:0;border-top:1.5px solid color-mix(in srgb,var(--hc) 55%,transparent);border-bottom:1.5px solid color-mix(in srgb,var(--hc) 55%,transparent);background:transparent;color:var(--hc)}
 .inf-hr svg{flex:0 0 22px}.inf-hr .nw{white-space:nowrap}.inf-hr .inf-hrc{display:flex;flex-direction:column;gap:10px;min-width:0}.inf-hrc>span{display:flex;flex-direction:column;gap:2px;min-width:0}.inf-hrc>.inf-hr2{color:var(--caln,#700000)}.inf-hrc>.inf-hr2.off{color:var(--shn,#065e00)}
 .inf-hr small{font-size:1em;font-weight:600;line-height:1.3}.inf-hr b{font-size:1em;font-weight:600;line-height:1.3;color:#222}.inf-hr em{font-style:normal;font-size:1em;color:#555}
-.inf-hrcl{display:block;margin-top:3px;line-height:1.3}.inf-hrcl em{font-size:.94em;color:#555}
+.inf-hrcl{display:block;margin-top:3px;line-height:1.3;min-width:0;max-width:100%}.inf-hrcl em{display:block;font-size:.94em;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* v261212.6 : une seule ligne, points de suspension si trop long */
 .inf-hr.off{--hc:var(--shn,#065e00)}
 .inf-hrx b,.inf-hrx em{color:var(--shn,#065e00)}
 .inf-sep{border:0;height:1px;background:color-mix(in srgb,var(--caln,#700000) 22%,transparent);margin:20px 8px}
@@ -2849,7 +2849,7 @@ function infoBlockHTML(b){
     const j0=past?'':J(r0),why=d&&d.closed?String(d.closedReason||'').trim():'',shut=past||(d&&!j0);
     // v261212.5 : activité « établissement fermé » : une ligne sous les heures d'ouverture (accueil fermé de … à … pour l'activité …)
     const CL=(x,fut)=>{if(!x||x.closed)return '';const o=[];(x.slots||[]).forEach(sl=>(sl.acts||[]).forEach(a=>{if(!a||!a.closedDuring)return;const t=a.timing||{},hasT=t.mode!=='none'&&(t.start||t.end),a0=hasT?t.start||sl.start:sl.start,a1=hasT?t.end||sl.end:sl.end;if(!a0&&!a1)return;if(!fut&&a1&&tm(a1)!=null&&mn>=tm(a1))return;
-      o.push(`<span class="inf-hrcl"><em>l'accueil ${fut?'sera':'est'} fermé <span class="nw">${esc(rng(a0,a1))}</span> pour l'activité « ${esc(infoTypo(String(a.title||'').trim()||'sortie'))} »</em></span>`)}));return o.join('')};
+      o.push(`<span class="inf-hrcl"><em>fermé ${esc(rng(a0,a1))} pour l'activité « ${esc(infoTypo(String(a.title||'').trim()||'sortie'))} »</em></span>`)}));return o.join('')};
     let h=shut?`<span class="inf-hrx"><b>aujourd'hui, l'accueil est fermé</b>${why?`<em>${esc(why)}</em>`:''}</span>`:`<span><small>${lab("aujourd'hui",k)}</small><b>l'accueil est ouvert ${j0}</b>${CL(d,false)}</span>`;
     // accueil fermé : prochaine journée d'ouverture publiée (demain, ou plus loin si plusieurs jours de fermeture)
     if(shut){const t=new Date(now);for(let n=1;n<=62;n++){t.setDate(t.getDate()+1);const k1=iso(t),d1=D[k1];if(!d1)break;const j1=J(R(d1));if(!j1)continue;
@@ -4583,7 +4583,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261212.5';
+const APP_VERSION='v261212.6';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
