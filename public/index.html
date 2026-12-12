@@ -2850,7 +2850,9 @@ function infoBlockHTML(b){
     const j0=past?'':J(r0),why=d&&d.closed?String(d.closedReason||'').trim():'',shut=past||(d&&!j0);
     // v261212.5 : activité « établissement fermé » : une ligne sous les heures d'ouverture (accueil fermé de … à … pour l'activité …)
     const CL=(x,fut)=>{if(!x||x.closed)return '';const o=[];(x.slots||[]).forEach(sl=>(sl.acts||[]).forEach(a=>{if(!a||!a.closedDuring)return;const t=a.timing||{},hasT=t.mode!=='none'&&(t.start||t.end),a0=hasT?t.start||sl.start:sl.start,a1=hasT?t.end||sl.end:sl.end;if(!a0&&!a1)return;if(!fut&&a1&&tm(a1)!=null&&mn>=tm(a1))return;
-      o.push(`<span class="inf-hrcl"><em>fermé ${esc(rng(a0,a1))} • ${esc(infoTypo(String(a.title||'').trim()||'sortie'))}</em></span>`)}));return o.join('')};
+      o.push({k:tm(a0)==null?9999:tm(a0),r:rng(a0,a1),t:infoTypo(String(a.title||'').trim()||'sortie')})}));
+      // v261212.8 : plusieurs fermetures : une ligne chacune, dans l'ordre des heures ; « fermé » seulement sur la première
+      return o.sort((p,q)=>p.k-q.k).map((x,i)=>`<span class="inf-hrcl"><em>${i?'':'fermé '}${esc(x.r)} • ${esc(x.t)}</em></span>`).join('')};
     let h=shut?`<span class="inf-hrx"><b>aujourd'hui, l'accueil est fermé</b>${why?`<em>${esc(why)}</em>`:''}</span>`:`<span><small>${lab("aujourd'hui",k)}</small><b>l'accueil est ouvert ${j0}</b>${CL(d,false)}</span>`;
     // accueil fermé : prochaine journée d'ouverture publiée (demain, ou plus loin si plusieurs jours de fermeture)
     if(shut){const t=new Date(now);for(let n=1;n<=62;n++){t.setDate(t.getDate()+1);const k1=iso(t),d1=D[k1];if(!d1)break;const j1=J(R(d1));if(!j1)continue;
@@ -4584,7 +4586,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261212.7';
+const APP_VERSION='v261212.8';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
