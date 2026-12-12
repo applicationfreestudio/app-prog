@@ -1457,12 +1457,11 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .pub.ishome:is(.isinf,.isenv)>.home{position:absolute;inset:0;height:auto;padding-top:calc(var(--sat) + var(--hh,88px) + 14px)}
 /* infos : zoom à deux doigts autorisé */
 .pub.ishome.isinf,.home.infos{touch-action:pan-x pan-y pinch-zoom}
-/* v261212.9 : image « toute la largeur » en tête des informations : bord à bord dans la carte, arrondi de la carte en haut, bord droit et trait léger grisé en dessous */
-.inf-card>.inf-im.inf-l:first-child{margin:-18px -18px 16px;gap:0}
+/* v261212.10 : image « toute la largeur » en tête des informations : marge autour (comme le texte), arrondi en haut seulement, bas droit avec un trait léger grisé */
+.inf-card>.inf-im.inf-l:first-child{margin-top:0;gap:0}
 .inf-card>.inf-im.inf-l:first-child img{border-radius:0!important}
-.inf-card>.inf-im.inf-l:first-child img:first-child{border-radius:18px 18px 0 0!important}
+.inf-card>.inf-im.inf-l:first-child img:first-child{border-radius:12px 12px 0 0!important}
 .inf-card>.inf-im.inf-l:first-child img:last-child{border-bottom:1px solid #E4E0DA}
-@media (max-width:380px){.inf-card>.inf-im.inf-l:first-child{margin:-16px -14px 14px}}
 .home.infos>*{flex-shrink:0}.home.infos>.inf-card{margin:0 0 18px}
 .home.infos>.pub-foot{flex:0 0 auto;margin:auto -16px 0;padding-top:0!important}
 .home.infos>.pub-foot::before{content:'';display:block;height:1px;margin:0 22px 4px;background:linear-gradient(90deg,transparent,rgba(20,19,23,.16) 15%,rgba(20,19,23,.16) 85%,transparent)}
@@ -4592,7 +4591,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261212.9';
+const APP_VERSION='v261212.10';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
