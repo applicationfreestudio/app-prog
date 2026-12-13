@@ -1392,6 +1392,8 @@ a.fs-btn.insc-ext{text-decoration:none}
 .dgrid{grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important}
 .dcol .cal-ico{width:64px!important}
 .card h3{white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2!important}
+/* v261213.1 : titre sur deux lignes : le trait de couleur passe sous chaque ligne (porté par le texte, plus par le bloc) */
+.card h3:has(>.h3t){background-size:0 0!important}.card h3>.h3t{background-image:inherit;background-repeat:no-repeat;background-size:100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 3px;margin-left:-3px}
 .inf-card{font-size:15.5px;padding:16px 14px 18px;--ind:30px}.inf-t{font-size:17.5px}.inf-fd>summary{font-size:17.5px!important}
 .hgrid{grid-template-rows:.9fr 1.1fr!important}.hcol>.ht.hfam{flex:0 0 40%!important}
 .pub-foot .partners-box{padding:6px 10px!important}.pub-foot .partners img{height:54px!important;max-width:140px!important}.pub-foot .partners{gap:8px 18px!important}
@@ -3036,7 +3038,7 @@ function cardHTML(a,opts){
     <div class="card-head">
       ${a.morning?`<span class="tag-morning">${esc(LBL.morning)}</span>`:''}${a.nightAct?`<span class="tag-night"><svg class="moon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="currentColor"/></svg>${esc(LBL.nightAct||'nocturne')}</span>`:''}
       ${pj&&(opts.dateLine||opts.date)&&!untilHr?`<span class="pj-from">${opts.dateLine||(untilUne?'jusqu\'au '+DT(a.endDate)+', '+fmtT((a.timing||{}).end):spanOf(a)==='until'&&a.endDate?'jusqu\'au '+DT(a.endDate):'à partir du '+DT(opts.date))}</span>`:''}
-      <h3>${esc(a.title||'activité')}</h3>
+      <h3><span class="h3t">${esc(a.title||'activité')}</span></h3>
       ${(stay||a.cat==='projet')&&(a.place||a.full)?`<div class="sj-where"><span>${a.place?esc(a.place):''}</span>${false?`<span class="full-tag">${esc(LBL.full)}</span>`:''}</div>`:''}
       ${stayW}
       ${a.desc?`<p class="desc${jc(a.desc)}">${esc(a.desc)}</p>`:''}
@@ -4591,7 +4593,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261212.10';
+const APP_VERSION='v261213.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
