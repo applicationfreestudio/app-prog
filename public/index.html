@@ -1419,6 +1419,21 @@ a.fs-btn.insc-ext{text-decoration:none}
 .inf-card .inf-fd>summary>span:has(>.inf-fdp)::before{display:none}
 .inf-card .inf-fdp{font-size:.89em;font-weight:400;flex:0 0 auto;margin:0!important}
 /* v261211.4 : jauge de chargement sous la barre de titre ; logo de rechargement quand on tire vers le bas */
+/* v261213.2 : jauge de chargement aussi sous la barre de l'espace créateur ; bandeau « nouvelle version disponible » */
+html.ejld .cr-top::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;z-index:12;pointer-events:none;background:#F8C6DD;animation:ejfill 8s cubic-bezier(.08,.7,.25,1) forwards}
+html.ejld.ejdone .cr-top::after{animation:none;width:100%;transition:width .2s ease-out}
+#ejupd{position:fixed;top:0;left:0;right:0;z-index:9999;height:calc(52px + env(safe-area-inset-top));box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) 8px 0 14px;background:#FCE4EF;color:#1d1b20;border-bottom:1px solid #F3C3D8;font:14px/1.25 var(--pf,'Poppins'),system-ui,sans-serif;animation:ejupdin .25s ease-out}
+#ejupd .t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}#ejupd .t b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ejupd .t small{font-size:12px;color:#6b6670;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ejupd button{flex:0 0 auto;border:0;border-radius:9px;padding:8px 12px;font:600 13.5px var(--pf,'Poppins'),system-ui,sans-serif;cursor:pointer}
+#ejupd .ok{background:#1d1b20;color:#fff}#ejupd .no{background:transparent;color:#6b6670;width:34px;padding:6px 0;font-size:20px;line-height:1}
+html.ejupdon body{padding-top:calc(52px + env(safe-area-inset-top))}html.ejupdon .cr-top{top:calc(52px + env(safe-area-inset-top))}
+#ejupdmsg{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding-top:22vh;background:var(--bg,#F5F4F1);color:var(--caln,#700000);font-family:var(--pf,'Poppins'),system-ui,sans-serif;animation:ejupdfade .2s ease-out}
+#ejupdmsg>div{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:0 24px}
+#ejupdmsg svg{animation:ejupdspin 1.1s linear infinite}#ejupdmsg b{font-size:19px;font-weight:700;color:var(--ink,#1d1b20)}#ejupdmsg span{font-size:15px;color:#6b6670}
+@keyframes ejupdspin{to{transform:rotate(360deg)}}@keyframes ejupdfade{from{opacity:0}to{opacity:1}}
+@keyframes ejupdin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+/* v261213.2 : jauge aussi sur l'écran de chargement (démarrage, mise à jour de l'application) */
+#app>.loading::before{content:"";position:fixed;top:0;left:0;height:3px;width:0;z-index:50;background:var(--caln,#700000);animation:ejfill 8s cubic-bezier(.08,.7,.25,1) forwards}
 html.ejld .pub .pub-head::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;z-index:12;pointer-events:none;background:var(--caln,#700000);animation:ejfill 8s cubic-bezier(.08,.7,.25,1) forwards}
 html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:width .2s ease-out}
 @keyframes ejfill{from{width:0}to{width:92%}}
@@ -2563,6 +2578,7 @@ input[type=checkbox]:not(.sw input){accent-color:#D62976;width:20px;height:20px}
 </head>
 <body>
 <div id="app"><div class="loading">Chargement du programme…</div></div>
+<script>/* v261213.2 : après une mise à jour automatique, l'écran de chargement le dit */try{const t=+sessionStorage.getItem('ej-vupd')||0;if(Date.now()-t<15000){sessionStorage.removeItem('ej-vupd');window.EJ_UPDBOOT=1;const l=document.querySelector('#app>.loading');if(l)l.textContent='Mise à jour de l\u2019application…'}}catch(e){}</script>
 
 <script id="public-lib">
 /* Bibliothèque publique : dates, visuels, rendu de la page publique.
@@ -3229,7 +3245,7 @@ function mountPublic(root,data,opts){
   let DIRECT=DDATE?'':opts.hashNav&&(location.hash==='#jour'||location.hash==='#defile'||location.hash==='#filtre')?location.hash.slice(1):'';
   window.EJ_INSC_DEV=!!opts.inscDev;
   const st={animT:performance.now(),days:{},settings:{},sheet:false,past:false,view:opts.home&&!DIRECT&&!DDATE&&!(opts.hashNav&&location.hash==='#programme')?(opts.startView||(opts.hashNav&&location.hash==='#infos'?'infos':opts.hashNav&&location.hash==='#envies'?'envies':opts.hashNav&&location.hash==='#inscription'&&opts.inscDev?'insc':opts.hashNav&&location.hash==='#reservation'?'resa':'home')):'prog'};
-  if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;const v=location.hash==='#programme'?'prog':location.hash==='#infos'?'infos':location.hash==='#envies'?'envies':location.hash==='#inscription'&&opts.inscDev?'insc':location.hash==='#reservation'?'resa':'home';if(v!==st.view){const bk=v==='prog'&&st.back;st.back=null;st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();if(bk){const sc=root.closest('.realview')||document.scrollingElement;[0,120,350,700].forEach(t=>setTimeout(()=>{sc.scrollTop=bk.y},t))}else window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH()}});
+  if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;const v=location.hash==='#programme'?'prog':location.hash==='#infos'?'infos':location.hash==='#envies'?'envies':location.hash==='#inscription'&&opts.inscDev?'insc':location.hash==='#reservation'?'resa':'home';if(v!==st.view){const bk=v==='prog'&&st.back;st.back=null;st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();if(bk){const sc=root.closest('.realview')||document.scrollingElement;[0,120,350,700].forEach(t=>setTimeout(()=>{sc.scrollTop=bk.y},t))}else window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH();if(window.EJ_VCHECK)window.EJ_VCHECK('page')}});
   const HICO={famille:'<circle cx="8" cy="7.5" r="2.6"/><path d="M3.5 18.5v-1.3a4.5 4.5 0 0 1 9 0v1.3"/><circle cx="16.5" cy="8.5" r="2.2"/><path d="M14.2 13.1a3.8 3.8 0 0 1 6.3 2.9v1.5"/>',horaires:'<path d="M12 19.6c-1.1-.7-8.4-5.1-8.4-10.2A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.4 2.8c0 5.1-7.3 9.5-8.4 10.2z"/>',programme:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',informations:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',inscription:'<path d="M9 4h6l1 2h2.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H8z"/><path d="M9 13l2 2 4-4"/>'};
   const kico=(k,info)=>{const sv=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${info.tileBold?3.1:2.6}" stroke-linecap="round" stroke-linejoin="round">${HICO[k]}</svg>`,u=`url('data:image/svg+xml,${encodeURIComponent(sv)}')`;return `<span class="kicw" aria-hidden="true"><i class="kic ktx" style="-webkit-mask-image:${u};mask-image:${u}"></i></span>`};
   // lettrage « découpé » : on y voit le fond (photo ou couleur) exactement aligné
@@ -3690,7 +3706,7 @@ function mountPublic(root,data,opts){
       // arrivée directe sur le programme (#defile, #jour, #filtre) : le retour mène au menu, puis navigation normale
       if(go.dataset.home&&DIRECT){DIRECT='';INAPP=!!opts.home}
       st.view=go.dataset.home?'home':go.dataset.go==='infos'?'infos':go.dataset.go==='envies'?'envies':go.dataset.go==='insc'?'insc':go.dataset.go==='resa'?'resa':'prog';
-      if((st.view==='insc'||st.view==='resa')&&prev==='prog')st.back={y:sc0.scrollTop};else if(st.view!=='prog')st.back=null;if(st.view==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut();const pb=root.querySelector('.pub');if(pb)pb.classList.remove('dayview')}if(st.view==='prog')st.animT=performance.now();if(opts.hashNav){if(st.view==='prog')history.pushState(null,'','#programme');else if(st.view==='envies')history.pushState(null,'','#envies');else if(st.view==='infos')history.pushState(null,'','#infos');else if(st.view==='insc')history.pushState(null,'','#inscription');else if(st.view==='resa')history.pushState(null,'','#reservation');else history.pushState(null,'',location.pathname+location.search)}render();(root.closest('.realview')||document.scrollingElement).scrollTop=0;if(st.view==='prog'){onbMaybe();startDay()}if(opts.hashNav&&window.EJ_REFRESH)window.EJ_REFRESH();return}
+      if((st.view==='insc'||st.view==='resa')&&prev==='prog')st.back={y:sc0.scrollTop};else if(st.view!=='prog')st.back=null;if(st.view==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut();const pb=root.querySelector('.pub');if(pb)pb.classList.remove('dayview')}if(st.view==='prog')st.animT=performance.now();if(opts.hashNav){if(st.view==='prog')history.pushState(null,'','#programme');else if(st.view==='envies')history.pushState(null,'','#envies');else if(st.view==='infos')history.pushState(null,'','#infos');else if(st.view==='insc')history.pushState(null,'','#inscription');else if(st.view==='resa')history.pushState(null,'','#reservation');else history.pushState(null,'',location.pathname+location.search)}render();(root.closest('.realview')||document.scrollingElement).scrollTop=0;if(st.view==='prog'){onbMaybe();startDay()}if(opts.hashNav&&window.EJ_REFRESH)window.EJ_REFRESH();if(opts.hashNav&&window.EJ_VCHECK)window.EJ_VCHECK('page');return}
     const ci=e.target.closest('.days .cal-ico');
     if(ci&&((st.settings||{}).info||{}).dayByDay&&ci.closest('section.day[id^="j-"]')){dvToggle(ci.closest('section.day'));return}
     if(ci){const sec=ci.closest('section.day');if(sec){const cs=[...sec.querySelectorAll('.card:not(.nofold)')];const anyF=cs.some(c=>c.classList.contains('fold'));cs.filter(c=>c.classList.contains('fold')===anyF).forEach(toggleFold)}return}
@@ -4326,6 +4342,34 @@ window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoPageHTML,infoSrc,infExt,infSize
     if(window.EJ_LDN>0){if(!ldT&&!H.classList.contains('ejld')){H.classList.remove('ejdone');ldT=setTimeout(()=>{ldT=null;if(window.EJ_LDN>0)H.classList.add('ejld')},1000)}}
     else{clearTimeout(ldT);ldT=null;if(H.classList.contains('ejld')){H.classList.add('ejdone');setTimeout(()=>{if(!window.EJ_LDN)H.classList.remove('ejld','ejdone')},450)}}};
   window.EJ_LD=LD;
+  // v261213.2 : mise à jour de l'application (pas seulement des données)
+  // le numéro de la version en ligne est lu sur /api/version (lu dans la page servie par Cloudflare) ;
+  // côté public : à chaque changement de page, si une version plus récente existe, la jauge s'affiche et la page se recharge sur la page demandée ;
+  // côté créateur : bandeau en haut « nouvelle version disponible », mise à jour sur confirmation (jamais de rechargement imposé)
+  (()=>{let last=0,busy=false,shown=false;const cur=()=>window.EJ_VERSION||'';
+    const online=async()=>{const r=await fetch('/api/version',{cache:'no-store'});if(!r.ok)return '';const j=await r.json();return String(j.v||'')};
+    const isCreator=()=>!!document.querySelector('.cr-top');
+    const banner=v=>{if(shown||document.getElementById('ejupd'))return;shown=true;const b=document.createElement('div');b.id='ejupd';b.setAttribute('role','status');
+      b.innerHTML=`<span class="t"><b>Nouvelle version</b><small>${v} disponible (tu as ${cur()})</small></span><button type="button" class="ok">Télécharger</button><button type="button" class="no" aria-label="Plus tard">×</button>`;
+      b.querySelector('.ok').onclick=()=>{if(!confirm('Télécharger la nouvelle version '+v+' ?\nLa page va se recharger : enregistre d\'abord ce qui est en cours.'))return;LD(1);document.documentElement.classList.add('ejld');setTimeout(()=>location.reload(),150)};
+      b.querySelector('.no').onclick=()=>{b.remove();document.documentElement.classList.remove('ejupdon')};document.body.appendChild(b);document.documentElement.classList.add('ejupdon')};
+    async function check(why){const now=Date.now();if(busy||now-last<(why==='page'?10000:60000))return;busy=true;last=now;try{const v=await online();if(!v||v===cur())return;
+        if(isCreator()){banner(v);return}
+        if(why!=='page')return;
+        let tried='';try{tried=sessionStorage.getItem('ej-vreload')||''}catch(_){}if(tried===v)return; // déjà rechargé pour cette version : pas de boucle
+        try{sessionStorage.setItem('ej-vreload',v);sessionStorage.setItem('ej-vupd',String(Date.now()))}catch(_){}
+        // la barre du haut reste affichée ; l'espace de la page annonce la nouvelle version, la jauge avance, puis la page se recharge
+        const hd=document.querySelector('.pub .pub-head');const m=document.createElement('div');m.id='ejupdmsg';m.setAttribute('role','status');
+        m.style.top=(hd?Math.max(0,Math.round(hd.getBoundingClientRect().bottom)):0)+'px';
+        m.innerHTML='<div><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><b>Nouvelle version de l\u2019application</b><span>mise à jour en cours…</span></div>';
+        document.body.appendChild(m);LD(1);document.documentElement.classList.add('ejld');setTimeout(()=>location.reload(),1300)}catch(_){}finally{busy=false}}
+    window.EJ_VCHECK=check;
+    // créateur : contrôle au retour sur l'onglet, à chaque changement d'onglet et toutes les 5 minutes
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&isCreator())check('creator')});
+    document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tab]')&&isCreator())setTimeout(()=>check('creator'),400)},true);
+    setInterval(()=>{if(document.visibilityState==='visible'&&isCreator())check('creator')},5*60*1000);
+    addEventListener('load',()=>setTimeout(()=>{if(isCreator())check('creator');else if(document.querySelector('.pub'))check('page')},3000));
+  })();
   // changement de page : les images affichées qui se chargent encore en tâche de fond comptent aussi pour la jauge (images hors écran en chargement différé ignorées)
   (()=>{const seen=new WeakSet();const track=im=>{if(seen.has(im)||im.complete)return;const r=im.getBoundingClientRect();if(!im.getAttribute('src')||(im.loading==='lazy'&&(im.offsetParent===null||r.top>innerHeight*1.5||r.bottom<-innerHeight*.5)))return;
       seen.add(im);LD(1);let done=false;const fin=()=>{if(done)return;done=true;LD(-1)};im.addEventListener('load',fin,{once:true});im.addEventListener('error',fin,{once:true});setTimeout(fin,15000)};
@@ -4593,7 +4637,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261213.1';
+const APP_VERSION='v261213.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -4972,7 +5016,7 @@ window.addEventListener('resize',()=>syncBars());
 let pubMount=null;
 function pubData(){return {days:S.pub,settings:{info:settings().info,periods:settings().periods}}}
 function renderPublicOnly(){
-  if(!S.ready.pub){app.innerHTML='<div class="loading">Chargement du programme…</div>';return}
+  if(!S.ready.pub){app.innerHTML='<div class="loading">'+(window.EJ_UPDBOOT?'Mise à jour de l\u2019application…':'Chargement du programme…')+'</div>';return}
   if(!pubMount||!app.contains(pubMount.el)){
     app.innerHTML='<div id="pubroot"></div>';
     const el=document.getElementById('pubroot');

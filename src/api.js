@@ -51,10 +51,18 @@ async function allDocs(env, prefixes) {
   return out;
 }
 
+let VER_CACHE = null; // une valeur par instance : chaque déploiement repart d'instances neuves
 export async function handleApi(request, env) {
   const seg = new URL(request.url).pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
   const route = seg[0] || '';
   const m = request.method;
+  // v261213.2 : numéro de la version en ligne de l'application (lu dans la page servie), pour la mise à jour côté utilisateurs
+  if (route === 'version' && m === 'GET') {
+    if (!VER_CACHE) {
+      try { const r = await env.ASSETS.fetch(new Request(new URL('/', request.url))); const h = await r.text(); VER_CACHE = (h.match(/const APP_VERSION='([^']+)'/) || [])[1] || ''; } catch (_) { VER_CACHE = ''; }
+    }
+    return json({ v: VER_CACHE }, 200, { 'cache-control': 'no-store' });
+  }
   if (route !== 'health') {
     if (!env.DB) return bad('Base D1 non liée (liaison « DB » manquante dans Cloudflare).', 500);
     await init(env);
