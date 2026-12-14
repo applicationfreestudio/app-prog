@@ -2,7 +2,40 @@
 // et affiche les notifications envoyées par l'espace jeunes.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', () => {});
+// Options développeur (simulateur, v261214.5) : seules les pages ouvertes avec ?slow=… sont ralenties ;
+// pour toutes les autres, le service worker ne touche à rien (le navigateur charge normalement).
+const SLOW = { '3g': { kbps: 400, rtt: 400 }, '2g': { kbps: 150, rtt: 800 }, gprs: { kbps: 50, rtt: 1500 } };
+const slowClients = new Map();
+self.addEventListener('message', e => { const k = e.data && e.data.slow; if (e.source && e.source.id && SLOW[k]) slowClients.set(e.source.id, k); });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// les textes (page, code, données) voyagent compressés : on compte environ un tiers de leur taille
+const ratio = t => /html|javascript|css|json|svg|text/.test(t || '') ? 0.3 : 1;
+async function slowFetch(req, prof) {
+  await wait(prof.rtt);
+  const res = await fetch(req);
+  if (!res.body || res.type === 'opaque') return res;
+  const r = ratio(res.headers.get('content-type')), bps = prof.kbps * 1000 / 8;
+  const rd = res.body.getReader();
+  const body = new ReadableStream({
+    async pull(c) {
+      const { done, value } = await rd.read();
+      if (done) { c.close(); return; }
+      await wait(value.byteLength * r / bps * 1000);
+      c.enqueue(value);
+    },
+    cancel() { rd.cancel(); },
+  });
+  return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (u.origin !== self.location.origin) return;
+  let k = null;
+  if (e.request.mode === 'navigate') { const m = u.searchParams.get('slow'); if (SLOW[m]) { k = m; if (e.resultingClientId) slowClients.set(e.resultingClientId, m); } }
+  else if (e.clientId) k = slowClients.get(e.clientId) || null;
+  if (!k) return;
+  e.respondWith(slowFetch(e.request, SLOW[k]));
+});
 
 self.addEventListener('push', e => {
   let d = {};
