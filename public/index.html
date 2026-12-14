@@ -1440,8 +1440,8 @@ a.fs-btn.insc-ext{text-decoration:none}
 /* v261211.4 : jauge de chargement sous la barre de titre ; logo de rechargement quand on tire vers le bas */
 /* v261213.3 : options développeur (Mes envies) et simulateur de petits écrans */
 .dev-fd{margin-top:16px;border-top:1px solid #EEEAE5;padding-top:12px}
-.dev-fd>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-weight:600;font-size:16px;padding:2px 0}
-.dev-fd>summary::-webkit-details-marker{display:none}.dev-fd>summary svg{color:#77737d;transition:transform .2s}.dev-fd[open]>summary svg{transform:rotate(180deg)}
+.dev-fd>summary{list-style:none;display:flex;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;font-weight:600;font-size:16px;padding:2px 0}
+.dev-fd>summary::-webkit-details-marker{display:none}.dev-fd>summary .dev-tri{flex:0 0 auto;color:#1d1b20;transition:transform .2s}.dev-fd[open]>summary .dev-tri{transform:rotate(90deg)}
 .dev-fd>.env-hint{margin-top:6px}
 .dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .dev-scr{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #E4E0DA;border-radius:12px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
@@ -3424,7 +3424,7 @@ function mountPublic(root,data,opts){
   function devCardHTML(){if(!devOn()||window.EJ_IN_SIM)return '';let sh=false;let so=false;try{sh=sessionStorage.getItem('ej-devc')==='1';so=sessionStorage.getItem('ej-devsim')==='1'}catch(_){}
     const L=DEV_SCR.map(x=>`<button type="button" class="dev-scr" data-devscr="${x[0]}x${x[1]}"><span class="dev-ph" style="--w:${x[0]};--h:${x[1]}"></span><span class="dev-tx"><b>${x[0]} × ${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
     return `<section class="env-card dev-card${sh?' shut':''}"><button type="button" class="env-hd" data-fk="ej-devc" aria-expanded="${!sh}"><span class="env-img"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--caln,#700000)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 4l-3 16"/></svg></span><span class="env-ht"><h2>Options développeur</h2><small>Seulement sur cet appareil</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="env-bd">
-      <details class="dev-fd"${so?' open':''}><summary><span>Simuler un petit écran</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <details class="dev-fd"${so?' open':''}><summary><svg class="dev-tri" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5l10 7-10 7z" fill="currentColor"/></svg><span>Simuler un petit écran</span></summary>
       <p class="env-hint">Le programme s'ouvre dans un cadre à la taille d'un téléphone (largeur × hauteur d'affichage).</p>
       <div class="dev-grid">${L}</div></details>
       <button type="button" class="dev-off" data-devoff>masquer les options développeur</button></div></section>`}
@@ -4703,7 +4703,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261214.3';
+const APP_VERSION='v261214.4';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
