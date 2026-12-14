@@ -1,6 +1,19 @@
 // Point d'entrée du Worker : /api/* → API, le reste → fichiers statiques de public/
 import { handleApi } from './api.js';
 
+const SITE = 'https://app-prog.applicationfreestudio.workers.dev'; // adresse officielle (lien canonique)
+// pages servies sous une vraie adresse (l'appli s'ouvre ensuite sur la page correspondante)
+const SEO_PAGES = {
+  '/programme': {
+    title: 'Programme des activités — Espace jeunes de Selles-sur-Cher',
+    desc: "Le programme de l'Espace jeunes de Selles-sur-Cher : activités, sorties, soirées, ateliers et vacances, jour par jour.",
+  },
+  '/infos': {
+    title: 'Infos pratiques et horaires — Espace jeunes de Selles-sur-Cher',
+    desc: "Horaires d'accueil, adresse, contacts et informations pratiques de l'Espace jeunes de Selles-sur-Cher, labellisé Info Jeunes Val de Cher Controis.",
+  },
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -12,6 +25,28 @@ export default {
     if (url.pathname === '/google13fa453256b72d41.html') {
       const r = await env.ASSETS.fetch(new Request(new URL('/google13fa453256b72d41', url.origin)));
       return new Response(await r.text(), { status: r.ok ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
+    }
+    // v261214.3 : vraies adresses pour le référencement : /programme et /infos servent l'appli avec un titre et une description propres
+    const PAGE = SEO_PAGES[url.pathname.replace(/\/+$/, '')];
+    if (PAGE) {
+      if (url.pathname.endsWith('/')) return Response.redirect(url.origin + url.pathname.replace(/\/+$/, '') + url.search, 301);
+      const r = await env.ASSETS.fetch(new Request(new URL('/', url.origin)));
+      const abs = SITE + url.pathname.replace(/\/+$/, '');
+      const meta = (sel, attr, v) => [sel, { element(e) { e.setAttribute(attr, v); } }];
+      let rw = new HTMLRewriter()
+        .on('title', { element(e) { e.setInnerContent(PAGE.title); } });
+      for (const [sel, h] of [
+        meta('meta[name="description"]', 'content', PAGE.desc),
+        meta('link[rel="canonical"]', 'href', abs),
+        meta('meta[property="og:url"]', 'content', abs),
+        meta('meta[property="og:title"]', 'content', PAGE.title),
+        meta('meta[property="og:description"]', 'content', PAGE.desc),
+        meta('meta[name="twitter:title"]', 'content', PAGE.title),
+        meta('meta[name="twitter:description"]', 'content', PAGE.desc),
+      ]) rw = rw.on(sel, h);
+      const res = rw.transform(r);
+      const hd = new Headers(res.headers); hd.set('content-type', 'text/html; charset=utf-8'); hd.set('cache-control', 'public, max-age=0, must-revalidate');
+      return new Response(res.body, { status: 200, headers: hd });
     }
     // adresse parlante : /espacejeunesdeselles (et ses variantes : majuscules, accents, tirets, « sur-cher ») → accueil de l'appli
     const slug = decodeURIComponent(url.pathname).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');

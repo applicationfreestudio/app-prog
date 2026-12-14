@@ -5,4 +5,14 @@
     <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
   </url>
+  <url>
+    <loc>https://app-prog.applicationfreestudio.workers.dev/programme</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>daily</changefreq>
+  </url>
+  <url>
+    <loc>https://app-prog.applicationfreestudio.workers.dev/infos</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>

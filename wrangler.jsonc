@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/google13fa453256b72d41.html"]
+    "run_worker_first": ["/api/*", "/google13fa453256b72d41.html", "/programme", "/programme/", "/infos", "/infos/"]
   },
   "r2_buckets": [
     { "binding": "IMG", "bucket_name": "app-prog-images" }

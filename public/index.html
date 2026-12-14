@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Espace jeunes de Selles-sur-Cher — le Programme</title>
+<title>Espace jeunes de Selles-sur-Cher - le site</title>
+<script>/* v261214.3 : arrivée par /programme ou /infos : l'appli s'ouvre sur cette page (navigation interne inchangée, par #) */(function(){var m={'/programme':'#programme','/infos':'#infos'}[location.pathname.replace(/\/+$/,'')];if(m&&history.replaceState)history.replaceState(null,'','/'+location.search+(location.hash||m))})();</script>
 <!-- v261214.1 : référencement (description, aperçus de partage, adresse officielle, fiche structurée) -->
 <meta name="description" content="Espace jeunes de Selles-sur-Cher, labellisé Info Jeunes Val de Cher Controis : programme des activités, horaires d'accueil, informations et contacts.">
 <link rel="canonical" href="https://app-prog.applicationfreestudio.workers.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Espace jeunes de Selles-sur-Cher">
-<meta property="og:title" content="Espace jeunes de Selles-sur-Cher — le Programme">
+<meta property="og:title" content="Espace jeunes de Selles-sur-Cher - le site">
 <meta property="og:description" content="Espace jeunes de Selles-sur-Cher, labellisé Info Jeunes Val de Cher Controis : programme des activités, horaires d'accueil, informations et contacts.">
 <meta property="og:url" content="https://app-prog.applicationfreestudio.workers.dev/">
 <meta property="og:image" content="https://app-prog.applicationfreestudio.workers.dev/og.jpg">
@@ -18,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Espace jeunes Selles-sur-Cher — Info Jeunes Val de Cher Controis">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Espace jeunes de Selles-sur-Cher — le Programme">
+<meta name="twitter:title" content="Espace jeunes de Selles-sur-Cher - le site">
 <meta name="twitter:description" content="Espace jeunes de Selles-sur-Cher, labellisé Info Jeunes Val de Cher Controis : programme des activités, horaires d'accueil, informations et contacts.">
 <meta name="twitter:image" content="https://app-prog.applicationfreestudio.workers.dev/og.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Espace jeunes de Selles-sur-Cher", "description": "Espace jeunes de Selles-sur-Cher, labellisé Info Jeunes Val de Cher Controis : programme des activités, horaires d'accueil, informations et contacts.", "url": "https://app-prog.applicationfreestudio.workers.dev/", "logo": "https://app-prog.applicationfreestudio.workers.dev/og.jpg", "image": "https://app-prog.applicationfreestudio.workers.dev/og.jpg", "telephone": "+33254974072", "email": "sjselles@val2c.fr", "address": {"@type": "PostalAddress", "streetAddress": "24 rue de la Tizardière", "postalCode": "41130", "addressLocality": "Selles-sur-Cher", "addressCountry": "FR"}}</script>
@@ -4702,7 +4703,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261214.2';
+const APP_VERSION='v261214.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
