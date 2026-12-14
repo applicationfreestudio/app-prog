@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Espace jeunes de Selles-sur-Cher - le site</title>
 <script>/* v261214.3 : arrivée par /programme ou /infos : l'appli s'ouvre sur cette page (navigation interne inchangée, par #) */(function(){var m={'/programme':'#programme','/infos':'#infos'}[location.pathname.replace(/\/+$/,'')];if(m&&history.replaceState)history.replaceState(null,'','/'+location.search+(location.hash||m))})();</script>
+<script>/* v261214.6 : options développeur — débit simulé pour toute l'appli sur cet appareil (indépendant du simulateur d'écran) */(function(){try{if(/[?&]sim=1/.test(location.search))return;var k=localStorage.getItem('ej-slow'),m=/([?&])slow=(3g|2g|gprs)(&|$)/.exec(location.search),cur=m?m[2]:'';if(!/^(3g|2g|gprs)$/.test(k||''))k='';if(k===cur||!navigator.serviceWorker||!navigator.serviceWorker.controller&&k)return;var q=location.search.replace(/([?&])slow=[^&]*(&|$)/,function(a,b,c){return c?b:''}).replace(/^&/,'?');if(q==='?')q='';if(k)q=(q?q+'&':'?')+'slow='+k;location.replace(location.pathname+q+location.hash)}catch(e){}})();</script>
 <!-- v261214.1 : référencement (description, aperçus de partage, adresse officielle, fiche structurée) -->
 <meta name="description" content="Espace jeunes de Selles-sur-Cher, labellisé Info Jeunes Val de Cher Controis : programme des activités, horaires d'accueil, informations et contacts.">
 <link rel="canonical" href="https://app-prog.applicationfreestudio.workers.dev/">
@@ -1444,6 +1445,9 @@ a.fs-btn.insc-ext{text-decoration:none}
 .dev-fd>summary::-webkit-details-marker{display:none}.dev-fd>summary .dev-tri{flex:0 0 auto;color:#1d1b20;transition:transform .2s}.dev-fd[open]>summary .dev-tri{transform:rotate(90deg)}
 .dev-fd>.env-hint{margin-top:6px}
 .dev-grid1{grid-template-columns:1fr!important}
+.dev-net.on{border-color:#1d1b20;box-shadow:0 0 0 1px #1d1b20;background:#F7F5F2}
+#ejslowpill{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9998;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:rgba(20,19,23,.88);color:#fff;font:500 12.5px var(--pf,'Poppins'),system-ui,sans-serif;box-shadow:0 6px 18px -6px rgba(0,0,0,.45)}
+#ejslowpill b{font-weight:700}#ejslowpill button{border:0;background:rgba(255,255,255,.18);color:#fff;width:22px;height:22px;border-radius:50%;font-size:15px;line-height:1;padding:0;cursor:pointer}
 .dev-net{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid #E4E0DA;border-radius:12px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .dev-net:active{background:#F5F4F1}
 .dev-bars{display:flex;align-items:flex-end;gap:2px;height:16px;flex:0 0 auto}.dev-bars i{display:block;width:4px;border-radius:1px;background:#D9D4DD}.dev-bars i:nth-child(1){height:25%}.dev-bars i:nth-child(2){height:50%}.dev-bars i:nth-child(3){height:75%}.dev-bars i:nth-child(4){height:100%}
@@ -3429,17 +3433,23 @@ function mountPublic(root,data,opts){
   // v261213.3 : options développeur cachées (trois touchers sur le fond de « Mes envies ») — seulement sur cet appareil
   function devOn(){try{return localStorage.getItem('ej-dev')==='1'}catch(_){return false}}
   function devCardHTML(){if(!devOn()||window.EJ_IN_SIM)return '';let sh=false;let so=false,sn=false;try{sh=sessionStorage.getItem('ej-devc')==='1';so=sessionStorage.getItem('ej-devsim')==='1';sn=sessionStorage.getItem('ej-devnet')==='1'}catch(_){}
-    const N=DEV_NET.filter(x=>x[0]).map(x=>`<button type="button" class="dev-net" data-devnet="${x[0]}"><span class="dev-bars" data-l="${x[4]}"><i></i><i></i><i></i><i></i></span><span class="dev-tx"><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
+    let cs='';try{cs=localStorage.getItem('ej-slow')||''}catch(_){}
+    const N=DEV_NET.map(x=>`<button type="button" class="dev-net${x[0]===cs?' on':''}" data-devnet="${x[0]}" aria-pressed="${x[0]===cs}"><span class="dev-bars" data-l="${x[4]}"><i></i><i></i><i></i><i></i></span><span class="dev-tx"><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
     const L=DEV_SCR.map(x=>`<button type="button" class="dev-scr" data-devscr="${x[0]}x${x[1]}"><span class="dev-ph" style="--w:${x[0]};--h:${x[1]}"></span><span class="dev-tx"><b>${x[0]} × ${x[1]}</b><small>${x[2]}</small></span></button>`).join('');
     return `<section class="env-card dev-card${sh?' shut':''}"><button type="button" class="env-hd" data-fk="ej-devc" aria-expanded="${!sh}"><span class="env-img"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--caln,#700000)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 4l-3 16"/></svg></span><span class="env-ht"><h2>Options développeur</h2><small>Seulement sur cet appareil</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="env-bd">
       <details class="dev-fd"${so?' open':''}><summary><svg class="dev-tri" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5l10 7-10 7z" fill="currentColor"/></svg><span>Simuler un petit écran</span></summary>
       <p class="env-hint">Le programme s'ouvre dans un cadre à la taille d'un téléphone (largeur × hauteur d'affichage).</p>
       <div class="dev-grid">${L}</div></details>
       <details class="dev-fd" data-fdk="ej-devnet"${sn?' open':''}><summary><svg class="dev-tri" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5l10 7-10 7z" fill="currentColor"/></svg><span>Simuler un très bas débit</span></summary>
-      <p class="env-hint">Le programme s'ouvre dans le cadre d'un petit écran (360 × 640), chargé au débit choisi : page, données et images arrivent au compte-gouttes. Valeurs approximatives.</p>
+      <p class="env-hint">S'applique à toute l'appli sur cet appareil, jusqu'à ce que tu choisisses « normal » : page, données et images arrivent au compte-gouttes. Valeurs approximatives. L'appli se recharge au changement.</p>
       <div class="dev-grid dev-grid1">${N}</div></details>
       <button type="button" class="dev-off" data-devoff>masquer les options développeur</button></div></section>`}
   const DEV_SCR=[[320,568,'très petit · iPhone SE (1re génération)'],[360,640,'petit Android'],[360,740,'Android compact · Galaxy S8'],[375,667,'iPhone SE (2e et 3e génération)'],[390,844,'iPhone 12, 13 et 14'],[412,915,'grand Android · Pixel 7'],[430,932,'iPhone Pro Max']];
+  // v261214.6 : débit simulé pour toute l'appli : mémorisé sur l'appareil, puis rechargement avec ?slow=… (le service worker ralentit cette page)
+  function devSlow(k){try{k?localStorage.setItem('ej-slow',k):localStorage.removeItem('ej-slow')}catch(_){}
+    let q=location.search.replace(/([?&])slow=[^&]*(&|$)/,(a,b,c)=>c?b:'').replace(/^&/,'?');if(q==='?')q='';if(k)q=(q?q+'&':'?')+'slow='+k;
+    if(window.EJ_LD)window.EJ_LD(1);document.documentElement.classList.add('ejld');setTimeout(()=>location.replace(location.pathname+q+location.hash),150)}
+  window.EJ_DEVSLOW=devSlow;
   // v261214.5 : débits simulés [clé, nom, détail, débit en kbit/s, barres de réseau]
   const DEV_NET=[['','normal','débit réel',0,4],['3g','3G lent','≈ 400 kbit/s · délai 400 ms',400,2],['2g','2G (EDGE)','≈ 150 kbit/s · délai 800 ms',150,1],['gprs','très bas débit','≈ 50 kbit/s · délai 1,5 s',50,0]];
   // simulateur : l'application publique réelle, dans un cadre de la taille choisie, réduit pour tenir à l'écran ;
@@ -3783,7 +3793,7 @@ function mountPublic(root,data,opts){
      if(st.view==='envies'&&!e.target.closest('.env-card,.pub-head,button,a,input,label,select,footer,.lg-foot')){const t=Date.now();window.EJ_DEVT=(window.EJ_DEVT||[]).filter(x=>t-x<700);window.EJ_DEVT.push(t);
        if(window.EJ_DEVT.length>=3){window.EJ_DEVT=[];const on=!devOn();try{on?localStorage.setItem('ej-dev','1'):localStorage.removeItem('ej-dev')}catch(_){}render();if(on)setTimeout(()=>{const c=root.querySelector('.dev-card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},60)}return}
      {const fd=e.target.closest('.dev-fd>summary');if(fd){setTimeout(()=>{try{sessionStorage.setItem(fd.parentElement.dataset.fdk||'ej-devsim',fd.parentElement.open?'1':'0')}catch(_){}},0)}}
-     {const dn=e.target.closest('[data-devnet]');if(dn){devSim(360,640,dn.dataset.devnet);return}}
+     {const dn=e.target.closest('[data-devnet]');if(dn){devSlow(dn.dataset.devnet);return}}
      {const ds=e.target.closest('[data-devscr]');if(ds){const [w,h]=ds.dataset.devscr.split('x').map(Number);devSim(w,h);return}}
      if(e.target.closest('[data-devoff]')){try{localStorage.removeItem('ej-dev')}catch(_){}render();return}
      const eh=e.target.closest('.env-hd');if(eh){const c=eh.closest('.env-card'),o=c.classList.toggle('shut');eh.setAttribute('aria-expanded',String(!o));try{sessionStorage.setItem(eh.dataset.fk||'ej-envc',o?'1':'0')}catch(_){}return}}
@@ -4430,6 +4440,10 @@ window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoPageHTML,infoSrc,infExt,infSize
     if(window.EJ_LDN>0){if(!ldT&&!H.classList.contains('ejld')){H.classList.remove('ejdone');ldT=setTimeout(()=>{ldT=null;if(window.EJ_LDN>0)H.classList.add('ejld')},1000)}}
     else{clearTimeout(ldT);ldT=null;if(H.classList.contains('ejld')){H.classList.add('ejdone');setTimeout(()=>{if(!window.EJ_LDN)H.classList.remove('ejld','ejdone')},450)}}};
   window.EJ_LD=LD;
+  // v261214.6 : rappel permanent quand un débit est simulé sur cet appareil
+  addEventListener('DOMContentLoaded',()=>{if(window.EJ_IN_SIM)return;let k='';try{k=localStorage.getItem('ej-slow')||''}catch(_){}const n={'3g':'3G lent','2g':'2G (EDGE)','gprs':'très bas débit'}[k];if(!n)return;
+    const b=document.createElement('div');b.id='ejslowpill';b.innerHTML=`<span>🐢 débit simulé : <b>${n}</b></span><button type="button" aria-label="Arrêter la simulation de débit">×</button>`;
+    b.querySelector('button').onclick=()=>{try{localStorage.removeItem('ej-slow')}catch(_){}const q=location.search.replace(/([?&])slow=[^&]*(&|$)/,(a,x,c)=>c?x:'').replace(/^&/,'?');location.replace(location.pathname+(q==='?'?'':q)+location.hash)};document.body.appendChild(b)});
   // v261213.2 : mise à jour de l'application (pas seulement des données)
   // le numéro de la version en ligne est lu sur /api/version (lu dans la page servie par Cloudflare) ;
   // côté public : à chaque changement de page, si une version plus récente existe, la jauge s'affiche et la page se recharge sur la page demandée ;
@@ -4725,7 +4739,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261214.5';
+const APP_VERSION='v261214.6';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
