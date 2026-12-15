@@ -1852,6 +1852,9 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 /* v261206.1 : info importante / établissement fermé en contour simple, « complet » plein ; même hauteur, relief selon le thème */
 .dnote,.ctop .ctfull{height:24px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;padding-top:0!important;padding-bottom:0!important;line-height:1!important;box-shadow:none!important}
 .dnote{--c:var(--fvc);height:25px!important;font-size:13px!important;font-weight:600!important;padding-left:calc(.45em + .5px)!important;padding-right:calc(.75em + .5px)!important;gap:5px!important;border-radius:8px!important;background:transparent!important;color:var(--c)!important;border:1.5px solid var(--c)!important}
+/* v261215.4 : message long (plusieurs lignes) : la pastille grandit avec le texte au lieu de le couper ; une seule ligne : inchangé */
+:is(.pub,.zwrap) .dnote:not(#_){height:auto!important;min-height:24px!important;padding-top:4px!important;padding-bottom:4px!important;line-height:1.3!important}
+:is(.pub,.zwrap) .dnote:not(#_) span{white-space:normal!important;overflow:visible!important;line-height:1.3!important;overflow-wrap:anywhere}
 .dnote.cnote{--c:var(--shn,#065e00);font-weight:500!important;background:transparent!important}
 /* cartouche au-dessus d'une carte mise en évidence : contour dégradé dans la couleur du cartouche */
 .cpre:has(+.card.hl) .dnote{position:relative;border-color:transparent!important;box-shadow:none!important}
@@ -4265,12 +4268,12 @@ function mountPublic(root,data,opts){
     fvMark();fvFirst();fvLayout();{const pf=root.querySelector('.pinfix');pb.style.setProperty('--pinh',pf&&pf.offsetHeight?Math.round(pf.offsetHeight)+'px':'0px')}
     fitStay();fvCalc()}
   function fvFirst(){{let f=true,po=false;root.querySelectorAll('.days>section.day').forEach(x=>{const v=!!x.offsetParent;if(x.id){x.classList.toggle('fvfirst',v&&f);if(v)f=false}x.classList.toggle('fvaft',v&&po&&!x.classList.contains('fvoff'));if(v)po=x.classList.contains('fvoff')})}}
-  // le bouton « ce jour » : aligné à gauche sur les cartes, même largeur que le logo (ou la date)
+  // le bouton « ce jour » exactement sous le logo (ou la date), même largeur
   function fvLayout(){const bar=root.querySelector('.days>.fvbar'),days=root.querySelector('.days'),pb=root.querySelector('.pub');if(!bar||!days||!pb)return;
     const cs=getComputedStyle(days);bar.style.marginLeft=-parseFloat(cs.paddingLeft)+'px';bar.style.marginRight=-parseFloat(cs.paddingRight)+'px';
     // position de mise en page (sans les animations du bandeau) : bord gauche du logo ou de la date
     const hd=root.querySelector('.pub-head'),el=[...root.querySelectorAll('.pub-head .dvdate,.pub-head .logo')].find(e=>e.offsetWidth>0),br=bar.getBoundingClientRect();
-    if(hd&&el){let x=0,e=el;while(e&&e!==hd){x+=e.offsetLeft;e=e.offsetParent}if(e===hd){const fsc=bar.querySelector('.fvsc');if(fsc)fsc.style.paddingLeft=cs.paddingLeft;/* v261215.3 : premier bouton aligné sur les cartes */const t=bar.querySelector('.today');if(t)t.style.width=el.offsetWidth+'px'}}
+    if(hd&&el){let x=0,e=el;while(e&&e!==hd){x+=e.offsetLeft;e=e.offsetParent}if(e===hd){const fsc=bar.querySelector('.fvsc');if(fsc)fsc.style.paddingLeft=Math.round(hd.getBoundingClientRect().left+x-br.left)+'px';const t=bar.querySelector('.today');if(t)t.style.width=el.offsetWidth+'px'}}
     pb.style.setProperty('--fvh',Math.round(bar.offsetHeight)+'px');wmTick()}
   // première journée affichée à partir d'aujourd'hui
   // section qui couvre aujourd'hui (même masquée par les filtres)
@@ -4757,7 +4760,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261215.3';
+const APP_VERSION='v261215.4';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
