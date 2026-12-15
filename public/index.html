@@ -25,7 +25,8 @@
 <meta name="twitter:image" content="https://app-prog.applicationfreestudio.workers.dev/og.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Espace jeunes de Selles-sur-Cher", "description": "Espace jeunes de Selles-sur-Cher, labellisé Info Jeunes Val de Cher Controis : programme des activités, horaires d'accueil, informations et contacts.", "url": "https://app-prog.applicationfreestudio.workers.dev/", "logo": "https://app-prog.applicationfreestudio.workers.dev/og.jpg", "image": "https://app-prog.applicationfreestudio.workers.dev/og.jpg", "telephone": "+33254974072", "email": "sjselles@val2c.fr", "address": {"@type": "PostalAddress", "streetAddress": "24 rue de la Tizardière", "postalCode": "41130", "addressLocality": "Selles-sur-Cher", "addressCountry": "FR"}}</script>
 <link rel="manifest" href="/api/manifest">
-<link rel="icon" type="image/png" sizes="192x192" href="/api/appicon/192">
+<!-- v261215.1 : favicon simplifié « EJ » (onglets, favoris, Google) ; l'icône de l'application installée reste /api/appicon -->
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/api/appicon/180">
 <meta name="theme-color" content="#F5F4F1">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4739,7 +4740,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261214.6';
+const APP_VERSION='v261215.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
