@@ -1574,6 +1574,12 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .home.envies>.pub-foot{flex:0 0 auto;margin:auto -16px 0;padding-top:0!important}.home.envies>.env-card{flex-shrink:0}.home.envies>.env-card:last-of-type{margin-bottom:18px}
 .home.envies>.pub-foot::before{content:'';display:block;height:1px;margin:0 22px 4px;background:linear-gradient(90deg,transparent,rgba(20,19,23,.16) 15%,rgba(20,19,23,.16) 85%,transparent)}.nt-body{padding-top:12px;border-top:1px solid #E3DED6}
 .nt-tgw{display:flex;justify-content:center}.nt-tgw .env-tg{margin:0}.env-tg[disabled]{opacity:.5}
+/* v261215.2 : activation / désactivation des notifications : traitement visible */
+.env-tg.busy[disabled]{opacity:1;cursor:progress;border-color:color-mix(in srgb,var(--caln,#700000) 35%,#fff)}.nt-tgw .env-tg.busy .env-sw2{background:color-mix(in srgb,var(--caln,#700000) 45%,#fff)}
+.nt-st{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--caln,#700000) 7%,#fff);font:500 13.5px/1.35 var(--pf);color:var(--ink)}
+.nt-st.ok{background:#E9F5EE;color:#17693A}.nt-st.ko{background:#FBE9EB;color:#A82230}.nt-st svg{flex:0 0 auto}
+.nt-spin{flex:0 0 auto;width:18px;height:18px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--caln,#700000) 22%,#fff);border-top-color:var(--caln,#700000);animation:ntspin .8s linear infinite}@keyframes ntspin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.nt-spin{animation-duration:2.4s}}
 .nt-q{font:600 13px var(--pf);color:#5d5864;margin:14px 2px 8px}.nt-h{margin-top:12px!important}
 .nt-chips{display:flex;flex-wrap:wrap;gap:7px}.nt-chip{padding:6px 11px;border-radius:999px;border:1.5px solid #ECE8E2;font:500 13px var(--pf);color:#5d5864;background:#fff;cursor:pointer}
 .nt-chip.on{border-color:var(--caln,#700000);color:var(--caln,#700000);background:color-mix(in srgb,var(--caln,#700000) 8%,#fff);font-weight:600}
@@ -3471,13 +3477,24 @@ function mountPublic(root,data,opts){
       if(e.target.closest('.ejsim-x')){removeEventListener('resize',fit);ov.remove();document.documentElement.classList.remove('ejsimon')}})}
 
   // carte « Mes notifications » : état réel de l'abonnement de l'appareil
-  async function ntPaint(busy){const box=root.querySelector('[data-nt]');if(!box)return;const P=window.EJ_PUSH,o=P.st();
+  // v261215.2 : ntS = étape affichée sous le sélecteur : go (activation), out (désactivation), ok (activé), ko (échec)
+  let ntS='',ntT=0;
+  const ntMsg=()=>({go:'<div class="nt-st" role="status"><span class="nt-spin"></span><span>Activation en cours…</span></div>',out:'<div class="nt-st" role="status"><span class="nt-spin"></span><span>Désactivation en cours…</span></div>',ok:'<div class="nt-st ok" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span>C\'est activé !</span></div>',ko:'<div class="nt-st ko" role="status"><span>Ça n\'a pas marché. Vérifie ta connexion et réessaie.</span></div>'})[ntS]||'';
+  async function ntToggle(on){
+    clearTimeout(ntT);ntS=on?'out':'go';ntPaint();const P=window.EJ_PUSH;
+    try{if(on)await P.off();else await P.on();ntS=on?'':'ok'}
+    catch(e){ntS=e.message==='dismissed'||e.message==='denied'?'':'ko';if(!on&&ntS)await P.off().catch(()=>{})}
+    ntPaint();if(ntS)ntT=setTimeout(()=>{ntS='';const m=root.querySelector('[data-nt] .nt-st');if(m)m.remove()},ntS==='ok'?2000:8000);
+  }
+  async function ntPaint(){const box=root.querySelector('[data-nt]');if(!box)return;const P=window.EJ_PUSH,o=P.st();
     const hint=t=>`<p class="env-hint nt-h">${t}</p>`,tg=(on,dis)=>`<div class="nt-tgw"><button type="button" class="env-tg${on?' on':''}" data-ntt ${dis?'disabled':''} aria-pressed="${on}"><span class="env-sw2"></span>recevoir les notifications</button></div>`;
     if(!P.ok()){box.innerHTML=P.ios&&!P.standalone()?tg(false,true)+hint("Sur iPhone, ajoute d'abord l'appli à ton écran d'accueil : bouton Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis l'écran d'accueil."):hint("Ton navigateur ne permet pas de recevoir les notifications.");return}
     if(Notification.permission==='denied'){box.innerHTML=tg(false,true)+hint("Les notifications sont bloquées pour ce site : autorise-les dans les réglages de ton téléphone ou du navigateur.");return}
+    if(ntS==='go'||ntS==='out'){box.innerHTML=tg(ntS==='go',true).replace('env-tg','env-tg busy')+ntMsg();return}
     const sub=await P.current(),on=!!sub&&Notification.permission==='granted'&&o.on!==false;
-    box.innerHTML=tg(on,busy)+(on?`<p class="nt-q">je veux être prévenu·e pour :</p><div class="nt-chips">${(window.EJ_PT||P.list()).filter(t=>!t[2].hidden).map(([k,l,t])=>t.soon?`<span class="nt-chip off">${l} <i>bientôt</i></span>`:`<button type="button" class="nt-chip${o.topics.includes(k)?' on':''}" data-ntc="${k}">${o.topics.includes(k)?'✓ ':''}${l}</button>`).join('')}</div>`+hint("Tu peux tout couper à tout moment, ici ou dans les réglages de ton téléphone."):'');
-    const t=box.querySelector('[data-ntt]');if(t)t.onclick=async()=>{t.disabled=true;try{if(on)await P.off();else await P.on()}catch(e){if(e.message!=='dismissed'&&e.message!=='denied')alert("Impossible d'activer les notifications pour le moment.")}ntPaint()};
+    if(ntS==='go'||ntS==='out')return;
+    box.innerHTML=tg(on)+ntMsg()+(on?`<p class="nt-q">je veux être prévenu·e pour :</p><div class="nt-chips">${(window.EJ_PT||P.list()).filter(t=>!t[2].hidden).map(([k,l,t])=>t.soon?`<span class="nt-chip off">${l} <i>bientôt</i></span>`:`<button type="button" class="nt-chip${o.topics.includes(k)?' on':''}" data-ntc="${k}">${o.topics.includes(k)?'✓ ':''}${l}</button>`).join('')}</div>`+hint("Tu peux tout couper à tout moment, ici ou dans les réglages de ton téléphone."):'');
+    const t=box.querySelector('[data-ntt]');if(t)t.onclick=()=>ntToggle(on);
     box.querySelectorAll('[data-ntc]').forEach(c=>c.onclick=async()=>{const k=c.dataset.ntc,cur=P.st().topics,nt=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);c.classList.toggle('on');c.textContent=(nt.includes(k)?'✓ ':'')+((window.EJ_PT||P.list()).find(x=>x[0]===k)||[k,k])[1];try{await P.setTopics(nt)}catch(e){}});
   }
   function envBind(){if(root.querySelector('[data-nt]'))ntPaint();root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
@@ -4740,7 +4757,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261215.1';
+const APP_VERSION='v261215.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
