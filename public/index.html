@@ -1101,8 +1101,8 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .pub .days>.pinned.pinfix{padding-bottom:8px!important}
 .days>.pinned.pinfix+.pinned:not(.pinfix){margin-top:10px!important}
 /* vue continue : mêmes marges que la vue jour par jour (28 px), calendrier des journées réduit d'autant */
-.pub:not(.ishome) .days{padding-left:28px!important;padding-right:18px!important}
-/* v261215.5 : page programme : calendrier du haut, bouton « ce jour » et cartes alignés à gauche sur 28px ; chevron centré dans ces 28px ; cartes alignées à droite sur le bouton plein écran (18px) */
+.pub:not(.ishome) .days{padding-left:16px!important;padding-right:30px!important} /* v261215.6 : cartes décalées de 2 mm (12px sur Pixel 8 Pro) vers la gauche ; avant : 28px / 18px */
+/* v261215.5 : page programme : calendrier du haut et bouton « ce jour » alignés à gauche sur 28px ; chevron centré dans ces 28px */
 .pub.pub:not(.ishome):not(.isenv):not(.isinf):not(.isinsc) .pub-head{padding-left:28px}
 .pub.pub:not(.ishome):not(.isenv):not(.isinf):not(.isinsc) .pub-head .back-btn{margin:0 -10.5px 0 -25.5px!important}
 .pub:not(.ishome) .days .dgrid{grid-template-columns:72px minmax(0,1fr)!important;column-gap:12px!important}
@@ -4763,7 +4763,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261215.5';
+const APP_VERSION='v261215.6';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
