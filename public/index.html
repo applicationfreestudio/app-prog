@@ -3310,7 +3310,10 @@ function mountPublic(root,data,opts){
   let DIRECT=DDATE?'':opts.hashNav&&(location.hash==='#jour'||location.hash==='#defile'||location.hash==='#filtre')?location.hash.slice(1):'';
   window.EJ_INSC_DEV=!!opts.inscDev;
   const st={animT:performance.now(),days:{},settings:{},sheet:false,past:false,view:opts.home&&!DIRECT&&!DDATE&&!(opts.hashNav&&location.hash==='#programme')?(opts.startView||(opts.hashNav&&location.hash==='#infos'?'infos':opts.hashNav&&location.hash==='#envies'?'envies':opts.hashNav&&location.hash==='#inscription'&&opts.inscDev?'insc':opts.hashNav&&location.hash==='#reservation'?'resa':'home')):'prog'};
-  if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;const v=location.hash==='#programme'?'prog':location.hash==='#infos'?'infos':location.hash==='#envies'?'envies':location.hash==='#inscription'&&opts.inscDev?'insc':location.hash==='#reservation'?'resa':'home';if(v!==st.view){const bk=v==='prog'&&st.back;st.back=null;st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();if(bk){const sc=root.closest('.realview')||document.scrollingElement;[0,120,350,700].forEach(t=>setTimeout(()=>{sc.scrollTop=bk.y},t))}else window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH();if(window.EJ_VCHECK)window.EJ_VCHECK('page')}});
+  if(opts.home&&opts.hashNav)window.addEventListener('popstate',()=>{if(DIRECT)return;
+    // v261217.1 : lien vers une journée touché alors que l'appli est déjà ouverte : on va au programme, sur cette journée
+    {const j=/^#jour=(\d{4}-\d\d-\d\d)$/.exec(location.hash);if(j){history.replaceState(null,'','#programme');st.back=null;if(st.view!=='prog'){st.view='prog';st.animT=performance.now();render();window.scrollTo(0,0);startDay()}setTimeout(()=>{if(st.view==='prog')fvGoDate(j[1],true)},250);if(window.EJ_REFRESH)window.EJ_REFRESH();if(window.EJ_VCHECK)window.EJ_VCHECK('page');return}}
+    const v=location.hash==='#programme'?'prog':location.hash==='#infos'?'infos':location.hash==='#envies'?'envies':location.hash==='#inscription'&&opts.inscDev?'insc':location.hash==='#reservation'?'resa':'home';if(v!==st.view){const bk=v==='prog'&&st.back;st.back=null;st.view=v;if(v==='home'&&dv){dv=null;dvHintHide();dvDeco(null);dvPinOut()}render();if(bk){const sc=root.closest('.realview')||document.scrollingElement;[0,120,350,700].forEach(t=>setTimeout(()=>{sc.scrollTop=bk.y},t))}else window.scrollTo(0,0);if(window.EJ_REFRESH)window.EJ_REFRESH();if(window.EJ_VCHECK)window.EJ_VCHECK('page')}});
   const HICO={famille:'<circle cx="8" cy="7.5" r="2.6"/><path d="M3.5 18.5v-1.3a4.5 4.5 0 0 1 9 0v1.3"/><circle cx="16.5" cy="8.5" r="2.2"/><path d="M14.2 13.1a3.8 3.8 0 0 1 6.3 2.9v1.5"/>',horaires:'<path d="M12 19.6c-1.1-.7-8.4-5.1-8.4-10.2A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.4 2.8c0 5.1-7.3 9.5-8.4 10.2z"/>',programme:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',informations:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',inscription:'<path d="M9 4h6l1 2h2.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H8z"/><path d="M9 13l2 2 4-4"/>'};
   const kico=(k,info)=>{const sv=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="${info.tileBold?3.1:2.6}" stroke-linecap="round" stroke-linejoin="round">${HICO[k]}</svg>`,u=`url('data:image/svg+xml,${encodeURIComponent(sv)}')`;return `<span class="kicw" aria-hidden="true"><i class="kic ktx" style="-webkit-mask-image:${u};mask-image:${u}"></i></span>`};
   // lettrage « découpé » : on y voit le fond (photo ou couleur) exactement aligné
@@ -4188,7 +4191,12 @@ function mountPublic(root,data,opts){
   if(opts.hashNav||opts.home){let lpT=null,lpP=null,lpAt=0,eat=false;
     const dayOf=c=>{const sec=c.closest('.days>section.day');if(sec)return sec.id?sec.id.slice(2):sec.dataset.d;return dv||fvCur||iso(new Date())};
     const toast=t=>{let e=root.querySelector('.ejtoast');if(!e){e=document.createElement('div');e.className='ejtoast';(root.querySelector('.pub')||root).appendChild(e)}e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
-    const share=c=>{lpAt=Date.now();const k=dayOf(c);if(!k)return;const d=parse(k),I=(st.settings||{}).info||{};
+    // v261217.1 : carte à la une (épinglée) : pas de jour précis, le lien ouvre le programme comme à la première visite (cartes à la une affichées, ce jour pointé)
+    const isUne=c=>!!c.closest('.pinned');
+    const share=c=>{lpAt=Date.now();
+      if(isUne(c)){const url=location.origin+'/programme',copy=()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(()=>toast('Lien du programme copié'),()=>toast(url));else toast(url)};
+        if(navigator.share)navigator.share({url}).catch(e=>{if(!e||e.name!=='AbortError')copy()});else copy();return}
+      const k=dayOf(c);if(!k)return;const d=parse(k),I=(st.settings||{}).info||{};
       const url=location.origin+location.pathname+'#jour='+k,lab=DAYS[dow(k)]+' '+d.getDate()+' '+MONTHS[d.getMonth()],title=(I.name||'Espace jeunes')+' — '+lab;
       const copy=()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(()=>toast('Lien du '+lab+' copié'),()=>toast(url));else toast(url)};
       if(navigator.share)navigator.share({url}).catch(e=>{if(!e||e.name!=='AbortError')copy()});else copy()};
@@ -4200,16 +4208,18 @@ function mountPublic(root,data,opts){
     root.addEventListener('pointerup',()=>{clearTimeout(lpT);lpT=null;lpP=null;if(lpC){const c=lpC;lpOff();eat=true;share(c)}},true);
     // si le navigateur interrompt l'appui (pas de relâchement transmis) : bulle « Partager » à toucher
     const bubble=c=>{let b=root.querySelector('.ejshare');if(!b){b=document.createElement('button');b.type='button';b.className='ejshare';(root.querySelector('.pub')||root).appendChild(b)}
-      const k=dayOf(c),d=parse(k);b.textContent='Partager le '+DAYS[dow(k)]+' '+d.getDate()+' '+MONTHS[d.getMonth()];b.onclick=ev=>{ev.stopPropagation();b.classList.remove('on');share(c)};b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),5000)};
+      const k=dayOf(c),d=parse(k);b.textContent=isUne(c)?'Partager le programme':'Partager le '+DAYS[dow(k)]+' '+d.getDate()+' '+MONTHS[d.getMonth()];b.onclick=ev=>{ev.stopPropagation();b.classList.remove('on');share(c)};b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),5000)};
     root.addEventListener('pointercancel',()=>{clearTimeout(lpT);lpT=null;lpP=null;if(lpC){const c=lpC;lpOff();bubble(c)}},true);
     root.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
     root.addEventListener('contextmenu',e=>{const c=e.target.closest('.days .card');if(!c)return;e.preventDefault();if(e.pointerType==='touch'||lpC||lpP)return;if(Date.now()-lpAt>800)share(c)})}
   root.addEventListener('click',e=>{const t=e.target.closest('.hgrid .ht.on:not(a)');if(!t||t.dataset.pr)return;e.stopPropagation();e.preventDefault();t.classList.add('press');setTimeout(()=>{t.classList.remove('press');t.dataset.pr='1';t.click();delete t.dataset.pr},110)},true);
   // ---------- calendrier du mois (appui sur le cartouche calendrier du bandeau) ----------
-  function fvGoDate(k){if(k<iso(new Date())&&!st.past){st.past=true;render()}
+  function fvGoDate(k,link){if(k<iso(new Date())&&!st.past){st.past=true;render()}
     // priorité : séjour couvrant ce jour, puis journée ouverte, puis fermeture, sinon la suivante
     const ss=dvSecs(),stays=[...root.querySelectorAll('.days>section.stay[data-d]')],sk=y=>y.id?y.id.slice(2):y.dataset.d,se=y=>y.id?(y.dataset.until||y.id.slice(2)):(y.dataset.e||y.dataset.d),cov=y=>sk(y)<=k&&se(y)>=k;
-    const x=stays.find(cov)||ss.find(y=>y.id&&cov(y)&&!y.classList.contains('fvoff'))||ss.find(y=>y.id&&cov(y))||ss.find(y=>y.id&&sk(y)>=k);
+    // v261217.1 : lien partagé (link) : séjour commençant ce jour, puis journée ouverte, puis séjour en cours, puis fermeture
+    const open=y=>y.id&&cov(y)&&!y.classList.contains('fvoff');
+    const x=(link?stays.find(y=>sk(y)===k)||ss.find(open):null)||stays.find(cov)||ss.find(y=>y.id&&cov(y)&&!y.classList.contains('fvoff'))||ss.find(y=>y.id&&cov(y))||ss.find(y=>y.id&&sk(y)>=k);
     if(x){if(!x.offsetParent&&x.id){fvForceK=x.id.slice(2);fvApply()}setTimeout(()=>{fvGoSec(x,false);fvCurReset();fvCalc()},80)}}
   let mcY=0,mcM=0;
   function mcClose(){const m=root.querySelector('.ejmc');if(m){m.classList.remove('on');setTimeout(()=>m.remove(),160)}}
@@ -4369,9 +4379,7 @@ function mountPublic(root,data,opts){
       if(!DDATE)setTimeout(()=>{const sc=ta&&scrollerOf(ta);if(sc){fvShutMark(sc.scrollTop);fvCurReset();fvCalc()}},120);
       // lien vers une journée : on arrive sur cette journée (affichée même si un filtre la masque)
       if(DDATE&&!startDay.done){startDay.done=true;if(opts.hashNav)history.replaceState(null,'','#programme');
-        if(DDATE<iso(new Date())&&!st.past){st.past=true;render()}
-        const ss=dvSecs(),x=ss.find(y=>y.id.slice(2)<=DDATE&&(y.dataset.until||y.id.slice(2))>=DDATE)||ss.find(y=>y.id.slice(2)>=DDATE);
-        if(x){if(!x.offsetParent){fvForceK=x.id.slice(2);fvApply()}setTimeout(()=>{fvGoSec(x,false);fvCurReset();fvCalc()},80)}}
+        fvGoDate(DDATE,true)}
       return}fvApply();if(m!=='day')return;vOrigin='day';
     // lien partagé vers une journée : on ouvre cette journée (jours passés affichés si besoin)
     if(DDATE&&DDATE<iso(new Date())&&!st.past){st.past=true;render()}
@@ -4763,7 +4771,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261215.8';
+const APP_VERSION='v261217.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
