@@ -1523,6 +1523,12 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .cxr{position:absolute;top:10px;bottom:10px;right:6px;width:4px;border-radius:4px;background:rgba(20,19,23,.1);pointer-events:none}.cxr[hidden]{display:none}.cxr>i{position:absolute;left:0;right:0;top:0;border-radius:4px;background:var(--caln,#C13584)}
 .cxd{display:flex;justify-content:center;margin:2px 0 -4px}.ishome .cxd>button{box-sizing:border-box;width:26px;height:22px;padding:0;margin:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cxd i{width:8px;height:8px;border-radius:50%;background:rgba(20,19,23,.22);transition:background .2s,transform .2s}.cxd .on i{background:var(--caln,#C13584);transform:scale(1.2)}
+/* v261218.3 : cartes regroupées : collées l'une à l'autre, un seul chevron (en haut), un seul bas de carte (la dernière) */
+.cards>.card.gx:is(.g1,.gm){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom:0!important}
+.cards>.card.gx:is(.gm,.gz){margin-top:calc(-1*var(--cgap,12px));border-top-left-radius:0!important;border-top-right-radius:0!important;border-top:0!important;clip-path:inset(0 -40px -40px -40px);background-image:linear-gradient(#E9E6E0,#E9E6E0)!important;background-size:calc(100% - 90px) 1px!important;background-position:right 14px top 0!important;background-repeat:no-repeat!important}
+.card.gx:is(.gm,.gz)>.fold-ar,.card.gx:is(.g1,.gm)>.card-info{display:none!important}
+.card.gx:is(.gm,.gz)>.card-img{border-top-left-radius:0!important}.card.gx:is(.g1,.gm)>.card-img{border-bottom-left-radius:0!important}
+.pub .days .card.gx.lpon{transform:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--caln,#700000) 45%,transparent)}
 .pub .dnote:not(.cnote).dnote.dnote,.pub.rel .dnote:not(.cnote).dnote.dnote,.pub .acts>.dnote:not(.cnote).dnote.dnote,.pub .cpre .dnote:not(.cnote).dnote.dnote,.pub .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.pub.rel .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.zwrap .dnote:not(.cnote).dnote.dnote,.zwrap .cpre .dnote:not(.cnote).dnote.dnote{border:0!important;box-shadow:none!important;background:var(--caln,#700000)!important;color:#fff!important;font-size:12px!important;font-weight:400!important;letter-spacing:.02em!important;padding:0 14px!important;border-radius:14px!important}
 .pub .acts>.dnote:not(.cnote)::after,.pub .cpre .dnote:not(.cnote)::after{display:none!important}
 /* v261210.1 : cartouche « établissement fermé » d'une carte en couleur pleine (thème de fermeture), texte blanc — aussi en vue agrandie */
@@ -3069,6 +3075,19 @@ function stayWhen(a,date){
 const ACTS_REG={};
 const OPEN_CARDS=new Set(),CLOSED_CARDS=new Set();
 let ONB_FORCE=false,DVH_FORCE=false;function resetVisitor(){OPEN_CARDS.clear();CLOSED_CARDS.clear();ONB_FORCE=true;DVH_FORCE=true}let INSC_ITEMS=new Set(),INSC_URL='',RESA_URL='',INAPP=false,UNFOLD_ALL=false,CARD_MODE='petite'; // cartes dépliées par le visiteur (clé : id|date)
+// v261218.3 : cartes regroupées à l'affichage : cartes qui se suivent le même jour, avec exactement le même bas de carte (3 au plus)
+// jamais regroupées : mise en évidence, complète, message important, fermeture, séjour / projet, autorisation parentale, places limitées, texte, photos ou lien propres à l'activité
+function grpKey(a,opts){
+  if(!a||!a.id||opts.une||opts.nofold||opts.noAssets||a.highlight||a.pinned||a.full||a.closedDuring||a.alwaysOpen||a.autoUnfold||a.nightAct||String(a.important||'').trim()||String(a.about||'').trim()||(a.gallery||[]).length||extUrl(a.link)||isInfo(a)||spanOf(a)!=='day'||needsAuth(a))return '';
+  const bk=a.booking&&a.booking.on;if(bk&&String(a.booking.places||'').trim())return '';
+  const b=badgesHTML(a),br=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'').toLowerCase()).filter(Boolean);
+  return b||br.length?JSON.stringify([b,br]):''}
+function cardsHTML(L,opts){let h='';
+  for(let i=0;i<L.length;){const k=grpKey(L[i],opts);let n=1;while(k&&n<3&&i+n<L.length&&grpKey(L[i+n],opts)===k)n++;
+    const G=L.slice(i,i+n);
+    if(n>1){const fk=G.map(a=>a.id+'|'+(opts.date||''));[OPEN_CARDS,CLOSED_CARDS].forEach(S=>{if(fk.some(x=>S.has(x)))fk.forEach(x=>S.add(x))})}
+    G.forEach((a,m)=>{h+=cardHTML(a,n>1?Object.assign({},opts,{grp:m===0?'gx g1':m===n-1?'gx gz':'gx gm'}):opts)});i+=n}
+  return h}
 function cardHTML(a,opts){
   opts=opts||{};
   if(opts.date&&a.id)ACTS_REG[a.id]={a,date:opts.date};
@@ -3123,7 +3142,7 @@ function cardHTML(a,opts){
   const cnote=a.closedDuring&&LBL.closed?`<div class="dnote cnote">${DN_WARN}<span>${esc(String(LBL.closed).trim())}</span></div>`:'';
   // cartouches au-dessus de la carte, regroupés ; le dernier partage la ligne de « complet » (qui reste entier)
   const nts=[inote,cnote].filter(Boolean),cpre=(nts.length||ctop)?`<div class="cpre">${ctop&&nts.length?nts.slice(0,-1).join('')+`<div class="crow">${nts[nts.length-1]}${ctop}</div>`:nts.join('')+ctop}</div>`:'';
-  return `${cpre}<article data-aid="${esc(a.id||'')}" data-fk="${esc(fk)}"${a.autoUnfold?' data-au="1"':''} class="card${a.full?' isfull':''}${a.alwaysOpen?' aopen':''}${fold?' fold':''}${CARD_MODE==='demi'?' demi':''}${opts.une?' une':''}${a.morning?' morning':''}${info2?'':' noinfo'}${a.full?' hasrib':''}${a.highlight?' hl':''}${a.booking&&a.booking.on?' resa':''}${a.desc?' hasdesc':''}" style="--ac:${v.c1};--hlx:${a.full?mx('#E0262F',.22):mx(v.c1,.2)}">${a.full?`<span class="rib-w" aria-label="${esc(LBL.full)}"><span class="rib">${esc(LBL.full).toUpperCase()}</span></span>`:''}${(()=>{const g=[];return g.length?`<span class="rib-w r" aria-label="${esc(g.join(', '))}"><span class="rib blue${g.join(' · ').length>12?' long':''}">${esc(g.join(' · ')).toUpperCase()}</span></span>`:''})()}
+  return `${cpre}<article data-aid="${esc(a.id||'')}" data-fk="${esc(fk)}"${a.autoUnfold?' data-au="1"':''} class="card${a.full?' isfull':''}${a.alwaysOpen?' aopen':''}${fold?' fold':''}${CARD_MODE==='demi'?' demi':''}${opts.une?' une':''}${a.morning?' morning':''}${info2?'':' noinfo'}${a.full?' hasrib':''}${a.highlight?' hl':''}${a.booking&&a.booking.on?' resa':''}${a.desc?' hasdesc':''}${opts.grp?' '+opts.grp:''}" style="--ac:${v.c1};--hlx:${a.full?mx('#E0262F',.22):mx(v.c1,.2)}">${a.full?`<span class="rib-w" aria-label="${esc(LBL.full)}"><span class="rib">${esc(LBL.full).toUpperCase()}</span></span>`:''}${(()=>{const g=[];return g.length?`<span class="rib-w r" aria-label="${esc(g.join(', '))}"><span class="rib blue${g.join(' · ').length>12?' long':''}">${esc(g.join(' · ')).toUpperCase()}</span></span>`:''})()}
     <button class="fold-ar" type="button" aria-label="${fold?'Déplier':'Replier'} la carte" aria-expanded="${!fold}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="card-img">${actImage(a,opts)}</div>
     <div class="card-head">
@@ -3257,14 +3276,18 @@ function dayHTML(day,settings,opts){
     if(topBare.length)r+=C(topBare).replace('class="cards"','class="cards cbare"');
     if(topBare.length&&(topNoT.length||blocks.some(b=>b.free||(b.s.acts||[]).length||imgSlot(b.s)||lblSlot(b.s))))r+='<div class="csep" aria-hidden="true"></div>';
     if(topNoT.length)r+=C(topNoT)}
-  let freeRun=[];const flush=()=>{if(freeRun.length)r+=`<div class="cards">${freeRun.map(a=>cardHTML(a,Object.assign({},opts,{date:day.date}))).join('')}</div>`;freeRun=[]};
+  // deux périodes voisines partagent la même liste si la dernière carte de l'une et la première de l'autre se regroupent
+  const co=Object.assign({},opts,{date:day.date});let lastL=null,lastR='';
+  const putCards=L=>{const k=lastL&&r===lastR+lastL.h?grpKey(lastL.L[lastL.L.length-1],co):'';
+    const J=k&&k===grpKey(L[0],co)?lastL.L.concat(L):L,base=J===L?r:lastR,h=`<div class="cards">${cardsHTML(J,co)}</div>`;lastR=base;lastL={L:J,h};r=base+h};
+  let freeRun=[];const flush=()=>{if(freeRun.length)putCards(freeRun);freeRun=[]};
   blocks.forEach(b=>{if(b.free){freeRun.push(b.free);return}flush();const s=b.s;
     if(lblSlot(s)){r+=`<div class="lblcard fbar">${s.visual||s.asset?`<span class="fbi">${actImage({visual:s.visual,asset:s.asset},opts)}</span>`:''}<span class="fbt"><b>${esc(cap(lc1(s.label)))}</b></span></div>`;return}
     if(imgSlot(s)){r+=`<div class="cards">${cardHTML({id:'sl-'+(s.id||''),title:s.label||'Établissement ouvert',cat:'',visual:s.visual,asset:s.asset,timing:{mode:'none'},bring:[]},Object.assign({},opts,{date:day.date}))}</div>`;return}
     if(!(s.acts||[]).length)return;
     // intitulé de période : uniquement dans l'aperçu de l'éditeur (pas en vue réelle ni sur la page publique), sans cartouche
     if(multi&&opts.periodTitles)r+=`<div class="slot-title ptxt">${s.visual||s.asset?`<span class="fbi">${actImage({visual:s.visual,asset:s.asset},opts)}</span>`:''}<span class="fbt"><b>${esc(cap(s.label||'Ouverture'))}</b><span>${rng(s.start,s.end)}</span></span></div>`;
-    r+=`<div class="cards">${srt(s.acts,s.start||'').map(a=>cardHTML(a,Object.assign({},opts,{date:day.date}))).join('')}</div>`;
+    putCards(srt(s.acts,s.start||''));
   });
   flush();
   return `<section class="day${hasCl?' hascl':''}" id="j-${day.date}"><div class="dgrid">${left}<div class="acts">${r}</div></div></section>`;
@@ -3380,10 +3403,11 @@ function mountPublic(root,data,opts){
   function ipHandle(e,ipn){if(e.target.closest('a[href]'))return;
       if(e.target.closest('.ip-del')){try{localStorage.removeItem(IP_LS)}catch(_){}ipn.querySelectorAll('.ip-in').forEach(i=>i.value='');ipn.querySelectorAll('.ip-acc,.ip-kp').forEach(i=>i.checked=false);ipSaved(ipn,false);ipLabel(ipn);return}
       const go=e.target.closest('.ip-go');if(go&&!go.disabled){{const f=ipRead(ipn);try{if(ipn.querySelector('.ip-kp').checked||!ipn.querySelector('.ip-del').hidden){localStorage.setItem(IP_LS,JSON.stringify({tel:f.tel,mail:f.mail,acc:ipn.querySelector('.ip-acc').checked}));ipSaved(ipn,true)}else localStorage.removeItem(IP_LS)}catch(_){}}
-        const d=ipRead(ipn),c=((st.settings||{}).info||{}).contact||{},to=String(c.email||'').trim(),cd=ipn.closest('.card'),reg=ACTS_REG[cd&&cd.dataset.aid]||{},a=reg.a||{};
-        const hh=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));return m?(+m[1])+'h'+(m[2]==='00'?'':m[2]):''},tm=a.timing||{},t0=hh(tm.start),t1=hh(tm.end),hrs=t0&&t1?'de '+t0+' à '+t1:t0?'à partir de '+t0:t1?'jusqu\'à '+t1:'';
-        const dt=reg.date?'le '+fmtLong(reg.date).toLowerCase()+' '+parse(reg.date).getFullYear():'';
-        const body='Je souhaite être contacté pour une inscription.\n'+[d.tel&&'Par téléphone : '+fmtTel(d.tel),d.mail&&'Par mail : '+d.mail].filter(Boolean).join('\n')+(ipn.querySelector('.ip-acc').checked?'\n\n☑ J\'ai déjà un compte sur l\'Espace famille':'')+(cd?'\n\nActivité demandée : '+noEmo(a.title||'activité').trim()+(dt||hrs?'\n'+[dt,hrs].filter(Boolean).join(', '):''):'');
+        const d=ipRead(ipn),c=((st.settings||{}).info||{}).contact||{},to=String(c.email||'').trim(),cd=ipn.closest('.card'),Rg=(cd?grpOf(cd):[]).map(x=>ACTS_REG[x.dataset.aid]||{});
+        const hh=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(x||''));return m?(+m[1])+'h'+(m[2]==='00'?'':m[2]):''};
+        const actL=reg=>{const a=reg.a||{},tm=a.timing||{},t0=hh(tm.start),t1=hh(tm.end),hrs=t0&&t1?'de '+t0+' à '+t1:t0?'à partir de '+t0:t1?'jusqu\'à '+t1:'';
+        const dt=reg.date?'le '+fmtLong(reg.date).toLowerCase()+' '+parse(reg.date).getFullYear():'';return noEmo(a.title||'activité').trim()+(dt||hrs?'\n'+[dt,hrs].filter(Boolean).join(', '):'')};
+        const body='Je souhaite être contacté pour une inscription.\n'+[d.tel&&'Par téléphone : '+fmtTel(d.tel),d.mail&&'Par mail : '+d.mail].filter(Boolean).join('\n')+(ipn.querySelector('.ip-acc').checked?'\n\n☑ J\'ai déjà un compte sur l\'Espace famille':'')+(Rg.length>1?'\n\nActivités concernées :\n\n'+Rg.map(actL).join('\n\n'):Rg.length?'\n\nActivité demandée : '+actL(Rg[0]):'');
         location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(IP_SUB)+'&body='+encodeURIComponent(body)}
   }
   function ipPop(){const m=document.createElement('div');m.className='ejmc ejlg';m.innerHTML=`<div class="mc-p lg-p ip-p" role="dialog" aria-label="Inscription"><button type="button" class="lg-x" aria-label="Fermer">×</button><h3><svg class="lg-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HICO.inscription}</svg>Inscription</h3><div class="inscp">${ipHTML(true)}</div></div>`;
@@ -3799,7 +3823,7 @@ function mountPublic(root,data,opts){
   // zoom d'une activité au toucher
   function zoom(card){
     const ov=document.createElement('div');ov.className='zoom-bg';
-    const cl=card.cloneNode(true);cl.classList.add('zoomed');cl.classList.remove('fold','nofold');cl.querySelectorAll('[style]').forEach(e=>{if(e.matches('h3,.desc'))e.style.fontSize=''});
+    const cl=card.cloneNode(true);cl.classList.add('zoomed');cl.classList.remove('fold','nofold','gx','g1','gm','gz');cl.querySelectorAll('[style]').forEach(e=>{if(e.matches('h3,.desc'))e.style.fontSize=''});
     // cartouches repris dans l'agrandissement : info du jour, puis info / fermeture / complet de la carte
     const pv=card.previousElementSibling,sec=card.closest('section.day'),dn=sec&&sec.querySelector('.acts>.dnote'),
       tops=[dn&&dn.cloneNode(true),pv&&(pv.classList.contains('cpre')||pv.classList.contains('ctop'))?pv.cloneNode(true):null].filter(Boolean);
@@ -3809,7 +3833,9 @@ function mountPublic(root,data,opts){
     requestAnimationFrame(()=>ov.classList.add('on'));fitStay();setTimeout(fitStay,260);
     ov.addEventListener('click',()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),200)});
   }
-  function toggleFold(c){if(c._anim||c.classList.contains('nofold')||c.classList.contains('aopen'))return;{const sd=c.closest('.days>section.day');if(sd&&sd.classList.contains('fcur'))fvPin=sd}const op=c.classList.contains('fold');
+  // cartes du même groupe (la carte seule sinon)
+  const grpOf=c=>{if(!c||!c.classList.contains('gx'))return [c];let f=c;while(!f.classList.contains('g1')&&f.previousElementSibling)f=f.previousElementSibling;const G=[f];while(!G[G.length-1].classList.contains('gz')&&G[G.length-1].nextElementSibling)G.push(G[G.length-1].nextElementSibling);return G};
+  function toggleFold(c,solo){if(!solo&&c.classList.contains('gx')){grpOf(c).forEach(x=>toggleFold(x,true));return}if(c._anim||c.classList.contains('nofold')||c.classList.contains('aopen'))return;{const sd=c.closest('.days>section.day');if(sd&&sd.classList.contains('fcur'))fvPin=sd}const op=c.classList.contains('fold');
         const k=c.dataset.fk;if(k){if(op){OPEN_CARDS.add(k);CLOSED_CARDS.delete(k)}else{OPEN_CARDS.delete(k);CLOSED_CARDS.add(k)}}
         const b=c.querySelector('.fold-ar');if(b){b.setAttribute('aria-expanded',op);b.setAttribute('aria-label',(op?'Replier':'Déplier')+' la carte')}
         const ez='cubic-bezier(.25,.8,.25,1)',D=340,parts=()=>[...c.querySelectorAll(':scope>:not(.card-img):not(.card-head):not(.fold-ar):not(.rib-w), .card-head>:not(h3)')];
@@ -4801,7 +4827,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261218.2';
+const APP_VERSION='v261218.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
