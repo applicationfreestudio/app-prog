@@ -1513,12 +1513,16 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .inf-hrm>summary::-webkit-details-marker{display:none}.inf-hrm>summary svg{transition:transform .2s}.inf-hrm[open]>summary svg{transform:rotate(90deg)}
 .inf-hrm .inf-p{margin:6px 0 0;color:#222;font-size:.95em}.inf-hrm .inf-pp{text-indent:0!important;margin:0 0 6px}
 /* v261211.8 : information importante de la journée (déroulé) et des cartes : fond uni couleur du thème, texte blanc, même format que « établissement fermé » */
-.contact.contact.cxs{position:relative;overflow:hidden;padding:0!important}
-.cxt{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x}.cxt::-webkit-scrollbar{display:none}
-.cxp{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;padding:10px 44px 12px 14px;max-height:44vh}
-.cxh{padding:10px 14px 12px 44px;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-x pan-y;font-size:15.5px;line-height:1.5}.cxh>.inf-hr{border:0!important;margin:auto 0!important;padding:0!important}
-.cxb{position:absolute;top:0;bottom:0;width:40px;margin:0;padding:14px 13px;border:0;background:none;color:var(--caln,#C13584);cursor:pointer;display:flex;transition:opacity .2s;-webkit-tap-highlight-color:transparent}.cxs>.cxb{touch-action:none}.cxb svg{width:14px;height:100%;display:block;overflow:visible}
-.cxb.cx1{right:0}.cxb.cx0{left:0;opacity:0;pointer-events:none;visibility:hidden}.cx-on>.cx1{opacity:0;pointer-events:none;visibility:hidden}.cx-on>.cx0{opacity:1;pointer-events:auto;visibility:visible}
+/* v261218.2 : cartouches entiers qui glissent (contact, horaires…), un point par cartouche dessous ; hauteur fixe, contenu déplié lu en défilant (curseur à droite) */
+.cxw{flex:0 0 auto;margin:12px -16px 0}
+.cxt{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x}.cxt::-webkit-scrollbar,.cxi::-webkit-scrollbar{display:none}
+.cxp{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:0 16px;scroll-snap-align:start;scroll-snap-stop:always;display:flex}
+.ishome .cxp>.contact.contact.cxs{position:relative;flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;overflow:hidden;gap:0}
+.cxi{flex:1 1 auto;min-height:0;box-sizing:border-box;padding:10px 18px 12px 14px;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior-y:contain;touch-action:pan-x pan-y}
+.cxi>*{flex-shrink:0}.cxh>.cxi{font-size:15.5px;line-height:1.5}.cxi>.inf-hr{border:0!important;margin:auto 0!important;padding:0!important}
+.cxr{position:absolute;top:10px;bottom:10px;right:6px;width:4px;border-radius:4px;background:rgba(20,19,23,.1);pointer-events:none}.cxr[hidden]{display:none}.cxr>i{position:absolute;left:0;right:0;top:0;border-radius:4px;background:var(--caln,#C13584)}
+.cxd{display:flex;justify-content:center;margin:2px 0 -4px}.ishome .cxd>button{box-sizing:border-box;width:26px;height:22px;padding:0;margin:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cxd i{width:8px;height:8px;border-radius:50%;background:rgba(20,19,23,.22);transition:background .2s,transform .2s}.cxd .on i{background:var(--caln,#C13584);transform:scale(1.2)}
 .pub .dnote:not(.cnote).dnote.dnote,.pub.rel .dnote:not(.cnote).dnote.dnote,.pub .acts>.dnote:not(.cnote).dnote.dnote,.pub .cpre .dnote:not(.cnote).dnote.dnote,.pub .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.pub.rel .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.zwrap .dnote:not(.cnote).dnote.dnote,.zwrap .cpre .dnote:not(.cnote).dnote.dnote{border:0!important;box-shadow:none!important;background:var(--caln,#700000)!important;color:#fff!important;font-size:12px!important;font-weight:400!important;letter-spacing:.02em!important;padding:0 14px!important;border-radius:14px!important}
 .pub .acts>.dnote:not(.cnote)::after,.pub .cpre .dnote:not(.cnote)::after{display:none!important}
 /* v261210.1 : cartouche « établissement fermé » d'une carte en couleur pleine (thème de fermeture), texte blanc — aussi en vue agrandie */
@@ -3341,23 +3345,27 @@ function mountPublic(root,data,opts){
     if(c.email)L.push(`<li>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`);
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
     if(c.text)L.push(`<li class="ctx">${nlb(c.text)}</li>`);
-    // v261218.1 : deux contenus qui glissent dans le cartouche fixe : contact, puis horaires du jour (bloc de la page Infos)
+    // v261218.2 : cartouches qui glissent : contact, horaires du jour (bloc de la page Infos)… Pour en ajouter un : une ligne de plus dans C
     const ct=`<b class="cn">Contact</b><ul>${L.join('')}</ul>`;INFO_CTX={days:st.days};
-    const hb=infoBlocks(info).find(b=>b&&b.t==='hours')||{t:'hours'},hh=infoBlockHTML(hb);
-    if(!hh)return `<section class="contact">${ct}</section>`;
-    const chv=(d,n,l)=>`<button type="button" class="cxb cx${n}" data-cx="${n}" aria-label="${l}"><svg viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></button>`;
-    return `<section class="contact cxs${st.cx?' cx-on':''}"><div class="cxt"><div class="cxp"${st.cx?' inert':''}>${ct}</div><div class="cxp cxh"${st.cx?'':' inert'}>${hh}</div></div>${chv('M2 3 10 50 2 97',1,'Voir les horaires du jour')}${chv('M10 3 2 50 10 97',0,'Voir le contact')}</section>`}
-  // page affichée du cartouche : suit le glissement du doigt ou le chevron
-  function cxSync(T){const s=T.parentElement,n=T.scrollLeft>T.clientWidth/2?1:0;if(!!st.cx===!!n&&s.classList.contains('cx-on')===!!n)return;st.cx=n;s.classList.toggle('cx-on',!!n);[...T.children].forEach((p,i)=>{p.inert=i!==n})}
-  function cxInit(){const T=root.querySelector('.contact .cxt');if(!T)return;if(st.cx)T.scrollLeft=T.clientWidth;T.addEventListener('scroll',()=>cxSync(T),{passive:true})}
-  const cxGo=(T,n)=>T.scrollTo({left:n?T.clientWidth:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  // glissement commencé sur le chevron : le contenu suit aussi le doigt
-  {let g=null;root.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('.cxb');g=b&&e.touches.length===1?{T:b.parentElement.querySelector('.cxt'),x:e.touches[0].clientX,d:0}:null;if(g)g.s=g.T.scrollLeft},{passive:true});
-    root.addEventListener('touchmove',e=>{if(!g)return;g.d=e.touches[0].clientX-g.x;if(Math.abs(g.d)>6){g.T.style.scrollSnapType='none';g.T.scrollLeft=g.s-g.d}},{passive:true});
-    const end=()=>{if(!g)return;const {T,s,d}=g,w=T.clientWidth;g=null;if(Math.abs(d)<=6)return;const n=d<-30?1:d>30?0:s>w/2?1:0;cxGo(T,n);setTimeout(()=>{T.style.scrollSnapType=''},450)};
-    root.addEventListener('touchend',end,{passive:true});root.addEventListener('touchcancel',end,{passive:true})}
-  window.addEventListener('resize',()=>{const T=root.querySelector('.contact .cxt');if(T)T.scrollLeft=st.cx?T.clientWidth:0});
-  root.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;e.stopPropagation();const T=b.parentElement.querySelector('.cxt');cxGo(T,b.dataset.cx==='1')},true);
+    const hb=infoBlocks(info).find(b=>b&&b.t==='hours')||{t:'hours'};
+    const C=[{n:'Contact',h:ct},{n:'Horaires du jour',h:infoBlockHTML(hb),c:' cxh'}].filter(x=>x.h);
+    if(C.length<2)return `<section class="contact">${ct}</section>`;
+    const on=st.cx=Math.min(st.cx||0,C.length-1);
+    return `<div class="cxw"><div class="cxt">${C.map((x,i)=>`<div class="cxp"${i===on?'':' inert'}><section class="contact cxs${x.c||''}" aria-label="${esc(x.n)}"><div class="cxi">${x.h}</div><div class="cxr" hidden aria-hidden="true"><i></i></div></section></div>`).join('')}</div><div class="cxd">${C.map((x,i)=>`<button type="button" data-cx="${i}" class="${i===on?'on':''}" aria-label="${esc(x.n)}"${i===on?' aria-current="true"':''}><i></i></button>`).join('')}</div></div>`}
+  // cartouche affiché : suit le doigt ou le point touché
+  function cxSync(T){const n=Math.round(T.scrollLeft/(T.clientWidth||1));if(st.cx===n)return;st.cx=n;[...T.children].forEach((p,i)=>{p.inert=i!==n});T.parentElement.querySelectorAll('[data-cx]').forEach((b,i)=>{b.classList.toggle('on',i===n);if(i===n)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
+  // curseur de lecture à droite, seulement si le contenu dépasse
+  function cxBar(I){const R=I.nextElementSibling,k=I.scrollHeight-I.clientHeight;R.hidden=k<=2;if(R.hidden)return;const H=R.clientHeight,h=Math.max(22,H*I.clientHeight/I.scrollHeight),s=R.firstElementChild.style;s.height=h+'px';s.transform=`translateY(${Math.max(0,Math.min(1,I.scrollTop/k))*(H-h)}px)`}
+  // hauteur fixe : celle du plus grand cartouche, dépliables fermés
+  function cxSize(T){const O=[...T.querySelectorAll('details[open]')];O.forEach(d=>{d.open=false});T.style.height='';const h=Math.min(T.offsetHeight,Math.round(innerHeight*.44));O.forEach(d=>{d.open=true});T.style.height=h+'px';T.querySelectorAll('.cxi').forEach(cxBar)}
+  const cxSoft=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+  function cxInit(){const T=root.querySelector('.cxt');if(!T)return;cxSize(T);if(st.cx)T.scrollLeft=st.cx*T.clientWidth;
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(T.isConnected)cxSize(T)});
+    T.addEventListener('scroll',()=>cxSync(T),{passive:true});T.querySelectorAll('.cxi').forEach(I=>I.addEventListener('scroll',()=>cxBar(I),{passive:true}));
+    // dépliable : la hauteur ne change pas, le texte déplié remonte dans le cartouche
+    T.querySelectorAll('details').forEach(d=>{const I=d.closest('.cxi'),s=d.querySelector('summary');s.addEventListener('click',()=>setTimeout(()=>{cxBar(I);I.scrollTo({top:d.open?I.scrollTop+s.getBoundingClientRect().top-I.getBoundingClientRect().top-8:0,behavior:cxSoft()})},30))})}
+  window.addEventListener('resize',()=>{const T=root.querySelector('.cxt');if(T){const n=st.cx||0;cxSize(T);T.scrollLeft=n*T.clientWidth}});
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;e.stopPropagation();const T=b.closest('.cxw').querySelector('.cxt');T.scrollTo({left:+b.dataset.cx*T.clientWidth,behavior:cxSoft()})},true);
   // fenêtre « mentions légales, confidentialité et cookies » (même style que le calendrier en fenêtre)
   function ipHTML(open){
       const c=((st.settings||{}).info||{}).contact||{},tel=String(c.phone||'').trim(),ml=String(c.email||'').trim();
@@ -4793,7 +4801,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261218.1';
+const APP_VERSION='v261218.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
