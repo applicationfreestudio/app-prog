@@ -3076,9 +3076,9 @@ const ACTS_REG={};
 const OPEN_CARDS=new Set(),CLOSED_CARDS=new Set();
 let ONB_FORCE=false,DVH_FORCE=false;function resetVisitor(){OPEN_CARDS.clear();CLOSED_CARDS.clear();ONB_FORCE=true;DVH_FORCE=true}let INSC_ITEMS=new Set(),INSC_URL='',RESA_URL='',INAPP=false,UNFOLD_ALL=false,CARD_MODE='petite'; // cartes dépliées par le visiteur (clé : id|date)
 // v261218.3 : cartes regroupées à l'affichage : cartes qui se suivent le même jour, avec exactement le même bas de carte (3 au plus)
-// jamais regroupées : mise en évidence, complète, message important, fermeture, séjour / projet, autorisation parentale, places limitées, texte, photos ou lien propres à l'activité
+// jamais regroupées : mise en évidence, complète, message important, fermeture, séjour, projet sans date de fin, autorisation parentale, places limitées, texte, photos ou lien propres à l'activité
 function grpKey(a,opts){
-  if(!a||!a.id||opts.une||opts.nofold||opts.noAssets||a.highlight||a.pinned||a.full||a.closedDuring||a.alwaysOpen||a.autoUnfold||a.nightAct||String(a.important||'').trim()||String(a.about||'').trim()||(a.gallery||[]).length||extUrl(a.link)||isInfo(a)||spanOf(a)!=='day'||needsAuth(a))return '';
+  if(!a||!a.id||opts.une||opts.nofold||opts.noAssets||a.highlight||a.pinned||a.full||a.closedDuring||a.alwaysOpen||a.autoUnfold||a.nightAct||String(a.important||'').trim()||String(a.about||'').trim()||(a.gallery||[]).length||extUrl(a.link)||!['day','until'].includes(spanOf(a))||needsAuth(a))return '';
   const bk=a.booking&&a.booking.on;if(bk&&String(a.booking.places||'').trim())return '';
   const b=badgesHTML(a),br=(a.bring||[]).map(x=>String(x).trim().replace(/[.,;]+$/,'').toLowerCase()).filter(Boolean);
   return b||br.length?JSON.stringify([b,br]):''}
@@ -4827,7 +4827,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261218.3';
+const APP_VERSION='v261219.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
