@@ -3610,6 +3610,9 @@ function mountPublic(root,data,opts){
   }
   function withSeps(ks){
     let prev, h='', g=null;
+    // v261219.4 : séjours commencés un jour passé (masqué) mais encore en cours : affichés en tête jusqu'à leur dernier jour
+    const td=iso(new Date()),shown=new Set(ks);let going='';
+    Object.keys(st.days).sort().forEach(k=>{if(k<td&&!shown.has(k))split(st.days[k]).stays.forEach(a=>{if(a.endDate>=td)going+=stayHTML(a,k)})});
     const flush=()=>{if(g){h+=dayHTML(g.d,st.settings,Object.assign({},opts,g.end!==g.d.date?{until:g.end}:{}));g=null}};
     ks.forEach(k=>{
       const p=periodOf(k,st.settings&&st.settings.periods), id=p?p.name:'';
@@ -3618,11 +3621,12 @@ function mountPublic(root,data,opts){
       if(g&&!sp.stays.length&&sg&&sg===g.sig&&addDays(g.end,1)===k){g.end=k;return}
       flush();
       if(id!==prev){if(!(p&&p.type!=='vacances'))h+=`<div class="psep${p&&p.type==='vacances'?' vac':''}"><span>${esc(sepLabel(p))}</span></div>`;prev=id}
+      if(going){h+=going;going=''}
       sp.stays.forEach(a=>{h+=stayHTML(a,k)});
       if(!sp.skip)g={d:sp.d,sig:sg,end:k};
     });
     flush();
-    return h;
+    return h+going;
   }
   function pinnedHTML(shown,fixed){
     const today=iso(new Date()), items=[], vis=new Set(shown||[]);
@@ -4322,7 +4326,12 @@ function mountPublic(root,data,opts){
     pb.style.setProperty('--fvh',Math.round(bar.offsetHeight)+'px');wmTick()}
   // première journée affichée à partir d'aujourd'hui
   // section qui couvre aujourd'hui (même masquée par les filtres)
-  function fvTodayAny(){const t=iso(new Date());return dvSecs().find(x=>(x.dataset.until||x.id.slice(2))>=t)||null}
+  // v261219.4 : structure fermée aujourd'hui (ou journée absente) mais séjour en cours : c'est lui, la journée en évidence
+  function fvTodayAny(){const t=iso(new Date()),x=dvSecs().find(x=>(x.dataset.until||x.id.slice(2))>=t)||null;
+    if(!x||x.id.slice(2)>t||fvShutOf(x)){const s=[...root.querySelectorAll('.days>section.stay[data-d]')].find(y=>!y.id&&y.offsetParent&&y.dataset.d<=t&&(y.dataset.e||y.dataset.d)>=t);if(s)return s}
+    return x}
+  // fermeture sans aucune activité ce jour-là
+  function fvShutOf(x){return !!x&&x.classList.contains('fvoff')&&!x.classList.contains('hascl')}
   function fvTodaySec(){const t=iso(new Date());return dvSecs().find(x=>x.offsetParent&&!x.classList.contains('fvoff')&&(x.dataset.until||x.id.slice(2))>=t)||null}
   // journée courante : celle dont la dernière carte est encore entièrement visible sous le bandeau
   // v261212.1 : carte dépliée (ou toujours ouverte) : la journée reste nette tant que le bas de la carte est visible sous le bandeau
@@ -4338,15 +4347,15 @@ function mountPublic(root,data,opts){
     if(fvPin&&fvPin.isConnected&&fvPin.offsetParent)cur=fvPin;
     // aujourd'hui fermé : à l'arrivée (ou de retour à cette position), le bandeau montre la fermeture et la journée ouverte suivante reste nette ;
     // dès que l'on fait défiler, on passe à la journée ouverte suivante
-    let shut=null;{const td=fvTodayAny(),sc=td&&scrollerOf(td);if(fvCS&&td&&td.classList.contains('fvoff')&&td.offsetParent&&sc&&sc.scrollTop<=fvCS.top+2){shut=td;let e=td.nextElementSibling;while(e&&!(e.matches('section.day')&&e.offsetParent&&!e.classList.contains('fvoff')))e=e.nextElementSibling;if(e)cur=e}}
+    let shut=null;{const td=fvTodayAny(),sc=td&&scrollerOf(td);if(fvCS&&fvShutOf(td)&&td.offsetParent&&sc&&sc.scrollTop<=fvCS.top+2){shut=td;let e=td.nextElementSibling;while(e&&!(e.matches('section.day')&&e.offsetParent&&!e.classList.contains('fvoff')))e=e.nextElementSibling;if(e)cur=e}}
     const isSt=!!(cur&&!cur.id),k=cur?(isSt?cur.dataset.d:cur.id.slice(2)):null;let key=cur?(isSt?'s':'j')+k:null;
     root.querySelectorAll('.days>section.day').forEach(x=>x.classList.toggle('fcur',!!cur&&(x===cur||(!isSt&&x.classList.contains('stay')&&x.dataset.d>=k&&x.dataset.d<=(cur.dataset.until||k)))));
     if(shut){key='c'+shut.id;if(key!==fvKey){fvKey=key;fvCur=shut.id.slice(2);fvHead(shut);pbUpdate()}fvSync();return}
     if(key!==fvKey){fvKey=key;fvCur=k;fvHead(cur);pbUpdate()}else if(cur&&!root.querySelector('.pub-head .dvdate'))fvHead(cur);fvSync()}
   // position de référence « aujourd'hui fermé » : celle de l'arrivée ou du bouton « ce jour »
-  function fvShutMark(top){const td=fvTodayAny();fvCS=td&&td.classList.contains('fvoff')?{top}:null}
+  function fvShutMark(top){const td=fvTodayAny();fvCS=fvShutOf(td)?{top}:null}
   // état des boutons : grisé (inutilisable), normal, sélectionné
-  function fvSync(){const bar=root.querySelector('.days>.fvbar');if(!bar)return;const ts=fvTodayAny(),atT=!ts||(fvCur&&ts.id==='j-'+fvCur);
+  function fvSync(){const bar=root.querySelector('.days>.fvbar');if(!bar)return;const ts=fvTodayAny(),atT=!ts||(ts.id?fvCur&&ts.id==='j-'+fvCur:fvKey==='s'+ts.dataset.d);
     const b=n=>bar.querySelector(`[data-fv="${n}"]`);
     b('today').classList.toggle('dim',atT);b('today').classList.toggle('on',!atT);
     b('une').classList.toggle('on',fvF.une&&!fvF.star&&!unDis.size);
@@ -4803,7 +4812,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261219.3';
+const APP_VERSION='v261219.4';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
