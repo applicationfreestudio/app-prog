@@ -3179,7 +3179,7 @@ const tt=v=>{v=v%(24*60);return String(Math.floor(v/60)).padStart(2,'0')+':'+Str
 function slotRanges(day){
   return perSort((day.slots||[]).filter(s=>s.start||s.end)).map(s=>{
     let a=tm(s.start),b=tm(s.end);
-    (s.acts||[]).forEach(x=>{const t=x.timing||{};if(t.mode!=='none'&&spanOf(x)==='day'){const e=tm(t.end);if(e!=null&&(b==null||e>b))b=e}});
+    (s.acts||[]).forEach(x=>{const t=x.timing||{};if(!x.transport&&t.mode!=='none'&&spanOf(x)==='day'){const e=tm(t.end);if(e!=null&&(b==null||e>b))b=e}});
     return [a==null?'':tt(a),b==null?'':tt(b),s];
   });
 }
@@ -3187,9 +3187,10 @@ function dayRanges(day){
   if(day.closed)return [];
   const r=[];
   // les cartes hors période horaire ne comptent pas dans les heures d'ouverture
+  // v261219.5 : les cartes avec transport (sorties) non plus : leur départ et leur retour ne changent pas les horaires de l'accueil
   (day.slots||[]).forEach(s=>{if(s.free)return;
     let a=tm(s.start),b=tm(s.end);
-    (s.acts||[]).forEach(x=>{const t=x.timing||{};if(t.mode!=='none'&&spanOf(x)==='day'){const e=tm(t.end),st=tm(t.start);if(e!=null&&(b==null||e>b))b=e;if(st!=null&&a==null)a=st}});
+    (s.acts||[]).forEach(x=>{const t=x.timing||{};if(!x.transport&&t.mode!=='none'&&spanOf(x)==='day'){const e=tm(t.end),st=tm(t.start);if(e!=null&&(b==null||e>b))b=e;if(st!=null&&a==null)a=st}});
     if(a!=null||b!=null)r.push([a,b]);
   });
   r.sort((x,y)=>(x[0]??0)-(y[0]??0));
@@ -4812,7 +4813,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261219.4';
+const APP_VERSION='v261219.5';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
