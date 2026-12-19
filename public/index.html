@@ -3339,8 +3339,10 @@ function mountPublic(root,data,opts){
     if(/Android/i.test(ua))return 'geo:0,0?q='+q;
     return 'https://www.google.com/maps/search/?api=1&query='+q}
   function contactHTML(info){const c=info.contact||{},L=[];
+    // v261219.3 : nom de la structure au-dessus de l'adresse, même style (sauf si l'adresse commence déjà par lui)
+    const nm=String(c.name||info.name||'').trim(),nmL=nm&&!String(c.address||'').trim().toLowerCase().startsWith(nm.toLowerCase())?esc(nm)+'<br>':'';
     const ic=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    if(c.address)L.push(`<li>${ic('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>')}<a class="adr" href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener noreferrer">${nlb(c.address)}</a></li>`);
+    if(c.address)L.push(`<li>${ic('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>')}<a class="adr" href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener noreferrer">${nmL}${nlb(c.address)}</a></li>`);
     if(c.phone)L.push(`<li>${ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}<a href="tel:${esc(String(c.phone).replace(/[^+\d]/g,''))}">${esc(fmtTel(c.phone))}</a></li>`);
     if(c.email)L.push(`<li>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`);
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
@@ -4801,7 +4803,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261219.2';
+const APP_VERSION='v261219.3';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
