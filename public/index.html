@@ -1523,12 +1523,6 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .cxr{position:absolute;top:10px;bottom:10px;right:6px;width:4px;border-radius:4px;background:rgba(20,19,23,.1);pointer-events:none}.cxr[hidden]{display:none}.cxr>i{position:absolute;left:0;right:0;top:0;border-radius:4px;background:var(--caln,#C13584)}
 .cxd{display:flex;justify-content:center;margin:2px 0 -4px}.ishome .cxd>button{box-sizing:border-box;width:26px;height:22px;padding:0;margin:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cxd i{width:8px;height:8px;border-radius:50%;background:rgba(20,19,23,.22);transition:background .2s,transform .2s}.cxd .on i{background:var(--caln,#C13584);transform:scale(1.2)}
-/* v261220.1 : carte repliée avec un lien : le bandeau du lien reste visible en bas de carte */
-.card.fold.haslk>.card-info.card-info{display:block!important;padding:0!important;margin:0!important;min-width:0}.card.fold.haslk>.card-info::before{display:none!important}
-.card.fold.haslk>.card-info>:not(.ext2){display:none!important}.card.fold.haslk>.card-info>.ext2{margin:0!important}
-.card.fold.haslk:not(.demi){flex-wrap:wrap;height:auto!important}.card.fold.haslk:not(.demi)>.card-head{flex:1 0 100%!important;box-sizing:border-box;height:36px;display:flex!important;align-items:center}
-.card.fold.haslk:not(.demi)>.card-info{flex:0 0 calc(100% + 36px);width:calc(100% + 36px);margin-left:-36px!important}.card.fold.haslk:not(.demi)>.card-img{bottom:25px!important}
-.card.fold.haslk:not(.demi)>.fold-ar{top:4px!important;bottom:auto!important;transform:none!important}
 .pub .dnote:not(.cnote).dnote.dnote,.pub.rel .dnote:not(.cnote).dnote.dnote,.pub .acts>.dnote:not(.cnote).dnote.dnote,.pub .cpre .dnote:not(.cnote).dnote.dnote,.pub .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.pub.rel .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.zwrap .dnote:not(.cnote).dnote.dnote,.zwrap .cpre .dnote:not(.cnote).dnote.dnote{border:0!important;box-shadow:none!important;background:var(--caln,#700000)!important;color:#fff!important;font-size:12px!important;font-weight:400!important;letter-spacing:.02em!important;padding:0 14px!important;border-radius:14px!important}
 .pub .acts>.dnote:not(.cnote)::after,.pub .cpre .dnote:not(.cnote)::after{display:none!important}
 /* v261210.1 : cartouche « établissement fermé » d'une carte en couleur pleine (thème de fermeture), texte blanc — aussi en vue agrandie */
@@ -3129,7 +3123,7 @@ function cardHTML(a,opts){
   const cnote=a.closedDuring&&LBL.closed?`<div class="dnote cnote">${DN_WARN}<span>${esc(String(LBL.closed).trim())}</span></div>`:'';
   // cartouches au-dessus de la carte, regroupés ; le dernier partage la ligne de « complet » (qui reste entier)
   const nts=[inote,cnote].filter(Boolean),cpre=(nts.length||ctop)?`<div class="cpre">${ctop&&nts.length?nts.slice(0,-1).join('')+`<div class="crow">${nts[nts.length-1]}${ctop}</div>`:nts.join('')+ctop}</div>`:'';
-  return `${cpre}<article data-aid="${esc(a.id||'')}" data-fk="${esc(fk)}"${a.autoUnfold?' data-au="1"':''} class="card${a.full?' isfull':''}${a.alwaysOpen?' aopen':''}${fold?' fold':''}${CARD_MODE==='demi'?' demi':''}${opts.une?' une':''}${a.morning?' morning':''}${info2?'':' noinfo'}${extU?' haslk':''}${a.full?' hasrib':''}${a.highlight?' hl':''}${a.booking&&a.booking.on?' resa':''}${a.desc?' hasdesc':''}" style="--ac:${v.c1};--hlx:${a.full?mx('#E0262F',.22):mx(v.c1,.2)}">${a.full?`<span class="rib-w" aria-label="${esc(LBL.full)}"><span class="rib">${esc(LBL.full).toUpperCase()}</span></span>`:''}${(()=>{const g=[];return g.length?`<span class="rib-w r" aria-label="${esc(g.join(', '))}"><span class="rib blue${g.join(' · ').length>12?' long':''}">${esc(g.join(' · ')).toUpperCase()}</span></span>`:''})()}
+  return `${cpre}<article data-aid="${esc(a.id||'')}" data-fk="${esc(fk)}"${a.autoUnfold?' data-au="1"':''} class="card${a.full?' isfull':''}${a.alwaysOpen?' aopen':''}${fold?' fold':''}${CARD_MODE==='demi'?' demi':''}${opts.une?' une':''}${a.morning?' morning':''}${info2?'':' noinfo'}${a.full?' hasrib':''}${a.highlight?' hl':''}${a.booking&&a.booking.on?' resa':''}${a.desc?' hasdesc':''}" style="--ac:${v.c1};--hlx:${a.full?mx('#E0262F',.22):mx(v.c1,.2)}">${a.full?`<span class="rib-w" aria-label="${esc(LBL.full)}"><span class="rib">${esc(LBL.full).toUpperCase()}</span></span>`:''}${(()=>{const g=[];return g.length?`<span class="rib-w r" aria-label="${esc(g.join(', '))}"><span class="rib blue${g.join(' · ').length>12?' long':''}">${esc(g.join(' · ')).toUpperCase()}</span></span>`:''})()}
     <button class="fold-ar" type="button" aria-label="${fold?'Déplier':'Replier'} la carte" aria-expanded="${!fold}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="card-img">${actImage(a,opts)}</div>
     <div class="card-head">
@@ -3694,11 +3688,11 @@ function mountPublic(root,data,opts){
   // le titre replié n'est jamais plus grand que le même titre déplié
   function fitTitles(sc){(sc?[sc]:[...root.querySelectorAll('.card')]).forEach(c=>{const h=c.querySelector('h3');if(!h)return;
     if(!c.classList.contains('fold')||c.classList.contains('demi')){fitH(h);return}
-    c.classList.remove('fold');const u=fitH(h);c.classList.add('fold');fitH(h,Math.min(u,Math.round((c.classList.contains('haslk')?36:c.offsetHeight)*.4*2)/2||u))})}
+    c.classList.remove('fold');const u=fitH(h);c.classList.add('fold');fitH(h,Math.min(u,Math.round(c.offsetHeight*.4*2)/2||u))})}
   // une carte qui n'a rien d'autre qu'un titre et une image ne se déplie pas
   function markFoldable(){root.querySelectorAll('.card:not(.zoomed):not(.aopen)').forEach(c=>{const hd=c.querySelector('.card-head');
     const has=e=>!!(e.textContent.trim()||e.querySelector('img,svg'));
-    const dm=c.classList.contains('demi'),more=[...c.children].some(e=>!e.matches('.card-img,.card-head,.fold-ar,.rib-w:not(.r)')&&(e.matches('.card-info')?[...e.children].some(x=>!x.matches('.ext2')&&has(x)):has(e)))||(hd&&[...hd.children].some(e=>!e.matches(dm?'h3,.tag-morning,.tag-night,.desc,.when,.pj-from,.sj-when,.pdate':'h3,.tag-morning,.tag-night')&&has(e)));
+    const dm=c.classList.contains('demi'),more=[...c.children].some(e=>!e.matches('.card-img,.card-head,.fold-ar,.rib-w:not(.r)')&&has(e))||(hd&&[...hd.children].some(e=>!e.matches(dm?'h3,.tag-morning,.tag-night,.desc,.when,.pj-from,.sj-when,.pdate':'h3,.tag-morning,.tag-night')&&has(e)));
     c.classList.toggle('nofold',!more);if(!more)c.classList.add('fold')})}
   // demi-carte : sous-titre réduit pour tenir sur le moins de lignes possible
   function fitDesc(c){const d=c.querySelector('.card-head>.desc');if(!d)return;d.style.fontSize='';if(!(c.classList.contains('fold')&&c.classList.contains('demi')))return;
@@ -3825,7 +3819,7 @@ function mountPublic(root,data,opts){
   function toggleFold(c){if(c._anim||c.classList.contains('nofold')||c.classList.contains('aopen'))return;{const sd=c.closest('.days>section.day');if(sd&&sd.classList.contains('fcur'))fvPin=sd}const op=c.classList.contains('fold');
         const k=c.dataset.fk;if(k){if(op){OPEN_CARDS.add(k);CLOSED_CARDS.delete(k)}else{OPEN_CARDS.delete(k);CLOSED_CARDS.add(k)}}
         const b=c.querySelector('.fold-ar');if(b){b.setAttribute('aria-expanded',op);b.setAttribute('aria-label',(op?'Replier':'Déplier')+' la carte')}
-        const ez='cubic-bezier(.25,.8,.25,1)',D=340,parts=()=>[...c.querySelectorAll(':scope>:not(.card-img):not(.card-head):not(.fold-ar):not(.rib-w)'+(c.classList.contains('haslk')?':not(.card-info), :scope>.card-info>:not(.ext2)':'')+', .card-head>:not(h3)')];
+        const ez='cubic-bezier(.25,.8,.25,1)',D=340,parts=()=>[...c.querySelectorAll(':scope>:not(.card-img):not(.card-head):not(.fold-ar):not(.rib-w), .card-head>:not(h3)')];
         // FLIP : le titre et l'image glissent de leur ancienne place vers la nouvelle pendant que la carte change de hauteur
         const swap=()=>{const els=[c.querySelector('h3'),c.querySelector('.card-img')].filter(Boolean),r0=els.map(e=>e.getBoundingClientRect()),h0=c.offsetHeight;
           c.classList.toggle('fold',!op);fitCard(c);if(op)fitStay();const h1=c.offsetHeight,r1=els.map(e=>e.getBoundingClientRect());
@@ -4819,7 +4813,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261220.1';
+const APP_VERSION='v261220.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
