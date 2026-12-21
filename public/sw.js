@@ -56,6 +56,8 @@ self.addEventListener('notificationclick', e => {
   const u0 = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin);
   if (lid) u0.searchParams.set('ntl', lid);
   const url = u0.href;
+  // v261221.18 : lien vers l'Espace famille (site extérieur) : ouvert à part, l'appli reste où elle est
+  if (u0.pathname === '/famille') { e.waitUntil(self.clients.openWindow(u0.href)); return; }
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) {

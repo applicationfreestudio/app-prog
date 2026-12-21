@@ -4379,7 +4379,7 @@ function mountPublic(root,data,opts){
   // v261221.12 : historique public des notifications, bandeau jaune sous les boutons (même hauteur), ouvert avec la cloche
   let ntOpen=false,ntHist=null,ntHistT=0;
   function ntStripHTML(){const L=ntHist;
-    const it=L===null?'<span class="fvnt-e">chargement…</span>':!L.length?'<span class="fvnt-e">Aucune notification pour l\'instant.</span>':L.map(l=>{const d=new Date(l.at),dt=DAYS_S[(d.getDay()+6)%7]+' '+d.getDate()+' '+MONTHS_S[d.getMonth()];return `<${l.url&&l.url!=='/'?`a href="${esc(l.url)}"`:'div'} class="fvnt-i"><small>${esc(dt)}</small><b>${esc(l.title)}</b>${l.body?`<span>${esc(l.body)}</span>`:''}</${l.url&&l.url!=='/'?'a':'div'}>`}).join('');
+    const it=L===null?'<span class="fvnt-e">chargement…</span>':!L.length?'<span class="fvnt-e">Aucune notification pour l\'instant.</span>':L.map(l=>{const d=new Date(l.at),dt=DAYS_S[(d.getDay()+6)%7]+' '+d.getDate()+' '+MONTHS_S[d.getMonth()];return `<${l.url&&l.url!=='/'?`a href="${esc(l.url)}"${/^\/famille/.test(l.url)?' target="_blank" rel="noopener"':''}`:'div'} class="fvnt-i"><small>${esc(dt)}</small><b>${esc(l.title)}</b>${l.body?`<span>${esc(l.body)}</span>`:''}</${l.url&&l.url!=='/'?'a':'div'}>`}).join('');
     return `<div class="fvnt" role="region" aria-label="Historique des notifications">${it}</div>`}
   async function ntFetch(){if(ntHist&&Date.now()-ntHistT<60000)return;try{const r=await fetch('/api/push/hist',{cache:'no-store'});const j=await r.json();ntHist=Array.isArray(j.logs)?j.logs:[];ntHistT=Date.now()}catch(e){if(!ntHist)ntHist=[]}ntLid()}
   async function ntLoad(){await ntFetch();ntPaintStrip();if(ntOpen)ntSeen()}
@@ -4911,7 +4911,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.17';
+const APP_VERSION='v261221.18';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -5049,7 +5049,7 @@ function renderCrHome(main){
   main.innerHTML=`<div class="crhome">${T.map(([k,l,c,ic])=>`<button class="crh ${c}" data-tab="${k}"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
 }
 // ---------- Notifications ----------
-function ntUrl(f){return f.target==='prog'?'/?n=1#defile':f.target==='day'&&/^\d{4}-\d\d-\d\d$/.test(f.date||'')?'/?n=1#jour='+f.date:'/'}
+function ntUrl(f){return f.target==='fam'?'/famille':f.target==='prog'?'/?n=1#defile':f.target==='day'&&/^\d{4}-\d\d-\d\d$/.test(f.date||'')?'/?n=1#jour='+f.date:'/'}
 async function renderNotif(main){
   const P=window.EJ_PUSH,ALL=P.list(settings().info),TT=ALL.filter(t=>!t[2].soon);
   if(!window.EJ_CF||!window.EJ_CF.api){main.innerHTML='<div class="note">Les notifications demandent la version en ligne.</div>';return}
@@ -5066,7 +5066,7 @@ async function renderNotif(main){
   <div class="panel ntp">
     <label class="fld"><span>Titre</span><input class="in" id="ntti" maxlength="80" value="${esc(f.title)}" placeholder="ex. Programme des vacances en ligne"></label>
     <label class="fld"><span>Message</span><textarea class="in" id="ntbo" maxlength="240" style="min-height:70px" placeholder="ex. Les activités du 21 au 31 décembre sont dispo, inscris-toi vite !">${esc(f.body)}</textarea></label>
-    <div class="fld"><span>Ouvre au toucher</span><div class="row" style="gap:8px;flex-wrap:wrap"><select class="in" id="ntta" style="flex:1;min-width:180px">${[['home',"la page d'accueil"],['prog','le programme'],['day','le programme à une date']].map(([k,l])=>`<option value="${k}"${f.target===k?' selected':''}>${l}</option>`).join('')}</select>${f.target==='day'?`<button type="button" class="btn" id="ntda">${f.date?esc(new Date(f.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric'})):'choisir la date'}</button>`:''}</div></div>
+    <div class="fld"><span>Ouvre au toucher</span><div class="row" style="gap:8px;flex-wrap:wrap"><select class="in" id="ntta" style="flex:1;min-width:180px">${[['home',"la page d'accueil"],['prog','le programme'],['day','le programme à une date'],['fam',"l'Espace famille"]].map(([k,l])=>`<option value="${k}"${f.target===k?' selected':''}>${l}</option>`).join('')}</select>${f.target==='day'?`<button type="button" class="btn" id="ntda">${f.date?esc(new Date(f.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric'})):'choisir la date'}</button>`:''}</div></div>
     <div class="fld"><span>Destinataires</span><div class="nt-chips"><button type="button" class="nt-chip${f.all?' on':''}" data-nta>${f.all?'✓ ':''}tous (${d.subs.length})</button>${TT.map(([k,l])=>`<button type="button" class="nt-chip${!f.all&&f.topics.includes(k)?' on':''}" data-ntk="${k}">${!f.all&&f.topics.includes(k)?'✓ ':''}${esc(l)} (${cnt(k)})</button>`).join('')}</div></div>
     <p class="hint" id="ntn">${n()} appareil${n()>1?'s':''} recevr${n()>1?'ont':'a'} ce message.</p>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn" id="nttest">m'envoyer un test</button><button class="btn pri" id="ntgo" style="flex:1">envoyer maintenant</button></div>
@@ -5094,7 +5094,7 @@ async function renderNotif(main){
       toast(`Envoyé : ${ok} reçu${ok>1?'s':''} sur ${tot} ✓`);UI.nt=null}catch(e){toast('Envoi interrompu : '+e.message,true)}
     renderNotif(main)};
 }
-function ntWhere(u){const m=/#jour=(\d{4}-\d\d-\d\d)/.exec(u||'');return m?'le programme · '+new Date(m[1]+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):/#defile/.test(u||'')?'le programme':"la page d'accueil"}
+function ntWhere(u){if(/^\/famille/.test(u||''))return "l'Espace famille";const m=/#jour=(\d{4}-\d\d-\d\d)/.exec(u||'');return m?'le programme · '+new Date(m[1]+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):/#defile/.test(u||'')?'le programme':"la page d'accueil"}
 async function renderNotifLog(main,more){
   if(!window.EJ_CF||!window.EJ_CF.api){main.innerHTML='<div class="note">Le journal demande la version en ligne.</div>';return}
   if(!more){UI.ntLog=[];main.innerHTML='<div class="loading">Chargement du journal…</div>'}

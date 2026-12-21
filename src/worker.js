@@ -48,6 +48,16 @@ export default {
       const hd = new Headers(res.headers); hd.set('content-type', 'text/html; charset=utf-8'); hd.set('cache-control', 'public, max-age=0, must-revalidate');
       return new Response(res.body, { status: 200, headers: hd });
     }
+    // v261221.18 : /famille → l'Espace famille (adresse réglée dans le créateur, sinon celle par défaut) ; utilisé par les notifications
+    if (url.pathname.replace(/\/+$/, '') === '/famille') {
+      let to = 'https://espacefamille.aiga.fr/index.html?dossier=11696191';
+      try {
+        const r = await env.DB.prepare("SELECT data FROM docs WHERE path = 'config/settings'").first();
+        const info = ((r ? JSON.parse(r.data) : {}) || {}).info || {};
+        if (info.resaUrl != null) { const v = String(info.resaUrl).trim(); to = !v ? '/' : /^https?:\/\//i.test(v) ? v : 'https://' + v; }
+      } catch (e) {}
+      return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store' } });
+    }
     // adresse parlante : /espacejeunesdeselles (et ses variantes : majuscules, accents, tirets, « sur-cher ») → accueil de l'appli
     const slug = decodeURIComponent(url.pathname).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
     if (/^espacesjeunes|^espacejeunes|^espacejeune/.test(slug) && /selles?(surcher)?$/.test(slug)) {
