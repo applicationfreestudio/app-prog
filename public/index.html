@@ -1523,6 +1523,20 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .cxr{position:absolute;top:10px;bottom:10px;right:6px;width:4px;border-radius:4px;background:rgba(20,19,23,.1);pointer-events:none}.cxr[hidden]{display:none}.cxr>i{position:absolute;left:0;right:0;top:0;border-radius:4px;background:var(--caln,#C13584)}
 .cxd{display:flex;justify-content:center;margin:2px 0 -4px}.ishome .cxd>button{box-sizing:border-box;width:26px;height:22px;padding:0;margin:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cxd i{width:8px;height:8px;border-radius:50%;background:rgba(20,19,23,.22);transition:background .2s,transform .2s}.cxd .on i{background:var(--caln,#C13584);transform:scale(1.2)}
+.contact .cnm{font-weight:inherit}.contact .ad1{display:none}
+/* v261221.1 : petits écrans (hauteur jusqu'à 780 px) : plus de place pour les boutons du menu d'accueil
+   contact sans intitulé, nom de la structure en gras ; points et logos rapprochés ; logos un peu plus bas ; icônes et écarts des boutons adaptés à leur hauteur (rien ne déborde) */
+@media (max-height:780px){
+.ishome .contact .cn.cnt{display:none!important}
+.ishome .contact .cnm{font-weight:700;color:#141317}
+.ishome .cxd{margin:0 0 -2px!important}.ishome .cxd>button{height:16px!important}
+.ishome .pub-foot .partners-box{margin-top:9px!important}
+.ishome .contact .ad2{display:none}.ishome .contact .ad1{display:inline}.ishome .contact .adl{display:block;white-space:nowrap}
+.ishome .partners img{height:clamp(38px,7vh,46px)!important}
+.ishome .hgrid .ht.on{container-type:size}
+.ishome .hgrid .ht.on:not(.hfam){gap:min(clamp(4px,1.2vh,10px),7cqh)!important}
+.ishome .hgrid .ht.on:not(.hfam) .kic,.ishome .hgrid .ht.on:not(.hfam)>svg{width:min(clamp(24px,5.5vh,44px),36cqh)!important;height:min(clamp(24px,5.5vh,44px),36cqh)!important}
+}
 .pub .dnote:not(.cnote).dnote.dnote,.pub.rel .dnote:not(.cnote).dnote.dnote,.pub .acts>.dnote:not(.cnote).dnote.dnote,.pub .cpre .dnote:not(.cnote).dnote.dnote,.pub .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.pub.rel .cpre:has(+.card.hl) .dnote:not(.cnote).dnote.dnote,.zwrap .dnote:not(.cnote).dnote.dnote,.zwrap .cpre .dnote:not(.cnote).dnote.dnote{border:0!important;box-shadow:none!important;background:var(--caln,#700000)!important;color:#fff!important;font-size:12px!important;font-weight:400!important;letter-spacing:.02em!important;padding:0 14px!important;border-radius:14px!important}
 .pub .acts>.dnote:not(.cnote)::after,.pub .cpre .dnote:not(.cnote)::after{display:none!important}
 /* v261210.1 : cartouche « établissement fermé » d'une carte en couleur pleine (thème de fermeture), texte blanc — aussi en vue agrandie */
@@ -3341,15 +3355,15 @@ function mountPublic(root,data,opts){
     return 'https://www.google.com/maps/search/?api=1&query='+q}
   function contactHTML(info){const c=info.contact||{},L=[];
     // v261219.3 : nom de la structure au-dessus de l'adresse, même style (sauf si l'adresse commence déjà par lui)
-    const nm=String(c.name||info.name||'').trim(),nmL=nm&&!String(c.address||'').trim().toLowerCase().startsWith(nm.toLowerCase())?esc(nm)+'<br>':'';
+    const nm=String(c.name||info.name||'').trim(),nmL=nm&&!String(c.address||'').trim().toLowerCase().startsWith(nm.toLowerCase())?`<b class="cnm">${esc(nm)}</b><br>`:'';
     const ic=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    if(c.address)L.push(`<li>${ic('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>')}<a class="adr" href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener noreferrer">${nmL}${nlb(c.address)}</a></li>`);
+    if(c.address)L.push(`<li>${ic('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>')}<a class="adr" href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener noreferrer">${nmL}<span class="adl">${String(c.address).trim().split(/\s*\n\s*/).filter(Boolean).map(esc).join('<span class="ad2"><br></span><span class="ad1">, </span>')}</span></a></li>`);
     if(c.phone)L.push(`<li>${ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}<a href="tel:${esc(String(c.phone).replace(/[^+\d]/g,''))}">${esc(fmtTel(c.phone))}</a></li>`);
     if(c.email)L.push(`<li>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`);
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
     if(c.text)L.push(`<li class="ctx">${nlb(c.text)}</li>`);
     // v261218.2 : cartouches qui glissent : contact, horaires du jour (bloc de la page Infos)… Pour en ajouter un : une ligne de plus dans C
-    const ct=`<b class="cn">Contact</b><ul>${L.join('')}</ul>`;INFO_CTX={days:st.days};
+    const ct=`<b class="cn cnt">Contact</b><ul>${L.join('')}</ul>`;INFO_CTX={days:st.days};
     const hb=infoBlocks(info).find(b=>b&&b.t==='hours')||{t:'hours'};
     const C=[{n:'Contact',h:ct},{n:'Horaires du jour',h:infoBlockHTML(hb),c:' cxh'}].filter(x=>x.h);
     if(C.length<2)return `<section class="contact">${ct}</section>`;
@@ -3362,12 +3376,14 @@ function mountPublic(root,data,opts){
   // hauteur fixe : celle du plus grand cartouche, dépliables fermés
   function cxSize(T){const O=[...T.querySelectorAll('details[open]')];O.forEach(d=>{d.open=false});T.style.height='';const h=Math.min(T.offsetHeight,Math.round(innerHeight*.44));O.forEach(d=>{d.open=true});T.style.height=h+'px';T.querySelectorAll('.cxi').forEach(cxBar)}
   const cxSoft=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
-  function cxInit(){const T=root.querySelector('.cxt');if(!T)return;cxSize(T);if(st.cx)T.scrollLeft=st.cx*T.clientWidth;
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(T.isConnected)cxSize(T)});
+  // petits écrans : l'adresse tient sur une ligne (police réduite si besoin, 11 px minimum)
+  function adFit(){root.querySelectorAll('.ishome .contact .adl').forEach(s=>{s.style.fontSize='';if(getComputedStyle(s).whiteSpace!=='nowrap')return;const w=s.parentElement.clientWidth;let f=parseFloat(getComputedStyle(s).fontSize);while(s.scrollWidth>w+.5&&f>11){f-=.25;s.style.fontSize=f+'px'}})}
+  function cxInit(){const T=root.querySelector('.cxt');if(!T)return;adFit();cxSize(T);if(st.cx)T.scrollLeft=st.cx*T.clientWidth;
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(T.isConnected){adFit();cxSize(T)}});
     T.addEventListener('scroll',()=>cxSync(T),{passive:true});T.querySelectorAll('.cxi').forEach(I=>I.addEventListener('scroll',()=>cxBar(I),{passive:true}));
     // dépliable : la hauteur ne change pas, le texte déplié remonte dans le cartouche
     T.querySelectorAll('details').forEach(d=>{const I=d.closest('.cxi'),s=d.querySelector('summary');s.addEventListener('click',()=>setTimeout(()=>{cxBar(I);I.scrollTo({top:d.open?I.scrollTop+s.getBoundingClientRect().top-I.getBoundingClientRect().top-8:0,behavior:cxSoft()})},30))})}
-  window.addEventListener('resize',()=>{const T=root.querySelector('.cxt');if(T){const n=st.cx||0;cxSize(T);T.scrollLeft=n*T.clientWidth}});
+  window.addEventListener('resize',()=>{const T=root.querySelector('.cxt');if(T){const n=st.cx||0;adFit();cxSize(T);T.scrollLeft=n*T.clientWidth}});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;e.stopPropagation();const T=b.closest('.cxw').querySelector('.cxt');T.scrollTo({left:+b.dataset.cx*T.clientWidth,behavior:cxSoft()})},true);
   // fenêtre « mentions légales, confidentialité et cookies » (même style que le calendrier en fenêtre)
   function ipHTML(open){
@@ -4813,7 +4829,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261220.2';
+const APP_VERSION='v261221.1';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
