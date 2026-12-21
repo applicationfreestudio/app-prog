@@ -1259,8 +1259,11 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .fvnt-i b{grid-row:1;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fvnt-i span{grid-column:1/-1;grid-row:2;font-size:12.5px;line-height:1.25;color:#5b5240;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fvnt-i[href] b{text-decoration:underline;text-decoration-color:#C9AE4C;text-underline-offset:2px}
+.fvnt-i>b,.fvnt-i>span{display:block;height:var(--plh);line-height:var(--plh);overflow:hidden;white-space:normal!important;text-overflow:clip!important}.fvnt-i>b{--plh:18px}.fvnt-i>span{--plh:16px}.fvnt-i .pr{display:block;font-style:normal;will-change:transform}
 .fvnt-e{align-self:center;font:500 13px var(--pf);color:#7a6a3c}
-.hgrid [data-go="prog"]{position:relative}.ntdot{position:absolute;top:9px;right:9px;width:14px;height:14px;border-radius:50%;background:#FFF3B8;border:2px solid #E3C24A;box-shadow:0 1px 3px rgba(20,19,23,.25);pointer-events:none;z-index:2} /* v261221.13 : puce « nouvelle notification » (couleur du bandeau) */
+.hgrid [data-go="prog"]{position:relative}.ntdot{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:#FFF3B8;border:2px solid #E3C24A;color:#6b5a1e;display:grid;place-items:center;box-shadow:none;pointer-events:none;z-index:2;box-sizing:border-box} /* v261221.14 : petite cloche entourée de jaune, en haut à droite du bouton */
+.ishome .hgrid .ht>.ntdot{position:absolute!important;left:auto!important;top:8px!important;right:8px!important;transform:none!important;width:28px!important;height:28px!important;margin:0!important;padding:0!important;border-radius:50%!important;background:#F2C230!important;border:0!important;box-shadow:none!important;filter:none!important;display:grid!important;place-items:center!important}
+.ishome .hgrid .ht>.ntdot svg{width:17px!important;height:17px!important;margin:0!important;color:#fff!important;stroke:#fff!important;fill:none!important;background:none!important;-webkit-mask:none!important;mask:none!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))!important}
 .ntj-pub{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;cursor:pointer}.ntj-pub input{width:18px;height:18px;accent-color:#141317}
 .fvb.scol,.fvb.vac{padding:0 10px;gap:5px}
 .fvbar.fvic .fvb:is(.scol,.vac)>span{display:none}.fvbar.fvic .fvb:is(.scol,.vac){width:38px;padding:0!important}
@@ -4379,8 +4382,13 @@ function mountPublic(root,data,opts){
   // arrivée sur le programme : bandeau ouvert d'office s'il y a du nouveau
   async function ntAuto(){await ntFetch();if(st.view!=='prog')return;if(ntUnseen()){ntOpen=true;ntPaintStrip();ntSeen()}}
   // accueil : puce sur le bouton du programme tant qu'il y a du nouveau
-  async function ntHome(){await ntFetch();if(st.view!=='home')return;const b=root.querySelector('.hgrid [data-go="prog"]');if(!b)return;const on=ntUnseen();let d=b.querySelector('.ntdot');if(on&&!d){d=document.createElement('span');d.className='ntdot';d.setAttribute('aria-label','nouvelle notification');b.appendChild(d)}else if(!on&&d)d.remove()}
-  function ntPaintStrip(){const bar=root.querySelector('.days>.fvbar');if(!bar)return;const o=bar.querySelector('.fvnt');if(o)o.remove();const b=bar.querySelector('[data-fv="ntf"]');if(b){b.classList.toggle('on',ntOpen);b.setAttribute('aria-pressed',String(ntOpen))}if(ntOpen)bar.insertAdjacentHTML('beforeend',ntStripHTML())}
+  async function ntHome(){await ntFetch();if(st.view!=='home')return;const b=root.querySelector('.hgrid [data-go="prog"]');if(!b)return;const on=ntUnseen();let d=b.querySelector('.ntdot');if(on&&!d){d=document.createElement('span');d.className='ntdot';d.setAttribute('aria-label','nouvelle notification');d.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';b.appendChild(d)}else if(!on&&d)d.remove()}
+  // v261221.14 : puce en haut à droite de l'icône du bouton (suit la taille de l'icône)
+  function ntPaintStrip(){const bar=root.querySelector('.days>.fvbar');if(!bar)return;const o=bar.querySelector('.fvnt');if(o)o.remove();const b=bar.querySelector('[data-fv="ntf"]');if(b){b.classList.toggle('on',ntOpen);b.setAttribute('aria-pressed',String(ntOpen))}if(ntOpen){bar.insertAdjacentHTML('beforeend',ntStripHTML());ntPrompt(bar.querySelector('.fvnt'))}}
+  // v261221.14 : titre ou message trop long pour une ligne : il défile ligne par ligne vers le haut, comme un petit prompteur
+  function ntPrompt(s){if(!s)return;s.querySelectorAll('.fvnt-i>b,.fvnt-i>span').forEach(e=>{const tx=e.textContent;e.innerHTML=`<i class="pr">${esc(tx)}</i>`;const i=e.firstChild,lh=parseFloat(getComputedStyle(e).lineHeight)||16,n=Math.round(i.offsetHeight/lh);if(n<2){e.classList.remove('prm');return}e.classList.add('prm');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;i.insertAdjacentHTML('beforeend','<br>'+esc(tx));
+      const hold=1800,move=450,T=n*(hold+move),K=[];for(let k=0;k<=n;k++){const a=k*(hold+move)/T;K.push({transform:`translateY(${-k*lh}px)`,offset:Math.min(1,a)});if(k<n)K.push({transform:`translateY(${-k*lh}px)`,offset:(k*(hold+move)+hold)/T})}
+      i.animate(K,{duration:T,iterations:Infinity,easing:'ease-in-out'})})}
   function fvApply(){const pb=root.querySelector('.pub');if(!pb)return;unApply();const on=fv&&!dv&&st.view==='prog';
     pb.classList.toggle('fview',on);let bar=root.querySelector('.days>.fvbar');
     if(!on){if(bar)bar.remove();root.querySelectorAll('.days>section.day.fcur').forEach(x=>x.classList.remove('fcur'));if(!dv)fvHead(null);return}
@@ -4889,7 +4897,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.13';
+const APP_VERSION='v261221.14';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
