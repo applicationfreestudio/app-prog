@@ -716,6 +716,8 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:0;border-radius:999px;background:var(--caln,#700000);color:#fff;font:600 15px var(--pf);text-decoration:none;cursor:pointer}
 .about .abl{display:flex;gap:7px;text-align:left}.about .abl>i{font-style:normal;flex:0 0 auto;color:var(--caln,#700000)}.about .abl>span{flex:1 1 auto;min-width:0}
 .about{margin:8px 0 0;font-size:14px;line-height:1.5;color:#3E3B44}
+.about{position:relative}.about>.abx{display:block;max-height:4.5em;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}.about>.abx::-webkit-scrollbar{display:none}.about>.abx.abs{padding-right:12px} /* v261221.16 : 3 lignes au plus */
+.about>.abr{position:absolute;top:2px;bottom:2px;right:0;width:4px;border-radius:4px;background:rgba(20,19,23,.1);pointer-events:none}.about>.abr[hidden]{display:none}.about>.abr>i{position:absolute;left:0;right:0;top:0;border-radius:4px;background:var(--caln,#C13584)}
 .card-info .about{margin-left:-72px}
 @media (max-width:430px){.card-info .about{margin-left:-64px}}
 @media (min-width:600px){.card-info .about{margin-left:-92px}}
@@ -3152,7 +3154,7 @@ function cardHTML(a,opts){
       const body=n>1?parts.slice(0,-1).map((x,i)=>i<n-2?x+(isL(x)?' ':', '):x).join('')+`<span class="lsep"${isL(parts[n-2])?' data-nc="1"':''}> et </span><span class="lst">${parts[n-1]}</span>`:parts[0];
       return `<p class="bring${jc(it0.join(', '))}"${!au&&it0.every(isB)?' data-io="1"':''}><span class="em">${it0.length?'📣':'✍️'}</span><span><b>${esc(LBL.bring)} :</b> ${body}</span></p>`+(btn?authPanel(a.id||''):'')})()])
 
-    +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}">${aboutHTML(String(a.about).trim())}</p>`:'')
+    +(a.about&&String(a.about).trim()?`<p class="about${jc(a.about)}"><span class="abx">${aboutHTML(String(a.about).trim())}</span><span class="abr" hidden aria-hidden="true"><i></i></span></p>`:'')
     +((a.gallery||[]).length&&!opts.noAssets&&!opts.noAuthBtn?`<div class="gal">${a.gallery.map(id=>`<img src="${window.EJ_ASSET_BASE||'/_blob/'}${esc(id)}" alt="" loading="lazy">`).join('')}</div>`:'')
 ;
   // bouton « Lien » (même gabarit que le bouton PDF) : calé à droite sur la dernière ligne de la carte s'il y a la place, sinon juste en dessous
@@ -3723,7 +3725,7 @@ function mountPublic(root,data,opts){
     root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
-    markWraps();wmClip();fitStay();fvApply();dvApply();pbUpdate();
+    markWraps();wmClip();fitStay();fvApply();dvApply();pbUpdate();abAll();
     {const pw=root.querySelector('.pub>img.wm:not(.wm-in):not(.wm-safe)');if(pw&&!root.querySelector('.pub>.wm-safe')){const c=pw.cloneNode();c.classList.add('wm-safe');c.setAttribute('aria-hidden','true');pw.after(c)}}
     {const pf=root.querySelector('.pinfix'),pb=root.querySelector('.pub');const sp=()=>pb&&pb.style.setProperty('--pinh',pf?Math.round(pf.offsetHeight)+'px':'0px');sp();requestAnimationFrame(sp);setTimeout(sp,400)
       if(pf)pf.querySelectorAll('.card.demi').forEach(c=>c.dataset.demi='1');pinMini=false;requestAnimationFrame(()=>pinScroll())}
@@ -3856,6 +3858,10 @@ function mountPublic(root,data,opts){
   const wmTick=()=>{if(!wmRaf)wmRaf=requestAnimationFrame(()=>{wmRaf=0;wmClip()})};
   document.addEventListener('scroll',wmTick,{passive:true,capture:true});window.addEventListener('resize',wmTick);
   // titre sur deux lignes (sans complément) : l'horaire se place à la suite de la seconde ligne
+  // v261221.16 : texte de bas de carte limité à 3 lignes, curseur à droite pour lire la suite
+  function abBar(x){const r=x.nextElementSibling;if(!r||!r.classList.contains('abr'))return;const k=x.scrollHeight-x.clientHeight;r.hidden=k<=2;x.classList.toggle('abs',k>2);if(k<=2)return;const H=r.clientHeight,h=Math.max(14,H*x.clientHeight/x.scrollHeight),s=r.firstElementChild.style;s.height=h+'px';s.transform=`translateY(${Math.max(0,Math.min(1,x.scrollTop/k))*(H-h)}px)`}
+  const abRO=typeof ResizeObserver==='function'?new ResizeObserver(es=>es.forEach(e=>abBar(e.target))):null;
+  function abAll(){root.querySelectorAll('.abx').forEach(x=>{if(!x._ab){x._ab=1;x.addEventListener('scroll',()=>abBar(x),{passive:true});if(abRO)abRO.observe(x)}abBar(x)})}
   function markWraps(){
     requestAnimationFrame(()=>root.querySelectorAll('.card:not(.hasdesc)').forEach(c=>{
       const h=c.querySelector('h3');if(!h)return;c.classList.remove('tw');
@@ -4447,6 +4453,8 @@ function mountPublic(root,data,opts){
     const b=n=>bar.querySelector(`[data-fv="${n}"]`);
     b('today').classList.toggle('dim',atT);b('today').classList.toggle('on',!atT);
     b('une').classList.toggle('on',fvF.une&&!fvF.star&&!unDis.size);
+    // v261221.16 : pas de carte à la une : pas de bouton « à la une »
+    b('une').style.display=root.querySelector('.days>.pinned .card')?'':'none';
     b('star').classList.toggle('on',fvF.star);b('vac').classList.toggle('off',!fvVacSec());{const all=Object.keys(st.days),t=iso(new Date()),np=all.filter(k=>k<t).length}fvFit()}
   // le menu tient sur une ligne : texte réduit si besoin
   function fvFit(){return;const bar=root.querySelector('.days>.fvbar');if(!bar)return;const bs=[...bar.querySelectorAll('.fvb:not(.today):not(.star)')];bs.forEach(b=>b.style.fontSize='');let f=14,n=0;const over=()=>{const l=bar.lastElementChild;return l&&l.getBoundingClientRect().right>bar.getBoundingClientRect().right-parseFloat(getComputedStyle(bar).paddingRight)+.5};bar.classList.remove('fvic');while(over()&&f>12&&n<12){f-=.5;n++;bs.forEach(b=>{b.style.fontSize=f+'px';b.style.paddingLeft=b.style.paddingRight=Math.max(6,f-4)+'px'})}
@@ -4901,7 +4909,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.15';
+const APP_VERSION='v261221.16';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
