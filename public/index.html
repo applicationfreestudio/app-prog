@@ -1251,6 +1251,8 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .fvb{flex:0 0 auto}.fvb::after{content:'';position:absolute;inset:-4px -3px}.fvb{position:relative}
 .fvb.today{padding:0;font-size:13px;letter-spacing:-.01em;flex:0 0 auto}
 .fvb.star{padding:0;width:42px}
+/* v261221.15 : « aujourd'hui » de la légende du calendrier : lien vers le mois du jour, légèrement souligné */
+.mc-tdl{all:unset;display:flex;align-items:center;gap:5px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.mc-tdl em{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.mc-tdl:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
 /* v261221.12 : historique des notifications sous les boutons (bandeau jaune, même hauteur que les boutons) */
 .fvnt{position:relative;z-index:1;display:flex;align-items:stretch;gap:8px;height:48px;margin:8px 0 -8px;padding:0 20px 0 26px;background:#FFF3B8;border-top:1px solid #EFD978;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-left:26px;touch-action:pan-x;overscroll-behavior-x:contain}.fvnt::-webkit-scrollbar{display:none}
 .fvnt-i{flex:0 0 82%;max-width:340px;scroll-snap-align:start;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-content:center;color:#3a3324;text-decoration:none;font-family:var(--pf);min-width:0}
@@ -3360,9 +3362,9 @@ function mcBuild(DAYS,SET,mcY,mcM){const t=iso(new Date()),first=new Date(mcY,mc
     const ks=Object.keys(DAYS).sort(),ym=mcY*12+mcM,ymOf=k=>+k.slice(0,4)*12+(+k.slice(5,7)-1),canP=ks.length&&ymOf(ks[0])<ym,canN=ks.length&&ymOf(ks[ks.length-1])>ym;
     return `<div class="mc-h"><button type="button" class="mc-nav" data-mcn="-1" aria-label="Mois précédent"${canP?'':' disabled'}>‹</button><b>${MONTHS[mcM]} ${mcY}</b><button type="button" class="mc-nav" data-mcn="1" aria-label="Mois suivant"${canN?'':' disabled'}>›</button></div>
       <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>
-      <div class="mc-lg" aria-hidden="true">
-        <p><span><span class="mc-d vac vs ve"><span>8</span></span><em>mercredi, samedi, vacances</em></span><span><span class="mc-d has m2"><span>8</span></span><em>événement scolaire</em></span></p>
-        <p><span><span class="mc-d has"><span>8</span></span><em>jour scolaire ouvert</em></span><span><span class="mc-d shut cs ce"><span>8</span></span><em>fermé</em></span><span><span class="mc-d today"><span>8</span></span><em>aujourd'hui</em></span></p>
+      <div class="mc-lg">
+        <p aria-hidden="true"><span><span class="mc-d vac vs ve"><span>8</span></span><em>mercredi, samedi, vacances</em></span><span><span class="mc-d has m2"><span>8</span></span><em>événement scolaire</em></span></p>
+        <p><span aria-hidden="true"><span class="mc-d has"><span>8</span></span><em>jour scolaire ouvert</em></span><span aria-hidden="true"><span class="mc-d shut cs ce"><span>8</span></span><em>fermé</em></span><button type="button" class="mc-tdl" data-mctd aria-label="Revenir au mois d'aujourd'hui"${mcY===new Date().getFullYear()&&mcM===new Date().getMonth()?' aria-current="date"':''}><span class="mc-d today" aria-hidden="true"><span>8</span></span><em>aujourd'hui</em></button></p>
       </div>`}
 function mountPublic(root,data,opts){
   opts=opts||{};{const ag=data&&data.settings&&data.settings.info&&data.settings.info.ages;if(Array.isArray(ag)&&ag.length)AGES=ag}if(data&&data.settings&&data.settings.tarifs)TARIFS=data.settings.tarifs;
@@ -4332,6 +4334,8 @@ function mountPublic(root,data,opts){
     if(e.target.closest('.ejlg'))return; // mentions légales, inscription : la fenêtre gère ses clics
     const m=e.target.closest('.ejmc');if(!m){if(root.querySelector('.ejmc.on:not(.ejlg)'))mcClose();return}
     e.stopPropagation();const nv=e.target.closest('[data-mcn]');if(nv){mcGo(+nv.dataset.mcn);return}
+    // v261221.15 : « aujourd'hui » de la légende : retour au mois du jour
+    if(e.target.closest('[data-mctd]')){const n=new Date(),dd=(n.getFullYear()*12+n.getMonth())-(mcY*12+mcM);if(!dd)return;const mm=root.querySelector('.ejmc .mc-p');mcY=n.getFullYear();mcM=n.getMonth();if(mm){mm.innerHTML=mcHTML();const g=mm.querySelector('.mc-g');g.animate([{transform:`translateX(${dd>0?40:-40}px)`,opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})}return}
     const dk=e.target.closest('[data-mck]');if(dk){mcClose();fvGoDate(dk.dataset.mck);return}
     if(!e.target.closest('.mc-p'))mcClose()},true);
   {let x0=null,y0=0;root.addEventListener('pointerdown',e=>{if(e.target.closest('.ejmc .mc-p')){x0=e.clientX;y0=e.clientY}else x0=null},true);
@@ -4897,7 +4901,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.14';
+const APP_VERSION='v261221.15';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -5224,6 +5228,7 @@ function datePop(cur,done){
   const close=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),160)};
   requestAnimationFrame(()=>ov.classList.add('on'));
   ov.addEventListener('click',e=>{const nv=e.target.closest('[data-mcn]');if(nv){if(nv.disabled)return;m+=+nv.dataset.mcn;if(m<0){m=11;y--}if(m>11){m=0;y++}p.innerHTML=EJ.mcBuild(D,{periods:settings().periods},y,m);return}
+    if(e.target.closest('[data-mctd]')){const n=new Date();y=n.getFullYear();m=n.getMonth();p.innerHTML=EJ.mcBuild(D,{periods:settings().periods},y,m);return}
     const dk=e.target.closest('[data-mck]');if(dk){close();done(dk.dataset.mck);return}
     if(!e.target.closest('.mc-p'))close()});
 }
