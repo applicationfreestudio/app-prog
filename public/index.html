@@ -1251,6 +1251,17 @@ html body .pub .pub-head{transform:translateZ(0);backface-visibility:hidden;back
 .fvb{flex:0 0 auto}.fvb::after{content:'';position:absolute;inset:-4px -3px}.fvb{position:relative}
 .fvb.today{padding:0;font-size:13px;letter-spacing:-.01em;flex:0 0 auto}
 .fvb.star{padding:0;width:42px}
+/* v261221.12 : historique des notifications sous les boutons (bandeau jaune, même hauteur que les boutons) */
+.fvnt{position:relative;z-index:1;display:flex;align-items:stretch;gap:8px;height:48px;margin:8px 0 -8px;padding:0 20px 0 26px;background:#FFF3B8;border-top:1px solid #EFD978;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-left:26px;touch-action:pan-x;overscroll-behavior-x:contain}.fvnt::-webkit-scrollbar{display:none}
+.fvnt-i{flex:0 0 82%;max-width:340px;scroll-snap-align:start;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-content:center;color:#3a3324;text-decoration:none;font-family:var(--pf);min-width:0}
+.fvnt-i+.fvnt-i{border-left:1px solid #E8D27A;padding-left:10px}
+.fvnt-i small{grid-row:1;font-size:11.5px;font-weight:600;color:#8a7430;white-space:nowrap;align-self:center}
+.fvnt-i b{grid-row:1;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fvnt-i span{grid-column:1/-1;grid-row:2;font-size:12.5px;line-height:1.25;color:#5b5240;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fvnt-i[href] b{text-decoration:underline;text-decoration-color:#C9AE4C;text-underline-offset:2px}
+.fvnt-e{align-self:center;font:500 13px var(--pf);color:#7a6a3c}
+.hgrid [data-go="prog"]{position:relative}.ntdot{position:absolute;top:9px;right:9px;width:14px;height:14px;border-radius:50%;background:#FFF3B8;border:2px solid #E3C24A;box-shadow:0 1px 3px rgba(20,19,23,.25);pointer-events:none;z-index:2} /* v261221.13 : puce « nouvelle notification » (couleur du bandeau) */
+.ntj-pub{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;cursor:pointer}.ntj-pub input{width:18px;height:18px;accent-color:#141317}
 .fvb.scol,.fvb.vac{padding:0 10px;gap:5px}
 .fvbar.fvic .fvb:is(.scol,.vac)>span{display:none}.fvbar.fvic .fvb:is(.scol,.vac){width:38px;padding:0!important}
 .fvbar.fvic .fvb:is(.scol,.vac) svg{width:18px;height:18px}
@@ -3703,7 +3714,7 @@ function mountPublic(root,data,opts){
     const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
-    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoPageHTML(infoBlocks(info),{days:st.days})}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();cxInit();return}
+    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoPageHTML(infoBlocks(info),{days:st.days})}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();cxInit();ntHome();return}
     root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
@@ -4349,12 +4360,32 @@ function mountPublic(root,data,opts){
       const hr=d.closed?'':dayRanges(d).map(([a,b])=>a&&b?'de '+fmtTH(a)+' à '+fmtTH(b):a?'à partir de '+fmtTH(a):b?'jusqu\'à '+fmtTH(b):'').filter(Boolean).join(' et ');
       x.dataset.fvd=d.closed?'Fermé '+cl+((d.closedReason||'').trim()?'\n'+d.closedReason.trim():''):dl+(hr?' '+hr:'')});
     root.querySelectorAll('.days>section.day.stay[data-d]').forEach(x=>{x.dataset.ft=fvTypes(x.dataset.d);{const a=x.dataset.d,e=x.dataset.e||a,MM=k=>MONTHS_S[parse(k).getMonth()],same=MM(a)===MM(e)&&a.slice(0,4)===e.slice(0,4),W=k=>DAYS[dow(k)]+' '+(parse(k).getDate()===1?'1er':parse(k).getDate());x.dataset.fvd=e===a?L(a):'du '+W(a)+(same?'':' '+MM(a)+YY(a))+' au '+W(e)+' '+MM(e)+YY(e)}x.classList.toggle('fvhl',!!x.querySelector('.card.hl'));x.classList.toggle('fvcl',!!x.querySelector('.cnote'));x.classList.toggle('fvst',!!x.querySelector('.card.hl,.card.resa'))})}
-  function fvBarHTML(){return `<div class="fvsc"><button type="button" class="fvb today" data-fv="today" aria-label="Revenir à aujourd'hui">ce jour</button><button type="button" class="fvb" data-fv="une">à la une</button><button type="button" class="fvb vac" data-fv="vac" aria-label="Prochaines vacances"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.2 9.2c-.6 4.4-1.6 8.3-3.4 11.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.4 9.6C10.6 6.4 7.2 5.6 4 7.4c3-.2 5.4.6 8.4 2.2zM12.4 9.6c1-3.6 4.2-5.2 7.8-4.2-2.8.4-5 1.8-7.8 4.2zM12.4 9.6c3.4-1 6.4.6 7.4 4-1.8-2-4.4-3.2-7.4-4zM12.4 9.6c-2.8.6-4.8 2.8-5 6 1.2-2.6 2.8-4.4 5-6z" fill="currentColor"/><path d="M4.5 21h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>vacances</span></button><button type="button" class="fvb star" data-fv="star" aria-label="Activités mises en évidence"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></svg></button></div>`}
+  function fvBarHTML(){return `<div class="fvsc"><button type="button" class="fvb today" data-fv="today" aria-label="Revenir à aujourd'hui">ce jour</button><button type="button" class="fvb" data-fv="une">à la une</button><button type="button" class="fvb vac" data-fv="vac" aria-label="Prochaines vacances"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.2 9.2c-.6 4.4-1.6 8.3-3.4 11.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.4 9.6C10.6 6.4 7.2 5.6 4 7.4c3-.2 5.4.6 8.4 2.2zM12.4 9.6c1-3.6 4.2-5.2 7.8-4.2-2.8.4-5 1.8-7.8 4.2zM12.4 9.6c3.4-1 6.4.6 7.4 4-1.8-2-4.4-3.2-7.4-4zM12.4 9.6c-2.8.6-4.8 2.8-5 6 1.2-2.6 2.8-4.4 5-6z" fill="currentColor"/><path d="M4.5 21h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>vacances</span></button><button type="button" class="fvb star" data-fv="star" aria-label="Activités mises en évidence"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></svg></button><button type="button" class="fvb star ntf${ntOpen?' on':''}" data-fv="ntf" aria-label="Historique des notifications" aria-pressed="${ntOpen}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button></div>${ntOpen?ntStripHTML():''}`}
+  // v261221.12 : historique public des notifications, bandeau jaune sous les boutons (même hauteur), ouvert avec la cloche
+  let ntOpen=false,ntHist=null,ntHistT=0;
+  function ntStripHTML(){const L=ntHist;
+    const it=L===null?'<span class="fvnt-e">chargement…</span>':!L.length?'<span class="fvnt-e">Aucune notification pour l\'instant.</span>':L.map(l=>{const d=new Date(l.at),dt=DAYS_S[(d.getDay()+6)%7]+' '+d.getDate()+' '+MONTHS_S[d.getMonth()];return `<${l.url&&l.url!=='/'?`a href="${esc(l.url)}"`:'div'} class="fvnt-i"><small>${esc(dt)}</small><b>${esc(l.title)}</b>${l.body?`<span>${esc(l.body)}</span>`:''}</${l.url&&l.url!=='/'?'a':'div'}>`}).join('');
+    return `<div class="fvnt" role="region" aria-label="Historique des notifications">${it}</div>`}
+  async function ntFetch(){if(ntHist&&Date.now()-ntHistT<60000)return;try{const r=await fetch('/api/push/hist',{cache:'no-store'});const j=await r.json();ntHist=Array.isArray(j.logs)?j.logs:[];ntHistT=Date.now()}catch(e){if(!ntHist)ntHist=[]}ntLid()}
+  async function ntLoad(){await ntFetch();ntPaintStrip();if(ntOpen)ntSeen()}
+  // v261221.13 : notifications vues, retenues sur cet appareil (date de la plus récente consultée)
+  const ntGet=k=>{try{return localStorage.getItem(k)||''}catch(_){return ''}},ntSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+  // ouverture de l'appli en touchant une notification : elle compte comme vue (ainsi que les plus anciennes)
+  try{const u=new URL(location.href),l=u.searchParams.get('ntl');if(l){ntSet('ej-ntlid',l);u.searchParams.delete('ntl');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(_){}
+  function ntLid(){const l=ntGet('ej-ntlid');if(!l||!ntHist)return;const x=ntHist.find(y=>y.id===l);if(x&&x.at>ntGet('ej-ntseen'))ntSet('ej-ntseen',x.at);try{localStorage.removeItem('ej-ntlid')}catch(_){}}
+  // nouvelle notification pas encore vue ? (premier passage sur cet appareil : seulement si elle a moins de 7 jours)
+  function ntUnseen(){const n=ntHist&&ntHist[0];if(!n)return false;const s=ntGet('ej-ntseen');return s?n.at>s:Date.now()-new Date(n.at).getTime()<7*864e5}
+  function ntSeen(){const n=ntHist&&ntHist[0];if(n&&n.at>ntGet('ej-ntseen'))ntSet('ej-ntseen',n.at)}
+  // arrivée sur le programme : bandeau ouvert d'office s'il y a du nouveau
+  async function ntAuto(){await ntFetch();if(st.view!=='prog')return;if(ntUnseen()){ntOpen=true;ntPaintStrip();ntSeen()}}
+  // accueil : puce sur le bouton du programme tant qu'il y a du nouveau
+  async function ntHome(){await ntFetch();if(st.view!=='home')return;const b=root.querySelector('.hgrid [data-go="prog"]');if(!b)return;const on=ntUnseen();let d=b.querySelector('.ntdot');if(on&&!d){d=document.createElement('span');d.className='ntdot';d.setAttribute('aria-label','nouvelle notification');b.appendChild(d)}else if(!on&&d)d.remove()}
+  function ntPaintStrip(){const bar=root.querySelector('.days>.fvbar');if(!bar)return;const o=bar.querySelector('.fvnt');if(o)o.remove();const b=bar.querySelector('[data-fv="ntf"]');if(b){b.classList.toggle('on',ntOpen);b.setAttribute('aria-pressed',String(ntOpen))}if(ntOpen)bar.insertAdjacentHTML('beforeend',ntStripHTML())}
   function fvApply(){const pb=root.querySelector('.pub');if(!pb)return;unApply();const on=fv&&!dv&&st.view==='prog';
     pb.classList.toggle('fview',on);let bar=root.querySelector('.days>.fvbar');
     if(!on){if(bar)bar.remove();root.querySelectorAll('.days>section.day.fcur').forEach(x=>x.classList.remove('fcur'));if(!dv)fvHead(null);return}
     const days=root.querySelector('.days');if(!days)return;
-    if(!bar){bar=document.createElement('nav');bar.className='fvbar';bar.innerHTML=fvBarHTML();days.insertBefore(bar,days.firstChild);
+    if(!bar){bar=document.createElement('nav');bar.className='fvbar';bar.innerHTML=fvBarHTML();days.insertBefore(bar,days.firstChild);if(!ntOpen)ntAuto();
       // réaction immédiate au toucher
       {let p0=null;const fsc=bar.querySelector('.fvsc');bar.addEventListener('pointerdown',e=>{p0=e.button>0?null:{x:e.clientX,y:e.clientY,sl:fsc.scrollLeft}});bar.addEventListener('pointerup',e=>{const b=e.target.closest('[data-fv]');if(!b||!p0)return;const mv=Math.abs(e.clientX-p0.x)+Math.abs(fsc.scrollLeft-p0.sl);p0=null;if(mv<8)fvClick(b)});bar.addEventListener('pointercancel',()=>{p0=null})}setTimeout(fvLayout,450);setTimeout(fvLayout,900)}
     pb.classList.toggle('fv-u0',!fvF.une);pb.classList.toggle('fv-s1',fvF.scol&&!fvF.star);pb.classList.toggle('fv-s0',!fvF.scol&&!fvF.star);pb.classList.toggle('fv-st',fvF.star);
@@ -4416,6 +4447,7 @@ function mountPublic(root,data,opts){
     return null}
   function fvGoSec(sec,smooth){if(!sec)return;if(glued)glued.release();auHold=performance.now()+(smooth?1400:300);const sc=scrollerOf(sec),d=sec.getBoundingClientRect().top-(refBase()||0)-6;if(Math.abs(d)>.5){if(smooth&&sc.scrollTo)sc.scrollTo({top:sc.scrollTop+d,behavior:'smooth'});else sc.scrollTop+=d}}
   function fvClick(b){const n=b.dataset.fv;if(b.classList.contains('off'))return;
+    if(n==='ntf'){ntOpen=!ntOpen;ntPaintStrip();if(ntOpen)ntLoad();return}
     if(n==='past'){const t=iso(new Date());st.past=!st.past;render();const sc=root.closest('.realview')||document.scrollingElement;if(st.past)sc.scrollTop=0;else{sc.scrollTop=0;fvGoSec(fvTodaySec(),false)}fvCurReset();fvCalc();return}
     if(n==='vac'){let x=fvVacSec();if(!x)return;
       // arrivée sur la veille des vacances (ex. le vendredi, si les vacances commencent le samedi), affichée même si un filtre la masque ;
@@ -4857,7 +4889,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.11';
+const APP_VERSION='v261221.13';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -5054,9 +5086,11 @@ async function renderNotifLog(main,more){
     <div class="ntj-m"><span>Lien</span><a href="${esc(org+l.url)}" target="_blank" rel="noopener">${esc(ntWhere(l.url))}</a>
     <span>Destinataires</span><span>${esc(lab(l.topics))}</span>
     <span>Envoi</span><span>${l.ok} accepté${l.ok>1?'s':''} sur ${l.total}${l.gone?` · ${l.gone} abonnement${l.gone>1?'s':''} périmé${l.gone>1?'s':''} retiré${l.gone>1?'s':''}`:''}${l.done<l.total?' · envoi incomplet':''}</span>
-    <span>Reçus</span><span>${l.seen||0} appareil${(l.seen||0)>1?'s':''} · ouverte${(l.opened||0)>1?'s':''} ${l.opened||0} fois</span></div></div>`).join(''):'<p class="hint">Aucune notification envoyée pour l\'instant.</p>'}
+    <span>Reçus</span><span>${l.seen||0} appareil${(l.seen||0)>1?'s':''} · ouverte${(l.opened||0)>1?'s':''} ${l.opened||0} fois</span></div><label class="ntj-pub"><input type="checkbox" data-ntpub="${esc(l.id)}"${l.pub===0?'':' checked'}><span>affichée dans l'historique de l'espace public</span></label></div>`).join(''):'<p class="hint">Aucune notification envoyée pour l\'instant.</p>'}
   ${d.more?'<button class="btn" id="ntmore" style="width:100%">Afficher les envois plus anciens</button>':''}`;
   const mb=main.querySelector('#ntmore');if(mb)mb.onclick=()=>renderNotifLog(main,true);
+  // v261221.12 : afficher ou non la notification dans l'historique public (bouton cloche du programme)
+  main.querySelectorAll('[data-ntpub]').forEach(c=>c.onchange=async()=>{const on=c.checked,l=UI.ntLog.find(x=>x.id===c.dataset.ntpub);c.disabled=true;try{await window.EJ_CF.api('push/pub',{id:c.dataset.ntpub,pub:on});if(l)l.pub=on?1:0;toast(on?'Affichée sur l\'espace public ✓':'Retirée de l\'espace public ✓')}catch(e){c.checked=!on;toast('Impossible : '+e.message,true)}c.disabled=false});
 }
 // ---------- Éditeur de la page « les informations » (Menu principal) ----------
 // même brouillon que les paramètres : rien n'est enregistré sans « Enregistrer » (confirmation en quittant la page)

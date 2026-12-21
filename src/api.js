@@ -103,7 +103,7 @@ export async function handleApi(request, env) {
   }
 
   // ----- Utilisateurs externes -----
-  if (route === 'push' && ['key', 'sub', 'unsub', 'ack'].includes(seg[1])) {
+  if (route === 'push' && ['key', 'sub', 'unsub', 'ack', 'hist'].includes(seg[1])) {
     const pp = await pushPublic(request, env, seg);
     if (pp) return pp;
   }

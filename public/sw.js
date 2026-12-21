@@ -52,7 +52,10 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const lid = e.notification.data && e.notification.data.lid;
   if (lid) e.waitUntil(fetch('/api/push/ack', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: lid, k: 'open' }) }).catch(() => {}));
-  const url = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin).href;
+  // v261221.13 : l'appli sait que cette notification a été vue (paramètre retiré à l'arrivée)
+  const u0 = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin);
+  if (lid) u0.searchParams.set('ntl', lid);
+  const url = u0.href;
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) {

@@ -6,6 +6,8 @@ export async function pushMigrate(env) {
   for (const c of ['seen', 'opened']) {
     try { await env.DB.prepare(`ALTER TABLE push_log ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`).run(); } catch (e) {}
   }
+  // v261221.12 : notification affichée dans l'historique public (oui par défaut)
+  try { await env.DB.prepare('ALTER TABLE push_log ADD COLUMN pub INTEGER NOT NULL DEFAULT 1').run(); } catch (e) {}
 }
 export const PUSH_SQL = [
   'CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, topics TEXT NOT NULL, created TEXT NOT NULL, seen TEXT NOT NULL)',
@@ -108,6 +110,11 @@ export async function pushPublic(request, env, seg) {
       await env.DB.prepare(`UPDATE push_log SET ${b.k === 'seen' ? 'seen = seen + 1' : 'opened = opened + 1'} WHERE id = ?1`).bind(b.id).run();
     return json({ ok: true });
   }
+  // v261221.12 : historique public des notifications envoyées (celles cochées « affichée sur l'espace public »)
+  if (a === 'hist' && m === 'GET') {
+    const { results } = await env.DB.prepare("SELECT id, at, title, body, url FROM push_log WHERE pub = 1 AND topics <> 'refus' AND total > 0 ORDER BY at DESC LIMIT 30").all();
+    return json({ logs: results });
+  }
   if (a === 'unsub' && m === 'POST') {
     const b = await request.json().catch(() => ({}));
     if (okEndpoint(b.endpoint)) await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?1').bind(b.endpoint).run();
@@ -156,8 +163,15 @@ export async function pushAdmin(request, env, seg) {
   }
   if (a === 'log' && m === 'GET') {
     const off = Math.max(0, +new URL(request.url).searchParams.get('offset') || 0);
-    const { results } = await env.DB.prepare('SELECT id, at, title, body, url, topics, total, ok, gone, done, seen, opened FROM push_log ORDER BY at DESC LIMIT 51 OFFSET ?1').bind(off).all();
+    const { results } = await env.DB.prepare('SELECT id, at, title, body, url, topics, total, ok, gone, done, seen, opened, pub FROM push_log ORDER BY at DESC LIMIT 51 OFFSET ?1').bind(off).all();
     return json({ logs: results.slice(0, 50), more: results.length > 50 });
+  }
+  // v261221.12 : afficher ou non une notification dans l'historique public
+  if (a === 'pub' && m === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    if (typeof b.id !== 'string' || !/^[0-9a-f-]{36}$/.test(b.id)) return bad('Notification inconnue.');
+    await env.DB.prepare('UPDATE push_log SET pub = ?2 WHERE id = ?1').bind(b.id, b.pub ? 1 : 0).run();
+    return json({ ok: true });
   }
   if (a === 'send' && m === 'POST') {
     const b = await request.json().catch(() => ({}));
