@@ -1540,6 +1540,10 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .ishome .hgrid.rond>.ht:nth-child(1){padding:0 8% 10% 0!important}.ishome .hgrid.rond>.ht:nth-child(2){padding:0 0 10% 8%!important}
 .ishome .hgrid.rond>.ht:nth-child(3){padding:10% 8% 0 0!important}.ishome .hgrid.rond>.ht:nth-child(4){padding:10% 0 0 8%!important}
 .ishome .hgrid.rond>.hrdw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--rd) + 20px);height:calc(var(--rd) + 20px);border-radius:50%;background:none;z-index:3;display:grid;place-items:center;pointer-events:none}.ishome .hgrid.rond>.hrdw>*{pointer-events:auto}
+/* v261221.5 : ombre portée le long des découpes arrondies des quatre boutons (même relief que leurs bords droits) */
+.ishome .hgrid.rond>.hrdw::before{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(20,19,23,.22);pointer-events:none;z-index:-1;
+-webkit-mask-image:radial-gradient(circle calc(var(--rd)/2 + 10px) at calc(50% + 3px) calc(50% + 3px),transparent 99%,#000 100%),linear-gradient(to right,#000 calc(50% - 2px),transparent calc(50% - 2px),transparent calc(50% + 5px),#000 calc(50% + 5px)),linear-gradient(to bottom,#000 calc(50% - 2px),transparent calc(50% - 2px),transparent calc(50% + 5px),#000 calc(50% + 5px));-webkit-mask-composite:source-in,source-in;
+mask-image:radial-gradient(circle calc(var(--rd)/2 + 10px) at calc(50% + 3px) calc(50% + 3px),transparent 99%,#000 100%),linear-gradient(to right,#000 calc(50% - 2px),transparent calc(50% - 2px),transparent calc(50% + 5px),#000 calc(50% + 5px)),linear-gradient(to bottom,#000 calc(50% - 2px),transparent calc(50% - 2px),transparent calc(50% + 5px),#000 calc(50% + 5px));mask-composite:intersect}
 .ishome .hgrid .hrdw>.ht.on.hrd{width:var(--rd)!important;height:var(--rd)!important;aspect-ratio:1!important;border-radius:50%!important;padding:0!important;margin:0!important;display:grid!important;place-items:center;flex:none!important}
 .ishome .hgrid .hrdw>.hrd .hflogo{width:calc(var(--rd)*.62)!important;height:calc(var(--rd)*.62)!important;max-width:none!important;max-height:none!important;object-fit:contain;flex:none!important}
 .ishome .cxd{margin:10px 0 0!important}.ishome .cxd>button{height:8px!important}
@@ -4838,7 +4842,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.4';
+const APP_VERSION='v261221.5';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
