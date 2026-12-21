@@ -716,7 +716,7 @@ svg.ar{display:inline-block;width:9px!important;height:7.5px!important;vertical-
 .inf-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:0;border-radius:999px;background:var(--caln,#700000);color:#fff;font:600 15px var(--pf);text-decoration:none;cursor:pointer}
 .about .abl{display:flex;gap:7px;text-align:left}.about .abl>i{font-style:normal;flex:0 0 auto;color:var(--caln,#700000)}.about .abl>span{flex:1 1 auto;min-width:0}
 .about{margin:8px 0 0;font-size:14px;line-height:1.5;color:#3E3B44}
-.about{position:relative}.about>.abx{display:block;max-height:4.5em;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}.about>.abx::-webkit-scrollbar{display:none}.about>.abx.abs{padding-right:12px} /* v261221.16 : 3 lignes au plus */
+.about{position:relative}.about>.abx{display:block;max-height:6em;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:none;-webkit-overflow-scrolling:touch;touch-action:pan-y} /* v261221.17 : 4 lignes, sans effet d'étirement en haut et en bas */.about>.abx::-webkit-scrollbar{display:none}.about>.abx.abs{padding-right:12px} /* v261221.16 : 3 lignes au plus */
 .about>.abr{position:absolute;top:2px;bottom:2px;right:0;width:4px;border-radius:4px;background:rgba(20,19,23,.1);pointer-events:none}.about>.abr[hidden]{display:none}.about>.abr>i{position:absolute;left:0;right:0;top:0;border-radius:4px;background:var(--caln,#C13584)}
 .card-info .about{margin-left:-72px}
 @media (max-width:430px){.card-info .about{margin-left:-64px}}
@@ -3848,6 +3848,8 @@ function mountPublic(root,data,opts){
    root.addEventListener('touchstart',e=>{if(e.touches.length!==1){rel();return}
      // pas d'étirement sur les pages à zone de défilement propre (les informations, mes envies) ni sur le menu
      if(root.querySelector('.pub.ishome')){tg=null;y0=null;return}
+     // v261221.17 : pas d'étirement quand on fait défiler un texte de bas de carte
+     if(e.target.closest&&e.target.closest('.abx.abs')){tg=null;y0=null;return}
      tg=root.querySelector('.pub>main');sc=root.closest('.realview')||document.scrollingElement;y0=e.touches[0].clientY;x0=e.touches[0].clientX;lock=0},{passive:true});
    root.addEventListener('touchmove',e=>{if(y0==null||!tg||!sc)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
      if(!lock){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;lock=Math.abs(dx)>Math.abs(dy)||e.target.closest('.fvbar,.pbar')?2:1}if(lock!==1)return;
@@ -4909,7 +4911,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.16';
+const APP_VERSION='v261221.17';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
