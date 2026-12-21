@@ -1104,7 +1104,7 @@ html:has(.pub:not(.ishome)),body:has(.pub:not(.ishome)){overscroll-behavior-y:no
 .pub:not(.ishome) .days{padding-left:26px!important;padding-right:21px!important} /* v261215.8 : cartes 2px à gauche du calendrier (28px) ; à droite, 3px avant le bord du bouton plein écran (18px) */
 /* v261215.5 : page programme : calendrier du haut et bouton « ce jour » alignés à gauche sur 28px ; chevron centré dans ces 28px */
 .pub.pub:not(.ishome):not(.isenv):not(.isinf):not(.isinsc) .pub-head{padding-left:28px}
-.pub.pub:not(.ishome):not(.isenv):not(.isinf):not(.isinsc) .pub-head .back-btn{margin:0 -10.5px 0 -25.5px!important}
+.pub.pub:not(.ishome):not(.isenv):not(.isinf):not(.isinsc) .pub-head .back-btn{margin-left:-25.5px!important;margin-right:-10.5px!important} /* v261221.6 : sans toucher la marge du haut (écrans de 380 px et moins : chevron centré sur le calendrier, plus en haut) */
 .pub:not(.ishome) .days .dgrid{grid-template-columns:72px minmax(0,1fr)!important;column-gap:12px!important}
 .pub:not(.ishome) .days .dcol .cal-ico{width:72px!important;margin-left:0}
 .pub:not(.ishome) .days .dcol .cal-ico .m{font-size:10.5px;padding:3px 0}
@@ -1523,9 +1523,14 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .cxr{position:absolute;top:10px;bottom:10px;right:6px;width:4px;border-radius:4px;background:rgba(20,19,23,.1);pointer-events:none}.cxr[hidden]{display:none}.cxr>i{position:absolute;left:0;right:0;top:0;border-radius:4px;background:var(--caln,#C13584)}
 .cxd{display:flex;justify-content:center;margin:2px 0 -4px}.ishome .cxd>button{box-sizing:border-box;width:26px;height:22px;padding:0;margin:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cxd i{width:8px;height:8px;border-radius:50%;background:rgba(20,19,23,.22);transition:background .2s,transform .2s}.cxd .on i{background:var(--caln,#C13584);transform:scale(1.2)}
+/* v261221.6 : cartouche qui défile (curseur à droite) : marge en haut et en bas égale à celle de gauche, le texte ne touche plus le cadre */
+.ishome .cxp>.contact.contact.cxs.cxov{padding:14px 0!important}.cxs.cxov>.cxi{padding-top:0;padding-bottom:0}.cxs.cxov>.cxr{top:14px;bottom:14px}
 /* v261221.3 : contact sans intitulé, nom de la structure en gras ; points du cartouche à égale distance du cartouche et des logos */
 .contact .cnm{font-weight:700;color:#141317}
 /* v261221.4 : intitulé « Contact » seulement quand les boutons du menu sont plus hauts que larges (grands écrans) */
+.contact .ad1{display:none}
+/* v261221.6 : accueil, adresse toujours sur une seule ligne (police réduite si besoin, 11 px minimum) */
+.ishome .contact .ad2{display:none}.ishome .contact .ad1{display:inline}.ishome .contact .adl{display:block;white-space:nowrap}
 .ishome .contact .cn.cnt{display:none}.ishome .home.htall .contact .cn.cnt{display:block}
 .ishome .hgrid.rond{position:relative;grid-template-rows:1fr 1fr!important;container-type:size;--rd:clamp(70px,34cqmin,112px)}
 /* v261221.4 : écrans de moins de 740 px de haut, bouton rond un peu plus petit par rapport aux carrés (texte moins près du rond) */
@@ -3368,7 +3373,7 @@ function mountPublic(root,data,opts){
     // v261219.3 : nom de la structure au-dessus de l'adresse, même style (sauf si l'adresse commence déjà par lui)
     const nm=String(c.name||info.name||'').trim(),nmL=nm&&!String(c.address||'').trim().toLowerCase().startsWith(nm.toLowerCase())?`<b class="cnm">${esc(nm)}</b><br>`:'';
     const ic=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    if(c.address)L.push(`<li>${ic('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>')}<a class="adr" href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener noreferrer">${nmL}${nlb(c.address)}</a></li>`);
+    if(c.address)L.push(`<li>${ic('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>')}<a class="adr" href="${esc(mapUrl(c.address))}" target="_blank" rel="noopener noreferrer">${nmL}<span class="adl">${String(c.address).trim().split(/\s*\n\s*/).filter(Boolean).map(esc).join('<span class="ad2"><br></span><span class="ad1">, </span>')}</span></a></li>`);
     if(c.phone)L.push(`<li>${ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}<a href="tel:${esc(String(c.phone).replace(/[^+\d]/g,''))}">${esc(fmtTel(c.phone))}</a></li>`);
     if(c.email)L.push(`<li>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`);
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
@@ -3383,18 +3388,19 @@ function mountPublic(root,data,opts){
   // cartouche affiché : suit le doigt ou le point touché
   function cxSync(T){const n=Math.round(T.scrollLeft/(T.clientWidth||1));if(st.cx===n)return;st.cx=n;[...T.children].forEach((p,i)=>{p.inert=i!==n});T.parentElement.querySelectorAll('[data-cx]').forEach((b,i)=>{b.classList.toggle('on',i===n);if(i===n)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
   // curseur de lecture à droite, seulement si le contenu dépasse
-  function cxBar(I){const R=I.nextElementSibling,k=I.scrollHeight-I.clientHeight;R.hidden=k<=2;if(R.hidden)return;const H=R.clientHeight,h=Math.max(22,H*I.clientHeight/I.scrollHeight),s=R.firstElementChild.style;s.height=h+'px';s.transform=`translateY(${Math.max(0,Math.min(1,I.scrollTop/k))*(H-h)}px)`}
+  function cxBar(I){const R=I.nextElementSibling,S=I.parentElement;S.classList.remove('cxov');let k=I.scrollHeight-I.clientHeight;R.hidden=k<=2;if(R.hidden)return;S.classList.add('cxov');k=I.scrollHeight-I.clientHeight;const H=R.clientHeight,h=Math.max(22,H*I.clientHeight/I.scrollHeight),s=R.firstElementChild.style;s.height=h+'px';s.transform=`translateY(${Math.max(0,Math.min(1,I.scrollTop/k))*(H-h)}px)`}
   // hauteur fixe : celle du plus grand cartouche, dépliables fermés
   function cxSize(T){const O=[...T.querySelectorAll('details[open]')];O.forEach(d=>{d.open=false});T.style.height='';const h=Math.min(T.offsetHeight,Math.round(innerHeight*.44));O.forEach(d=>{d.open=true});T.style.height=h+'px';T.querySelectorAll('.cxi').forEach(cxBar)}
   const cxSoft=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
   // boutons du menu plus hauts que larges : on affiche l'intitulé « Contact » (vérifié avec l'intitulé affiché, pour ne pas osciller)
   function htFit(){const H=root.querySelector('.ishome .home'),b=root.querySelector('.ishome .hgrid>.ht');if(!H||!b)return;H.classList.add('htall');const r=b.getBoundingClientRect();if(r.height<=r.width)H.classList.remove('htall')}
-  function cxInit(){const T=root.querySelector('.cxt');if(!T)return;htFit();cxSize(T);htFit();if(st.cx)T.scrollLeft=st.cx*T.clientWidth;
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(T.isConnected){htFit();cxSize(T)}});
+  function adFit(){root.querySelectorAll('.ishome .contact .adl').forEach(s=>{s.style.fontSize='';if(getComputedStyle(s).whiteSpace!=='nowrap')return;const w=s.parentElement.clientWidth;let f=parseFloat(getComputedStyle(s).fontSize);while(s.scrollWidth>w+.5&&f>11){f-=.25;s.style.fontSize=f+'px'}})}
+  function cxInit(){const T=root.querySelector('.cxt');if(!T)return;adFit();htFit();cxSize(T);htFit();if(st.cx)T.scrollLeft=st.cx*T.clientWidth;
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(T.isConnected){adFit();htFit();cxSize(T)}});
     T.addEventListener('scroll',()=>cxSync(T),{passive:true});T.querySelectorAll('.cxi').forEach(I=>I.addEventListener('scroll',()=>cxBar(I),{passive:true}));
     // dépliable : la hauteur ne change pas, le texte déplié remonte dans le cartouche
     T.querySelectorAll('details').forEach(d=>{const I=d.closest('.cxi'),s=d.querySelector('summary');s.addEventListener('click',()=>setTimeout(()=>{cxBar(I);I.scrollTo({top:d.open?I.scrollTop+s.getBoundingClientRect().top-I.getBoundingClientRect().top-8:0,behavior:cxSoft()})},30))})}
-  window.addEventListener('resize',()=>{const T=root.querySelector('.cxt');if(T){const n=st.cx||0;htFit();cxSize(T);T.scrollLeft=n*T.clientWidth}});
+  window.addEventListener('resize',()=>{const T=root.querySelector('.cxt');if(T){const n=st.cx||0;adFit();htFit();cxSize(T);T.scrollLeft=n*T.clientWidth}});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;e.stopPropagation();const T=b.closest('.cxw').querySelector('.cxt');T.scrollTo({left:+b.dataset.cx*T.clientWidth,behavior:cxSoft()})},true);
   // fenêtre « mentions légales, confidentialité et cookies » (même style que le calendrier en fenêtre)
   function ipHTML(open){
@@ -4842,7 +4848,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.5';
+const APP_VERSION='v261221.6';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
