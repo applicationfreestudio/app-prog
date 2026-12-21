@@ -1689,6 +1689,8 @@ mask-image:radial-gradient(circle calc(var(--rd)/2 + 10px) at calc(50% + 3px) ca
 .env-rg{display:flex;flex-direction:column;gap:4px;margin:12px 2px 0;font:500 13px var(--pf);color:#5d5864}
 .env-rg input{width:100%;accent-color:var(--caln,#700000)}
 .env-tg{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px 6px 8px;border:1.5px solid #ECE8E2;border-radius:999px;background:#fff;font:500 13px var(--pf);color:#5d5864;cursor:pointer}
+.envies .nt-tgw,.envies .env-row{justify-content:flex-start} /* v261221.10 : Mes envies, sélecteurs alignés à gauche */
+.env-st{margin:0 2px 10px;font:600 15px var(--pf);color:#3a3740}
 .env-tg .env-sw2{width:28px;height:16px;border-radius:999px;background:#D8D3DB;position:relative;transition:background .15s}
 .env-tg .env-sw2::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
 .env-tg.on .env-sw2{background:var(--calg,var(--caln,#700000))}
@@ -3498,7 +3500,7 @@ function mountPublic(root,data,opts){
     const closed=sessionStorage.getItem('ej-envc')!=='0';
     return `<main class="home envies">${window.EJ_PUSH&&!opts.noPush?(()=>{const sh=sessionStorage.getItem('ej-ntc')==='1';return `<section class="env-card nt-card${sh?' shut':''}"><button type="button" class="env-hd" data-fk="ej-ntc" aria-expanded="${!sh}"><span class="env-img"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--caln,#700000)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="env-ht"><h2>Mes notifications</h2><small>On te prévient sur ton téléphone</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="env-bd"><div class="nt-body" data-nt></div></div></section>`})():''}<section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><span class="env-img">${envIco(tone(cur[0],it),tone(cur[1],it))}</span><span class="env-ht"><h2>Mon appli</h2><small>Ça ne change que sur ton appareil</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="env-bd"><hr class="env-hr">
-      ${(()=>{let on=false;try{on=localStorage.getItem('ej-prog1')==='1'}catch(_){}return `<div class="nt-tgw"><button type="button" class="env-tg${on?' on':''}" data-myprog aria-pressed="${on}"><span class="env-sw2"></span>ouvrir directement le programme</button></div><p class="env-hint nt-h">À l'ouverture de l'appli, tu arrives sur le programme au lieu de l'accueil.</p><hr class="env-sep">`})()}
+      ${(()=>{let on=false;try{on=localStorage.getItem('ej-prog1')==='1'}catch(_){}return `<div class="nt-tgw"><button type="button" class="env-tg${on?' on':''}" data-myprog aria-pressed="${on}"><span class="env-sw2"></span>ouvrir directement le programme</button></div><p class="env-hint nt-h">À l'ouverture de l'appli, tu arrives sur le programme au lieu de l'accueil.</p><hr class="env-sep"><h3 class="env-st">Couleur et image de fond</h3>`})()}
       ${base.forceTheme?'<p class="env-lock">En ce moment, l\'espace jeunes impose ses couleurs à tout le monde.</p>':''}
       <div class="${base.forceTheme?'lock':''}"><div class="env-pv">
         ${envSq(0,cur[0])}
@@ -4852,7 +4854,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.9';
+const APP_VERSION='v261221.10';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
