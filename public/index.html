@@ -1525,11 +1525,21 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .cxd i{width:8px;height:8px;border-radius:50%;background:rgba(20,19,23,.22);transition:background .2s,transform .2s}.cxd .on i{background:var(--caln,#C13584);transform:scale(1.2)}
 /* v261221.3 : contact sans intitulé, nom de la structure en gras ; points du cartouche à égale distance du cartouche et des logos */
 .contact .cnm{font-weight:700;color:#141317}
-.ishome .hgrid.rond{position:relative;grid-template-rows:1fr 1fr!important;container-type:size}
+/* v261221.4 : intitulé « Contact » seulement quand les boutons du menu sont plus hauts que larges (grands écrans) */
+.ishome .contact .cn.cnt{display:none}.ishome .home.htall .contact .cn.cnt{display:block}
+.ishome .hgrid.rond{position:relative;grid-template-rows:1fr 1fr!important;container-type:size;--rd:clamp(70px,34cqmin,112px)}
+/* v261221.4 : écrans de moins de 740 px de haut, bouton rond un peu plus petit par rapport aux carrés (texte moins près du rond) */
+@media (max-height:739px){.ishome .hgrid.rond{--rd:clamp(62px,29cqmin,100px)}}
+/* v261221.4 : les quatre boutons sont découpés en rond autour du bouton central (le fond de l'accueil se voit dans l'anneau, comme entre les boutons) */
+.ishome .hgrid.rond>.ht{--cut:calc(var(--rd)/2 + 10px);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:calc(100% + 12px) calc(100% + 12px);mask-size:calc(100% + 12px) calc(100% + 12px);-webkit-mask-position:0 0;mask-position:0 0;-webkit-mask-clip:no-clip;mask-clip:no-clip}
+.ishome .hgrid.rond>.ht:nth-child(1){-webkit-mask-image:radial-gradient(circle var(--cut) at calc(100% - 7px) calc(100% - 7px),transparent 99%,#000 100%);mask-image:radial-gradient(circle var(--cut) at calc(100% - 7px) calc(100% - 7px),transparent 99%,#000 100%)}
+.ishome .hgrid.rond>.ht:nth-child(2){-webkit-mask-image:radial-gradient(circle var(--cut) at -5px calc(100% - 7px),transparent 99%,#000 100%);mask-image:radial-gradient(circle var(--cut) at -5px calc(100% - 7px),transparent 99%,#000 100%)}
+.ishome .hgrid.rond>.ht:nth-child(3){-webkit-mask-image:radial-gradient(circle var(--cut) at calc(100% - 7px) -5px,transparent 99%,#000 100%);mask-image:radial-gradient(circle var(--cut) at calc(100% - 7px) -5px,transparent 99%,#000 100%)}
+.ishome .hgrid.rond>.ht:nth-child(4){-webkit-mask-image:radial-gradient(circle var(--cut) at -5px -5px,transparent 99%,#000 100%);mask-image:radial-gradient(circle var(--cut) at -5px -5px,transparent 99%,#000 100%)}
 .ishome .hgrid.rond>.ht{height:100%!important}
 .ishome .hgrid.rond>.ht:nth-child(1){padding:0 8% 10% 0!important}.ishome .hgrid.rond>.ht:nth-child(2){padding:0 0 10% 8%!important}
 .ishome .hgrid.rond>.ht:nth-child(3){padding:10% 8% 0 0!important}.ishome .hgrid.rond>.ht:nth-child(4){padding:10% 0 0 8%!important}
-.ishome .hgrid.rond>.hrdw{--rd:clamp(70px,34cqmin,112px);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--rd) + 20px);height:calc(var(--rd) + 20px);border-radius:50%;background:var(--cream,#F5F4F1);z-index:3;display:grid;place-items:center}
+.ishome .hgrid.rond>.hrdw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--rd) + 20px);height:calc(var(--rd) + 20px);border-radius:50%;background:none;z-index:3;display:grid;place-items:center;pointer-events:none}.ishome .hgrid.rond>.hrdw>*{pointer-events:auto}
 .ishome .hgrid .hrdw>.ht.on.hrd{width:var(--rd)!important;height:var(--rd)!important;aspect-ratio:1!important;border-radius:50%!important;padding:0!important;margin:0!important;display:grid!important;place-items:center;flex:none!important}
 .ishome .hgrid .hrdw>.hrd .hflogo{width:calc(var(--rd)*.62)!important;height:calc(var(--rd)*.62)!important;max-width:none!important;max-height:none!important;object-fit:contain;flex:none!important}
 .ishome .cxd{margin:10px 0 0!important}.ishome .cxd>button{height:8px!important}
@@ -3360,7 +3370,7 @@ function mountPublic(root,data,opts){
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
     if(c.text)L.push(`<li class="ctx">${nlb(c.text)}</li>`);
     // v261218.2 : cartouches qui glissent : contact, horaires du jour (bloc de la page Infos)… Pour en ajouter un : une ligne de plus dans C
-    const ct=`<ul>${L.join('')}</ul>`;INFO_CTX={days:st.days};
+    const ct=`<b class="cn cnt">Contact</b><ul>${L.join('')}</ul>`;INFO_CTX={days:st.days};
     const hb=infoBlocks(info).find(b=>b&&b.t==='hours')||{t:'hours'};
     const C=[{n:'Contact',h:ct},{n:'Horaires du jour',h:infoBlockHTML(hb),c:' cxh'}].filter(x=>x.h);
     if(C.length<2)return `<section class="contact">${ct}</section>`;
@@ -3373,12 +3383,14 @@ function mountPublic(root,data,opts){
   // hauteur fixe : celle du plus grand cartouche, dépliables fermés
   function cxSize(T){const O=[...T.querySelectorAll('details[open]')];O.forEach(d=>{d.open=false});T.style.height='';const h=Math.min(T.offsetHeight,Math.round(innerHeight*.44));O.forEach(d=>{d.open=true});T.style.height=h+'px';T.querySelectorAll('.cxi').forEach(cxBar)}
   const cxSoft=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
-  function cxInit(){const T=root.querySelector('.cxt');if(!T)return;cxSize(T);if(st.cx)T.scrollLeft=st.cx*T.clientWidth;
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(T.isConnected)cxSize(T)});
+  // boutons du menu plus hauts que larges : on affiche l'intitulé « Contact » (vérifié avec l'intitulé affiché, pour ne pas osciller)
+  function htFit(){const H=root.querySelector('.ishome .home'),b=root.querySelector('.ishome .hgrid>.ht');if(!H||!b)return;H.classList.add('htall');const r=b.getBoundingClientRect();if(r.height<=r.width)H.classList.remove('htall')}
+  function cxInit(){const T=root.querySelector('.cxt');if(!T)return;htFit();cxSize(T);htFit();if(st.cx)T.scrollLeft=st.cx*T.clientWidth;
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(T.isConnected){htFit();cxSize(T)}});
     T.addEventListener('scroll',()=>cxSync(T),{passive:true});T.querySelectorAll('.cxi').forEach(I=>I.addEventListener('scroll',()=>cxBar(I),{passive:true}));
     // dépliable : la hauteur ne change pas, le texte déplié remonte dans le cartouche
     T.querySelectorAll('details').forEach(d=>{const I=d.closest('.cxi'),s=d.querySelector('summary');s.addEventListener('click',()=>setTimeout(()=>{cxBar(I);I.scrollTo({top:d.open?I.scrollTop+s.getBoundingClientRect().top-I.getBoundingClientRect().top-8:0,behavior:cxSoft()})},30))})}
-  window.addEventListener('resize',()=>{const T=root.querySelector('.cxt');if(T){const n=st.cx||0;cxSize(T);T.scrollLeft=n*T.clientWidth}});
+  window.addEventListener('resize',()=>{const T=root.querySelector('.cxt');if(T){const n=st.cx||0;htFit();cxSize(T);T.scrollLeft=n*T.clientWidth}});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;e.stopPropagation();const T=b.closest('.cxw').querySelector('.cxt');T.scrollTo({left:+b.dataset.cx*T.clientWidth,behavior:cxSoft()})},true);
   // fenêtre « mentions légales, confidentialité et cookies » (même style que le calendrier en fenêtre)
   function ipHTML(open){
@@ -4826,7 +4838,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.3';
+const APP_VERSION='v261221.4';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
