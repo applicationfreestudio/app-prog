@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Espace jeunes de Selles-sur-Cher - le site</title>
-<script>/* v261214.3 : arrivée par /programme ou /infos : l'appli s'ouvre sur cette page (navigation interne inchangée, par #) */(function(){var m={'/programme':'#programme','/infos':'#infos'}[location.pathname.replace(/\/+$/,'')];if(m&&history.replaceState)history.replaceState(null,'','/'+location.search+(location.hash||m))})();</script>
+<script>/* v261214.3 : arrivée par /programme ou /infos : l'appli s'ouvre sur cette page (navigation interne inchangée, par #) */(function(){var m={'/programme':'#programme','/infos':'#infos'}[location.pathname.replace(/\/+$/,'')];if(m&&history.replaceState)history.replaceState(null,'','/'+location.search+(location.hash||m));else{/* v261221.7 : option « Mon appli » de cet appareil : à l'ouverture, aller directement au programme */try{if(!m&&!location.hash&&localStorage.getItem('ej-prog1')==='1'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search+'#programme')}catch(_){}}})();</script>
 <script>/* v261214.6 : options développeur — débit simulé pour toute l'appli sur cet appareil (indépendant du simulateur d'écran) */(function(){try{if(/[?&]sim=1/.test(location.search))return;var k=localStorage.getItem('ej-slow'),m=/([?&])slow=(3g|2g|gprs)(&|$)/.exec(location.search),cur=m?m[2]:'';if(!/^(3g|2g|gprs)$/.test(k||''))k='';if(k===cur||!navigator.serviceWorker||!navigator.serviceWorker.controller&&k)return;var q=location.search.replace(/([?&])slow=[^&]*(&|$)/,function(a,b,c){return c?b:''}).replace(/^&/,'?');if(q==='?')q='';if(k)q=(q?q+'&':'?')+'slow='+k;location.replace(location.pathname+q+location.hash)}catch(e){}})();</script>
 <!-- v261214.1 : référencement (description, aperçus de partage, adresse officielle, fiche structurée) -->
 <meta name="description" content="Espace jeunes de Selles-sur-Cher, labellisé Info Jeunes Val de Cher Controis : programme des activités, horaires d'accueil, informations et contacts.">
@@ -3511,7 +3511,10 @@ function mountPublic(root,data,opts){
       <label class="env-rg${pvSrc?'':' lock'}"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label></div>
       ${(()=>{const cb=base.tileOp==null?48:+base.tileOp,mn=Math.min(40,Math.floor(cb/5)*5),tv=Math.max(mn,m.tileOp!=null?+m.tileOp:cb);return `<label class="env-rg env-top${base.forceTheme?' lock':''}"><span>intensité des boutons <b>${tv} %</b></span><input type="range" min="${mn}" max="100" step="1" value="${tv}" data-mytop></label>`})()}
       <p class="env-hint env-hint2">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p>
-      </div></section>${devCardHTML()}${footHTML(info)}</main>`}
+      </div></section>${appCardHTML()}${devCardHTML()}${footHTML(info)}</main>`}
+  // v261221.7 : cartouche « Mon appli » (réglages propres à cet appareil) ; 1re option : à l'ouverture, aller directement au programme
+  function appCardHTML(){let sh=false,on=false;try{sh=sessionStorage.getItem('ej-appc')==='1';on=localStorage.getItem('ej-prog1')==='1'}catch(_){}
+    return `<section class="env-card app-card${sh?' shut':''}"><button type="button" class="env-hd" data-fk="ej-appc" aria-expanded="${!sh}"><span class="env-img"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--caln,#700000)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><span class="env-ht"><h2>Mon appli</h2><small>Ça ne change que sur ton appareil</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="env-bd"><div class="nt-tgw"><button type="button" class="env-tg${on?' on':''}" data-myprog aria-pressed="${on}"><span class="env-sw2"></span>ouvrir directement le programme</button></div><p class="env-hint nt-h">À l'ouverture de l'appli, tu arrives sur le programme au lieu de l'accueil.</p></div></section>`}
   // v261213.3 : options développeur cachées (trois touchers sur le fond de « Mes envies ») — seulement sur cet appareil
   function devOn(){try{return localStorage.getItem('ej-dev')==='1'}catch(_){return false}}
   function devCardHTML(){if(!devOn()||window.EJ_IN_SIM)return '';let sh=false;let so=false,sn=false;try{sh=sessionStorage.getItem('ej-devc')==='1';so=sessionStorage.getItem('ej-devsim')==='1';sn=sessionStorage.getItem('ej-devnet')==='1'}catch(_){}
@@ -3572,7 +3575,7 @@ function mountPublic(root,data,opts){
     const t=box.querySelector('[data-ntt]');if(t)t.onclick=()=>ntToggle(on);
     box.querySelectorAll('[data-ntc]').forEach(c=>c.onclick=async()=>{const k=c.dataset.ntc,cur=P.st().topics,nt=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);c.classList.toggle('on');c.textContent=(nt.includes(k)?'✓ ':'')+((window.EJ_PT||P.list()).find(x=>x[0]===k)||[k,k])[1];try{await P.setTopics(nt)}catch(e){}});
   }
-  function envBind(){if(root.querySelector('[data-nt]'))ntPaint();root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
+  function envBind(){if(root.querySelector('[data-nt]'))ntPaint();root.querySelectorAll('[data-myprog]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');try{on?localStorage.setItem('ej-prog1','1'):localStorage.removeItem('ej-prog1')}catch(_){}b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
       c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=window.scrollY;mySet('duo',a);render();window.scrollTo(0,y)}});
     const sty=()=>{const g=root.querySelector('[data-mygrad]'),r=root.querySelector('[data-myrel]');return (g&&g.classList.contains('on')?'g':'f')+(r&&r.classList.contains('on')?'r':'')};
@@ -4848,7 +4851,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.6';
+const APP_VERSION='v261221.7';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
