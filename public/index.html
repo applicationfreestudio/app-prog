@@ -3984,8 +3984,9 @@ function mountPublic(root,data,opts){
       ipFill(pn);ipLabel(pn);setTimeout(()=>ipLabel(pn),700);
       p.after(pn);ia.setAttribute('aria-expanded','true');ia.classList.add('on');return}}
     const ab=e.target.closest('[data-auth]');if(ab){e.stopPropagation();const c=ab.closest('.card'),pn=c&&c.querySelector('.authp[data-ap="'+CSS.escape(ab.dataset.auth)+'"]');
-      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer l'autorisation vide";apFill(pn);apLabel(pn);return}
-      if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab);return}
+      if(pn&&pn.hidden){pn.hidden=false;ab.classList.add('apo');const l=ab.querySelector('.ap-l');if(l)l.textContent="imprimer l'autorisation";apFill(pn);apLabel(pn);return}
+      // v261222.2 : le PDF imprimé reprend ce qui est déjà saisi dans le formulaire (vide sinon) ; date et signature laissées vides, à remplir à la main
+      if(!ab.classList.contains('busy'))authPDF(ab.dataset.auth,ab,pn&&!pn.hidden?Object.assign(apRead(pn),{print:true}):{});return}
     {const lg=e.target.closest('[data-legal]');if(lg){legalOpen(lg.dataset.legal);return}}
     if(e.target.closest('[data-ipop]')){ipPop();return}
     const t=e.target.closest('[data-info],[data-close],[data-past]');
@@ -4053,7 +4054,7 @@ function mountPublic(root,data,opts){
       <div class="pd-lines"><p>Je soussigné(e), Madame / Monsieur <i>${esc(fd.sig||'')}</i></p><p>représentant(e) légal(e) de <i>${esc((fd.parts||[]).filter(Boolean).join(', '))}</i></p><p>Contact téléphonique : <i>${esc(fd.urg||'')}</i></p><p>Adresse mail : <i>${esc(fd.mail||'')}</i></p><p>autorise ${(fd.parts||[]).filter(Boolean).length>1?'leur':'sa'} participation à l'activité suivante :</p></div>
       <div class="pd-card">${pdCal(a,date)}<div class="pd-c">${cardHTML(a,{date,noAuthBtn:true})}</div></div>
       ${info.authCheck===false||!ctext?'':`<div class="pd-check"><span class="box">${fd.ok?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span><p>${nlb(ctext)}</p></div>`}
-      <div class="pd-sign"><div>Fait le ${fd.sig?(()=>{const n=new Date();return `<i class="f">${String(n.getDate()).padStart(2,'0')}</i> / <i class="f">${String(n.getMonth()+1).padStart(2,'0')}</i> / <i class="y f">${n.getFullYear()}</i>`})():'<i></i> / <i></i> / <i class="y"></i>'}</div><div class="sig"><span>Signature du représentant légal</span>${fd.sig?(()=>{const n=new Date();return `<b class="sg-n">${esc(fd.sig)}</b><small class="sg-d">PDF généré le ${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()} à ${n.getHours()}h${String(n.getMinutes()).padStart(2,'0')}</small>`})():''}</div></div>
+      <div class="pd-sign"><div>Fait le ${fd.sig&&!fd.print?(()=>{const n=new Date();return `<i class="f">${String(n.getDate()).padStart(2,'0')}</i> / <i class="f">${String(n.getMonth()+1).padStart(2,'0')}</i> / <i class="y f">${n.getFullYear()}</i>`})():'<i></i> / <i></i> / <i class="y"></i>'}</div><div class="sig"><span>Signature du représentant légal</span>${fd.sig&&!fd.print?(()=>{const n=new Date();return `<b class="sg-n">${esc(fd.sig)}</b><small class="sg-d">PDF généré le ${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()} à ${n.getHours()}h${String(n.getMinutes()).padStart(2,'0')}</small>`})():''}</div></div>
       ${pl.length?`<div class="partners-box"><div class="partners">${pl.map(x=>`<img src="${base}${esc(x)}" alt="">`).join('')}</div>${info.partnersText?`<p>${esc(info.partnersText)}</p>`:''}</div>`:''}`;
     document.body.appendChild(box);frTypo(box);
     try{
@@ -4920,7 +4921,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.19';
+const APP_VERSION='v261222.2';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
