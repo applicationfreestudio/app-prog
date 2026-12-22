@@ -1615,8 +1615,11 @@ html body .fvnt .fvnt-i b{text-decoration:none!important}
 html body .mc-d.today:is(.vac,.shut,.has):not(.vs.ve):not(.cs.ce) span{width:30px!important;height:30px!important}
 /* v261222.19 : cartes de « Mes envies » : même contour et même relief léger que les cartes du programme */
 html body .pub .env-card.env-card{border:1px solid rgba(20,19,23,.06)!important;border-radius:16px!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important}
-/* v261222.20 : accueil : plus l'image de fond est intense, plus le fond des cartouches contact et horaires est clair (voile blanc de 8 % à 68 %) — v261222.21 : voile diminué de 15 points (8 % à 53 %) — v261222.22 : encore 5 points de moins (3 % à 48 %) — v261222.23 : encore 5 points de moins (0 % à 43 %) */
-html body .ishome .cxp>.contact.contact.contact{background:linear-gradient(rgba(255,255,255,max(0,calc(.6*var(--bgi,0) - .17))),rgba(255,255,255,max(0,calc(.6*var(--bgi,0) - .17)))),color-mix(in srgb,var(--t1),var(--t2))!important}
+/* v261222.24 : voile blanc des cartouches contact et horaires selon l'intensité de l'image de fond : supprimé */
+/* v261222.24 : à la place : halo autour des textes et très léger flou, d'autant plus marqués que l'image de fond est intense (--bgi de 0 à 1) */
+html body .ishome .cxp>.contact.contact.contact{-webkit-backdrop-filter:blur(calc(var(--tbl,1.5px) + 1px*var(--bgi,0))) saturate(1.3)!important;backdrop-filter:blur(calc(var(--tbl,1.5px) + 1px*var(--bgi,0))) saturate(1.3)!important}
+html body .ishome .cxp>.contact.contact.contact :is(li,a,span,small,div,b){text-shadow:0 0 calc(3px + 6px*var(--bgi,0)) rgba(255,255,255,calc(.5 + .45*var(--bgi,0))),0 0 calc(1px + 2px*var(--bgi,0)) rgba(255,255,255,calc(.5 + .45*var(--bgi,0)))!important}
+html body .ishome .cxp>.contact.contact.contact .cn,html body .ishome .cxp>.contact.contact.contact .cnm{text-shadow:0 1px 1px rgba(0,0,0,.35),0 0 calc(3px + 6px*var(--bgi,0)) rgba(0,0,0,calc(.2 + .35*var(--bgi,0)))!important}
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
 /* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
 html body .pub.ishome .hgrid>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4),html body .pub.ishome .hgrid .hrdw>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -2px -2px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),2px 2px 0 rgba(20,19,23,.12),0 4px 12px rgba(20,19,23,.06)!important}
@@ -4993,7 +4996,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.23';
+const APP_VERSION='v261222.24';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
