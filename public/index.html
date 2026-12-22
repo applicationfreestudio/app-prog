@@ -1571,8 +1571,8 @@ mask-image:linear-gradient(to right,#000 calc(50% - 5px),transparent calc(50% - 
 html body .ishome .contact li>svg{width:21px!important;height:21px!important;flex:0 0 21px}
 html body .ishome .contact .cn.cnt{padding-left:31px!important;text-transform:uppercase;letter-spacing:.06em}
 html body .ishome .contact .cnm{color:var(--caln,#700000)!important}
-/* v261222.11 : icônes du cartouche contact dans la couleur du thème */
-html body .ishome .contact li>svg.contact-ic,html body .ishome .contact.contact li>svg{color:color-mix(in srgb,var(--caln,#700000) 55%,#fff)!important;stroke:color-mix(in srgb,var(--caln,#700000) 55%,#fff)!important;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+/* v261222.12 : icônes et nom de l'établissement du cartouche contact en blanc (comme CONTACT) */
+html body .ishome .contact .cnm.cnm{color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
 /* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
 html body .pub.ishome .hgrid>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4),html body .pub.ishome .hgrid .hrdw>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -2px -2px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),2px 2px 0 rgba(20,19,23,.12),0 4px 12px rgba(20,19,23,.06)!important}
@@ -4949,7 +4949,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.11';
+const APP_VERSION='v261222.12';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
