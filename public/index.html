@@ -1571,6 +1571,8 @@ mask-image:linear-gradient(to right,#000 calc(50% - 5px),transparent calc(50% - 
 html body .ishome .contact li>svg{width:21px!important;height:21px!important;flex:0 0 21px}
 html body .ishome .contact .cn.cnt{padding-left:31px!important;text-transform:uppercase;letter-spacing:.06em}
 html body .ishome .contact .cnm{color:var(--caln,#700000)!important}
+/* v261222.11 : icônes du cartouche contact dans la couleur du thème */
+html body .ishome .contact li>svg.contact-ic,html body .ishome .contact.contact li>svg{color:color-mix(in srgb,var(--caln,#700000) 55%,#fff)!important;stroke:color-mix(in srgb,var(--caln,#700000) 55%,#fff)!important;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
 /* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
 html body .pub.ishome .hgrid>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4),html body .pub.ishome .hgrid .hrdw>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -2px -2px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),2px 2px 0 rgba(20,19,23,.12),0 4px 12px rgba(20,19,23,.06)!important}
@@ -3625,9 +3627,12 @@ function mountPublic(root,data,opts){
     const t=box.querySelector('[data-ntt]');if(t)t.onclick=()=>ntToggle(on);
     box.querySelectorAll('[data-ntc]').forEach(c=>c.onclick=async()=>{const k=c.dataset.ntc,cur=P.st().topics,nt=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);c.classList.toggle('on');c.textContent=(nt.includes(k)?'✓ ':'')+((window.EJ_PT||P.list()).find(x=>x[0]===k)||[k,k])[1];try{await P.setTopics(nt)}catch(e){}});
   }
-  function envBind(){if(root.querySelector('[data-nt]'))ntPaint();root.querySelectorAll('[data-myprog]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');try{on?localStorage.setItem('ej-prog1','1'):localStorage.removeItem('ej-prog1')}catch(_){}b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=window.scrollY;mySet('tileOp',+r.value);render();window.scrollTo(0,y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
+  /* v261222.11 : réglages « Mon appli » : la page défile dans <main>, pas dans la fenêtre ; on garde sa position après un changement */
+  function envY(y){const sc=root.querySelector('main.envies')||root.closest('.realview')||document.scrollingElement;if(y==null)return sc.scrollTop;sc.scrollTop=y;requestAnimationFrame(()=>{const s2=root.querySelector('main.envies')||sc;s2.scrollTop=y})}
+  function envRe(){const y=envY();render();envY(y)}
+  function envBind(){if(root.querySelector('[data-nt]'))ntPaint();root.querySelectorAll('[data-myprog]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');try{on?localStorage.setItem('ej-prog1','1'):localStorage.removeItem('ej-prog1')}catch(_){}b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62))}};r.onchange=()=>{const y=envY();mySet('tileOp',+r.value);render();envY(y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
-      c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=window.scrollY;mySet('duo',a);render();window.scrollTo(0,y)}});
+      c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=envY();mySet('duo',a);render();envY(y)}});
     const sty=()=>{const g=root.querySelector('[data-mygrad]'),r=root.querySelector('[data-myrel]');return (g&&g.classList.contains('on')?'g':'f')+(r&&r.classList.contains('on')?'r':'')};
     const pvAll=()=>{const m=myTh(),b=root.querySelector('[data-mybal]'),d=balDuo(m.duo||root.__d0,b?+b.value:0);
       [0,1].forEach(i=>{const el=root.querySelector(`[data-pv="${i}"]`);if(el)el.setAttribute('style',themeVars({color:d[i],style:sty()}))})};
@@ -3635,12 +3640,12 @@ function mountPublic(root,data,opts){
       const pick=e=>{const r=q.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),c=hsl2hex(x*360,88,Math.max(8,Math.min(92,(1-y)*100)));
         dot.style.left=x*100+'%';dot.style.top=y*100+'%';dot.style.background=c;const m=myTh(),d=balDuo(m.duo||root.__d0,m.bal).slice();d[i]=c;root.__nd=d;const el=root.querySelector(`[data-pv="${i}"]`);if(el)el.setAttribute('style',themeVars({color:c,style:sty()}))};
       q.addEventListener('pointerdown',e=>{on=true;try{q.setPointerCapture(e.pointerId)}catch(_){}pick(e);e.preventDefault()});q.addEventListener('pointermove',e=>{if(on)pick(e)});
-      const end=()=>{if(!on)return;on=false;if(root.__nd){const y=window.scrollY;mySet('duo',root.__nd);mySet('bal',null);root.__nd=null;render();window.scrollTo(0,y)}};q.addEventListener('pointerup',end);q.addEventListener('pointercancel',end)});
-    {const b=root.querySelector('[data-mybal]');if(b){b.oninput=()=>{b.setAttribute('style',balBg(b.value));pvAll()};b.onchange=()=>{const y=window.scrollY;mySet('bal',+b.value||null);render();window.scrollTo(0,y)}}}
-    root.querySelectorAll('[data-mybgop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const v=+r.value,pi=root.querySelector('.env-pvw img');if(pi)pi.style.opacity=v/100;const img=root.querySelector('.pub>.hbg'),pb=root.querySelector('.pub.ishome');if(img)img.style.opacity=v/100;if(pb){const k=pb.style.getPropertyValue('--kbg');if(k)pb.style.setProperty('--kbg',k.replace(/(var\(--cream\)\s*)\d+(\.\d+)?%/g,'$1'+Math.round(100-v)+'%'))}};r.onchange=()=>{const y=window.scrollY;mySet(r.dataset.myint!=null?'int':'bgOp',+r.value);render();window.scrollTo(0,y)}})}
+      const end=()=>{if(!on)return;on=false;if(root.__nd){const y=envY();mySet('duo',root.__nd);mySet('bal',null);root.__nd=null;render();envY(y)}};q.addEventListener('pointerup',end);q.addEventListener('pointercancel',end)});
+    {const b=root.querySelector('[data-mybal]');if(b){b.oninput=()=>{b.setAttribute('style',balBg(b.value));pvAll()};b.onchange=()=>{const y=envY();mySet('bal',+b.value||null);render();envY(y)}}}
+    root.querySelectorAll('[data-mybgop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const v=+r.value,pi=root.querySelector('.env-pvw img');if(pi)pi.style.opacity=v/100;const img=root.querySelector('.pub>.hbg'),pb=root.querySelector('.pub.ishome');if(img)img.style.opacity=v/100;if(pb){const k=pb.style.getPropertyValue('--kbg');if(k)pb.style.setProperty('--kbg',k.replace(/(var\(--cream\)\s*)\d+(\.\d+)?%/g,'$1'+Math.round(100-v)+'%'))}};r.onchange=()=>{const y=envY();mySet(r.dataset.myint!=null?'int':'bgOp',+r.value);render();envY(y)}})}
   // photo locale réduite (pour tenir dans la mémoire du navigateur)
   async function envPhoto(f){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}localStorage.setItem(MYBG_LS,d);mySet('bg','local');render()}catch(e){alert("Impossible d'enregistrer cette photo sur l'appareil.")}}
+    let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}localStorage.setItem(MYBG_LS,d);mySet('bg','local');envRe()}catch(e){alert("Impossible d'enregistrer cette photo sur l'appareil.")}}
   function homeHTML(info){
     // v261221.3 : Espace famille : bouton rond au centre des quatre boutons (logo seul, même fond et même relief que les autres)
     let FAM='';
@@ -3941,12 +3946,12 @@ function mountPublic(root,data,opts){
     if(!DV_OFF&&fv&&!dv&&e.target.closest('.pub-head .dvdate')&&((st.settings||{}).info||{}).dayByDay){const sec=fvCur&&root.querySelector('#j-'+fvCur);if(sec){dvToggle(sec);return}}
     if(e.target.closest('.fvbar'))return;
     if(e.target.closest('[data-dvback]')||(dv&&e.target.closest('.pub-head .dvdate,.pub-head .logo'))){const sec=dv&&root.querySelector('#j-'+dv);if(sec)dvToggle(sec);return}
-    {if(e.target.closest('[data-myreset]')){['duo','bal','grad','rel','tileOp'].forEach(k=>mySet(k,null));render();return}
-     const du=e.target.closest('[data-duo]');if(du){const i=du.dataset.duo;mySet('duo',i===''?null:DUOS[+i]);render();return}
-     const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);if(v==='')mySet('bgOp',null);render();return}
-     if(e.target.closest('[data-mydel]')){try{localStorage.removeItem(MYBG_LS)}catch(_){}if(myTh().bg==='local')mySet('bg','none');render();return}
-     if(e.target.closest('[data-myrel]')){const b=e.target.closest('[data-myrel]');mySet('rel',!b.classList.contains('on'));render();return}
-     if(e.target.closest('[data-mygrad]')){const b=e.target.closest('[data-mygrad]');mySet('grad',!b.classList.contains('on'));render();return}
+    {if(e.target.closest('[data-myreset]')){['duo','bal','grad','rel','tileOp'].forEach(k=>mySet(k,null));envRe();return}
+     const du=e.target.closest('[data-duo]');if(du){const i=du.dataset.duo;mySet('duo',i===''?null:DUOS[+i]);envRe();return}
+     const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);if(v==='')mySet('bgOp',null);envRe();return}
+     if(e.target.closest('[data-mydel]')){try{localStorage.removeItem(MYBG_LS)}catch(_){}if(myTh().bg==='local')mySet('bg','none');envRe();return}
+     if(e.target.closest('[data-myrel]')){const b=e.target.closest('[data-myrel]');mySet('rel',!b.classList.contains('on'));envRe();return}
+     if(e.target.closest('[data-mygrad]')){const b=e.target.closest('[data-mygrad]');mySet('grad',!b.classList.contains('on'));envRe();return}
      // v261213.3 : trois touchers rapides sur le fond de « Mes envies » : affiche ou masque les options développeur
      if(st.view==='envies'&&!e.target.closest('.env-card,.pub-head,button,a,input,label,select,footer,.lg-foot')){const t=Date.now();window.EJ_DEVT=(window.EJ_DEVT||[]).filter(x=>t-x<700);window.EJ_DEVT.push(t);
        if(window.EJ_DEVT.length>=3){window.EJ_DEVT=[];const on=!devOn();try{on?localStorage.setItem('ej-dev','1'):localStorage.removeItem('ej-dev')}catch(_){}render();if(on)setTimeout(()=>{const c=root.querySelector('.dev-card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},60)}return}
@@ -4944,7 +4949,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.10';
+const APP_VERSION='v261222.11';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
