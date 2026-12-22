@@ -1577,6 +1577,15 @@ html body .ishome .contact .cnm.cnm{color:#fff!important;text-shadow:0 1px 1px r
 html body .pub.ishome .hgrid .ht.on.on,html body .ishome .ht.ht.ht,html body .ishome .cxp>.contact.contact.contact{background:color-mix(in srgb,var(--t1),var(--t2))!important}
 /* v261222.13 : logo et texte des 4 boutons du menu centrés dans le rectangle (plus de décalage vers l'extérieur) */
 html body .pub.ishome .hgrid .ht.on.on:not(.z1):not(.z2):not(.z3):not(.z4){padding:0!important}
+/* v261222.14 : en-tête : le chevron retour sort du flux, le logo et le titre restent exactement à la même place que sur l'accueil */
+html body .pub.pub .pub-head{padding-left:18px!important}
+html body .pub.pub .pub-head .brand{position:relative;column-gap:6px!important;gap:6px!important}
+/* v261222.14 : logo décalé de 6 px vers la droite, le titre ne bouge pas */
+html body .pub.pub .pub-head .brand>.logo{margin-left:6px!important}
+html body .pub.pub:not(#_) .pub-head .back-btn.back-btn{position:absolute!important;left:-17.5px!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;z-index:2}
+/* v261222.14 : carte mise en évidence plus légère : contour plus fin, ombre colorée plus discrète */
+html body .pub .card.hl.hl{border-width:1.5px!important;box-shadow:0 6px 16px -12px color-mix(in srgb,var(--caln,#EE2A7B) 35%,transparent)!important}
+html body .pub .card.hl.hl h3{font-weight:700}
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
 /* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
 html body .pub.ishome .hgrid>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4),html body .pub.ishome .hgrid .hrdw>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -2px -2px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),2px 2px 0 rgba(20,19,23,.12),0 4px 12px rgba(20,19,23,.06)!important}
@@ -4953,7 +4962,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.13';
+const APP_VERSION='v261222.14';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
