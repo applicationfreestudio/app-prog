@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://app-prog.applicationfreestudio.workers.dev/og.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Espace jeunes de Selles-sur-Cher", "description": "Espace jeunes de Selles-sur-Cher, labellisé Info Jeunes Val de Cher Controis : programme des activités, horaires d'accueil, informations et contacts.", "url": "https://app-prog.applicationfreestudio.workers.dev/", "logo": "https://app-prog.applicationfreestudio.workers.dev/og.jpg", "image": "https://app-prog.applicationfreestudio.workers.dev/og.jpg", "telephone": "+33254974072", "email": "sjselles@val2c.fr", "address": {"@type": "PostalAddress", "streetAddress": "24 rue de la Tizardière", "postalCode": "41130", "addressLocality": "Selles-sur-Cher", "addressCountry": "FR"}}</script>
 <link rel="manifest" href="/api/manifest">
-<!-- v261215.1 : favicon simplifié « EJ » (onglets, favoris, Google) ; l'icône de l'application installée reste /api/appicon -->
+<!-- v261215.1 : favicon simplifié « EJ » (onglets, favoris, Google) ; v261222.9 : /favicon-192.png sert désormais le logo réglé dans le créateur (sinon ce favicon par défaut) -->
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/api/appicon/180">
 <meta name="theme-color" content="#F5F4F1">
@@ -1559,6 +1559,7 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 /* v261221.6 : accueil, adresse toujours sur une seule ligne (police réduite si besoin, 11 px minimum) */
 .ishome .contact .ad2{display:none}.ishome .contact .ad1{display:inline}.ishome .contact .adl{display:block;white-space:nowrap}
 .ishome .contact .cn.cnt{display:none}.ishome .home.htall .contact .cn.cnt{display:block}
+.pub-head .logo.img,.pub-head .logo.img.img{background:none!important;border:0!important;box-shadow:none!important;padding:0!important} /* v261222.9 : logo de l'en-tête sans cadre */
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
 /* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
 html body .pub.ishome .hgrid>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4),html body .pub.ishome .hgrid .hrdw>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -2px -2px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),2px 2px 0 rgba(20,19,23,.12),0 4px 12px rgba(20,19,23,.06)!important}
@@ -4932,7 +4933,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.8';
+const APP_VERSION='v261222.9';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,

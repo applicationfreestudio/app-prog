@@ -78,6 +78,15 @@ export async function handleApi(request, env) {
     return json({ library: lib, days: d.public, settings: { info: s.info || {}, periods: s.periods || [], tarifs: s.tarifs || [] } }, 200, { 'cache-control': 'no-cache' });
   }
   // ----- Application installable : manifeste et icônes (générées depuis le logo par l'éditeur, sinon icônes par défaut) -----
+  // v261222.9 : favicon (onglets, favoris, Google) = le logo réglé dans le créateur, sinon le favicon par défaut
+  if (route === 'favicon' && m === 'GET') {
+    const sr = await env.DB.prepare("SELECT data FROM docs WHERE path = 'config/settings'").first();const info = ((sr ? JSON.parse(sr.data) : {}) || {}).info || {};
+    if (info.logo) {
+      const r = await serveImg(env, info.logo);
+      if (r.status === 200) { const h = new Headers(r.headers); h.set('cache-control', 'public, max-age=3600'); return new Response(r.body, { status: 200, headers: h }); }
+    }
+    return env.ASSETS.fetch(new Request(new URL('/favicon-192.png', request.url)));
+  }
   if ((route === 'manifest' || route === 'appicon') && m === 'GET') {
     const sr = await env.DB.prepare("SELECT data FROM docs WHERE path = 'config/settings'").first();const info = ((sr ? JSON.parse(sr.data) : {}) || {}).info || {};const ai = info.appIcons || {};
     if (route === 'appicon') {
