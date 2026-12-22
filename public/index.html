@@ -1554,6 +1554,12 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .ishome .cxp>.contact.contact.cxs.cxov{padding:14px 0!important}.cxs.cxov>.cxi{padding-top:0;padding-bottom:0}.cxs.cxov>.cxr{top:14px;bottom:14px}
 /* v261221.3 : contact sans intitulé, nom de la structure en gras ; points du cartouche à égale distance du cartouche et des logos */
 .contact .cnm{font-weight:700;color:#141317}
+/* v261222.5 : cartouche contact, texte à gauche et boutons ronds à droite */
+.contact .ccC{display:flex;align-items:center;gap:12px}
+.contact .cct{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.35}
+.contact .cct a{color:inherit;text-decoration:none}.contact .cct .ctl{margin-top:4px;font-weight:600}
+.contact .ccb{flex:none;display:flex;flex-direction:column;gap:6px}
+.contact .ccb a{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--caln,#700000);color:var(--caln,#700000);background:rgba(255,255,255,.55);text-decoration:none}
 /* v261221.4 : intitulé « Contact » seulement quand les boutons du menu sont plus hauts que larges (grands écrans) */
 .contact .ad1{display:none}
 /* v261221.6 : accueil, adresse toujours sur une seule ligne (police réduite si besoin, 11 px minimum) */
@@ -3407,7 +3413,20 @@ function mountPublic(root,data,opts){
     if(c.web)L.push(`<li>${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')}<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a></li>`);
     if(c.text)L.push(`<li class="ctx">${nlb(c.text)}</li>`);
     // v261218.2 : cartouches qui glissent : contact, horaires du jour (bloc de la page Infos)… Pour en ajouter un : une ligne de plus dans C
-    const ct=`<b class="cn cnt">Contact</b><ul>${L.join('')}</ul>`;INFO_CTX={days:st.days};
+    // v261222.5 : agencement « texte + boutons ronds » : informations à gauche, itinéraire / appel / mail en boutons ronds à droite
+    const ic2=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const PIN='<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',TELP='<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',MLP='<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>';
+    const adr=String(c.address||'').trim(),TX=[],BT=[];
+    if(nm)TX.push(`<b class="cnm">${esc(nm)}</b>`);
+    if(adr)TX.push(`<span class="adl">${adr.split(/\s*\n\s*/).filter(Boolean).map(esc).join('<span class="ad2"><br></span><span class="ad1">, </span>')}</span>`);
+    if(c.phone)TX.push(`<a class="ctl" href="tel:${esc(String(c.phone).replace(/[^+\d]/g,''))}">${esc(fmtTel(c.phone))}</a>`);
+    if(c.email)TX.push(`<a class="cml" href="mailto:${esc(c.email)}">${esc(c.email)}</a>`);
+    if(c.web)TX.push(`<a href="${esc(/^https?:/.test(c.web)?c.web:'https://'+c.web)}" target="_blank" rel="noopener">${esc(String(c.web).replace(/^https?:\/\//,''))}</a>`);
+    if(c.text)TX.push(`<span class="ctx">${nlb(c.text)}</span>`);
+    if(adr)BT.push(`<a href="${esc(mapUrl(adr))}" target="_blank" rel="noopener noreferrer" aria-label="Itinéraire" title="Itinéraire">${ic2(PIN)}</a>`);
+    if(c.phone)BT.push(`<a href="tel:${esc(String(c.phone).replace(/[^+\d]/g,''))}" aria-label="Appeler" title="Appeler">${ic2(TELP)}</a>`);
+    if(c.email)BT.push(`<a href="mailto:${esc(c.email)}" aria-label="Écrire un mail" title="Écrire un mail">${ic2(MLP)}</a>`);
+    const ct=L.length?`<b class="cn cnt">Contact</b><div class="ccC"><div class="cct">${TX.join('')}</div>${BT.length?`<div class="ccb">${BT.join('')}</div>`:''}</div>`:'';INFO_CTX={days:st.days};
     const hb=infoBlocks(info).find(b=>b&&b.t==='hours')||{t:'hours'};
     const C=[{n:'Contact',h:ct},{n:'Horaires du jour',h:infoBlockHTML(hb),c:' cxh'}].filter(x=>x.h);
     if(C.length<2)return `<section class="contact">${ct}</section>`;
@@ -4923,7 +4942,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.4';
+const APP_VERSION='v261222.5';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
