@@ -1621,6 +1621,8 @@ html body .ishome .cxp>.contact.contact.contact{-webkit-backdrop-filter:blur(cal
 /* v261222.25 : halo remplacé par un contour de texte fin (1 px), plus marqué quand l'image de fond est intense — v261222.26 : contour blanc du texte noir retiré */
 html body .ishome .cxp>.contact.contact.contact :is(li,a,span,small,div,b){text-shadow:none!important}
 html body .ishome .cxp>.contact.contact.contact .cn,html body .ishome .cxp>.contact.contact.contact .cnm{text-shadow:1px 0 0 rgba(0,0,0,calc(.25 + .3*var(--bgi,0))),-1px 0 0 rgba(0,0,0,calc(.25 + .3*var(--bgi,0))),0 1px 0 rgba(0,0,0,calc(.25 + .3*var(--bgi,0))),0 -1px 0 rgba(0,0,0,calc(.25 + .3*var(--bgi,0)))!important}
+/* v261222.27 : « CONTACT » et nom de l'établissement : même effet que le texte des boutons du menu (petite ombre portée) à la place du contour */
+html body .ishome .cxp>.contact.contact.contact .cn.cn,html body .ishome .cxp>.contact.contact.contact .cnm.cnm{text-shadow:none!important;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.5))!important}
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
 /* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
 html body .pub.ishome .hgrid>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4),html body .pub.ishome .hgrid .hrdw>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -2px -2px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),2px 2px 0 rgba(20,19,23,.12),0 4px 12px rgba(20,19,23,.06)!important}
@@ -4997,7 +4999,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.26';
+const APP_VERSION='v261222.27';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
