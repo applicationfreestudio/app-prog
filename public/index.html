@@ -1618,8 +1618,8 @@ html body .pub .env-card.env-card{border:1px solid rgba(20,19,23,.06)!important;
 /* v261222.24 : voile blanc des cartouches contact et horaires selon l'intensité de l'image de fond : supprimé */
 /* v261222.24 : à la place : halo autour des textes et très léger flou, d'autant plus marqués que l'image de fond est intense (--bgi de 0 à 1) */
 html body .ishome .cxp>.contact.contact.contact{-webkit-backdrop-filter:blur(calc(var(--tbl,1.5px) + 1px*var(--bgi,0))) saturate(1.3)!important;backdrop-filter:blur(calc(var(--tbl,1.5px) + 1px*var(--bgi,0))) saturate(1.3)!important}
-/* v261222.25 : halo remplacé par un contour de texte fin (1 px), plus marqué quand l'image de fond est intense */
-html body .ishome .cxp>.contact.contact.contact :is(li,a,span,small,div,b){text-shadow:1px 0 0 rgba(255,255,255,calc(.35 + .5*var(--bgi,0))),-1px 0 0 rgba(255,255,255,calc(.35 + .5*var(--bgi,0))),0 1px 0 rgba(255,255,255,calc(.35 + .5*var(--bgi,0))),0 -1px 0 rgba(255,255,255,calc(.35 + .5*var(--bgi,0)))!important}
+/* v261222.25 : halo remplacé par un contour de texte fin (1 px), plus marqué quand l'image de fond est intense — v261222.26 : contour blanc du texte noir retiré */
+html body .ishome .cxp>.contact.contact.contact :is(li,a,span,small,div,b){text-shadow:none!important}
 html body .ishome .cxp>.contact.contact.contact .cn,html body .ishome .cxp>.contact.contact.contact .cnm{text-shadow:1px 0 0 rgba(0,0,0,calc(.25 + .3*var(--bgi,0))),-1px 0 0 rgba(0,0,0,calc(.25 + .3*var(--bgi,0))),0 1px 0 rgba(0,0,0,calc(.25 + .3*var(--bgi,0))),0 -1px 0 rgba(0,0,0,calc(.25 + .3*var(--bgi,0)))!important}
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
 /* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
@@ -4997,7 +4997,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.25';
+const APP_VERSION='v261222.26';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
