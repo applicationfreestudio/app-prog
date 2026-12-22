@@ -1590,9 +1590,17 @@ html body .pub .card.hl.hl h3{font-weight:700}
 html body .pub.rel .card:not(.isfull):not(.hl):not(.zoomed):not(.lpon){box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)}
 html body .pub.rel .card.hl.hl{box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14),0 6px 16px -12px color-mix(in srgb,var(--caln,#EE2A7B) 35%,transparent)!important}
 /* v261222.15 : en-tête du programme : le cartouche date prend exactement la place du logo (centré dessus), le titre reste à sa place */
-html body .pub.pub .pub-head .brand>.dvdate{margin:4px 4px 4px 10px!important}
+html body .pub.pub .pub-head .brand>.dvdate{margin:4px 4px 4px 10px!important;position:relative;top:1px}
 html body .pub.pub .pub-head .brand:has(>.dvdate){height:auto!important;min-height:0!important}
 @media (max-width:380px){html body .pub.pub .pub-head .brand>.dvdate{margin:3px 3px 3px 9px!important}}
+/* v261222.16 : cartouche date de l'en-tête : sans dégradé, trait fin (1,5 px), relief léger des cartes */
+html body .pub .pub-head .dvdate{box-shadow:none!important;filter:none!important}
+html body .pub .pub-head .dvdate .cal-ico.cal-ico{background:#fff!important;border:1.5px solid var(--caln,#8f4300)!important;filter:none!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important}
+html body .pub .pub-head .dvdate .cal-ico.cal-ico .m{background:var(--caln,#8f4300)!important}
+html body .pub .pub-head .dvdate .cal-ico.cal-ico.shut{border-color:var(--shn,#065e00)!important}
+html body .pub .pub-head .dvdate .cal-ico.cal-ico.shut .m{background:var(--shn,#065e00)!important}
+/* v261222.16 : réglages du thème (créateur et « Mon appli ») : plus de choix dégradé / relief (les réglages déjà enregistrés restent appliqués) */
+.env-row:has(>.env-tgs>[data-tgrad]),.env-row:has(>.env-tgs>[data-mygrad]){display:none!important}
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
 /* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
 html body .pub.ishome .hgrid>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4),html body .pub.ishome .hgrid .hrdw>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -2px -2px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),2px 2px 0 rgba(20,19,23,.12),0 4px 12px rgba(20,19,23,.06)!important}
@@ -4969,7 +4977,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.15';
+const APP_VERSION='v261222.16';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
