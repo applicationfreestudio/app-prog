@@ -1560,8 +1560,14 @@ html.ejld.ejdone .pub .pub-head::after{animation:none;width:100%;transition:widt
 .ishome .contact .ad2{display:none}.ishome .contact .ad1{display:inline}.ishome .contact .adl{display:block;white-space:nowrap}
 .ishome .contact .cn.cnt{display:none}.ishome .home.htall .contact .cn.cnt{display:block}
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
+/* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
+html body .pub.ishome .hgrid>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4),html body .pub.ishome .hgrid .hrdw>.ht.on:not(.z1):not(.z2):not(.z3):not(.z4){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -2px -2px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),2px 2px 0 rgba(20,19,23,.12),0 4px 12px rgba(20,19,23,.06)!important}
+html body .ishome .hgrid.rond>.hrdw::before{background:rgba(20,19,23,.12)!important;-webkit-mask-image:radial-gradient(circle calc(var(--rd)/2 + 10px) at calc(50% + 2px) calc(50% + 2px),transparent 99%,#000 100%),linear-gradient(to right,#000 calc(50% - 3px),transparent calc(50% - 3px),transparent calc(50% + 5px),#000 calc(50% + 5px)),linear-gradient(to bottom,#000 calc(50% - 3px),transparent calc(50% - 3px),transparent calc(50% + 5px),#000 calc(50% + 5px))!important;mask-image:radial-gradient(circle calc(var(--rd)/2 + 10px) at calc(50% + 2px) calc(50% + 2px),transparent 99%,#000 100%),linear-gradient(to right,#000 calc(50% - 3px),transparent calc(50% - 3px),transparent calc(50% + 5px),#000 calc(50% + 5px)),linear-gradient(to bottom,#000 calc(50% - 3px),transparent calc(50% - 3px),transparent calc(50% + 5px),#000 calc(50% + 5px))!important}
+/* v261222.8 : « Contact » et icônes en blanc, avec la même petite ombre que sur les boutons ; plus de bord blanc */
+html body .ishome .contact .cn.cnt{color:#fff!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+html body .ishome .contact li>svg{color:#fff!important;stroke:#fff!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 /* v261222.7 : cartouche du même fond que les boutons du menu, relief plus discret */
-html body .ishome .cxp>.contact.contact{background:linear-gradient(145deg,var(--t1),var(--t2))!important;border:1.5px solid rgba(255,255,255,.55)!important;border-radius:16px!important;-webkit-backdrop-filter:blur(var(--tbl,1.5px)) saturate(1.3)!important;backdrop-filter:blur(var(--tbl,1.5px)) saturate(1.3)!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1.5px -1.5px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),1.5px 1.5px 0 rgba(20,19,23,.08),0 3px 10px rgba(20,19,23,.06)!important}
+html body .ishome .cxp>.contact.contact{background:linear-gradient(145deg,var(--t1),var(--t2))!important;border:0!important;border-radius:16px!important;-webkit-backdrop-filter:blur(var(--tbl,1.5px)) saturate(1.3)!important;backdrop-filter:blur(var(--tbl,1.5px)) saturate(1.3)!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1.5px -1.5px 0 color-mix(in srgb,var(--caln,#C13584) 14%,rgba(255,255,255,.2)),1.5px 1.5px 0 rgba(20,19,23,.08),0 3px 10px rgba(20,19,23,.06)!important}
 .ishome .hgrid.rond{position:relative;grid-template-rows:1fr 1fr!important;container-type:size;--rd:clamp(70px,34cqmin,112px)}
 /* v261221.4 : écrans de moins de 740 px de haut, bouton rond un peu plus petit par rapport aux carrés (texte moins près du rond) */
 @media (max-height:739px){.ishome .hgrid.rond{--rd:clamp(62px,29cqmin,100px)}}
@@ -4926,7 +4932,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.7';
+const APP_VERSION='v261222.8';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
