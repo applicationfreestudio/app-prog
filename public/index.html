@@ -1628,7 +1628,7 @@ html body .ishome .hrdw .hflogo{opacity:calc(.5 + .5*var(--ta,1))}
 /* v261222.29 : aperçu « Mon appli » (image et boutons) : bouton rond de l'Espace famille au centre, sauf s'il est masqué */
 .env-pfam{display:none}
 .env-pvw.pfam .env-pg{--rg:34%}
-.env-pvw.pfam .env-pfam{display:grid;place-items:center;position:absolute;left:50%;top:50%;width:var(--rg);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,var(--pa),var(--pb));border:1.5px solid color-mix(in srgb,var(--caln,#C13584) 60%,rgba(255,255,255,.7));box-shadow:0 0 0 3px rgba(255,255,255,.55);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+.env-pvw.pfam .env-pfam{display:grid;place-items:center;position:absolute;left:50%;top:50%;width:var(--rg);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,var(--pa),var(--pb));border:1.5px solid color-mix(in srgb,var(--caln,#C13584) 60%,rgba(255,255,255,.7));box-shadow:none;-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
 .env-pvw.pfam .env-pfam img{width:62%;height:62%;object-fit:contain}
 .ishome .contact .cn.cnt{padding-left:28px} /* v261222.7 : « Contact » aligné sur le texte (icône 18 px + 10 px d'écart) */
 /* v261222.8 : relief des boutons du menu diminué (liserés plus fins, ombre portée de 2 px plus légère) */
@@ -5006,7 +5006,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.29';
+const APP_VERSION='v261222.30';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
