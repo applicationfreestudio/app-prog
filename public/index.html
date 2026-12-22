@@ -504,7 +504,13 @@ sup{font-size:.62em;vertical-align:.55em;line-height:0;margin-left:.5px}
 .card.zoomed .badge.pq .pq-s{display:none}
 .card.zoomed .badge.pq .pq-d{display:inline}
 .cal-bar .l2 #jump{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.cal-bar .l2 #legend{flex:0 0 auto;padding-left:12px;padding-right:12px}
+.cal-bar #legend{flex:0 0 auto;padding-left:12px;padding-right:12px}
+/* v261221.19 : recherche d'une carte dans le calendrier */
+.cal-bar .l2 .calq{flex:1 1 150px;min-width:0;display:flex;align-items:stretch;border:1px solid var(--cr-line);border-radius:12px;background:#fff;overflow:hidden}
+.cal-bar .l2 .calq.on{border-color:#141317;box-shadow:0 0 0 1px #141317 inset}
+.cal-bar .l2 .calq input{flex:1;min-width:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent;padding:8px 4px 8px 12px;font-size:15px}
+.cal-bar .l2 .calq .btn{border:0;border-radius:0;padding:0 12px;background:transparent}
+.calq-r{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:-2px 0 10px;font-size:14px;color:var(--ink2)}.calq-r .lnk{all:unset;cursor:pointer;color:#141317;text-decoration:underline;text-underline-offset:2px;font-weight:600}
 .cal-bar .l2 #pubmonth{flex:0 1 auto;min-width:0;white-space:normal;line-height:1.1;text-align:center;font-size:14px}
 .dr-foot .pri .dbtn{font-size:14.5px!important;padding-left:8px;padding-right:8px}
 .dr-head .r1 h2{font-size:19px}
@@ -4392,7 +4398,7 @@ function mountPublic(root,data,opts){
   function ntUnseen(){const n=ntHist&&ntHist[0];if(!n)return false;const s=ntGet('ej-ntseen');return s?n.at>s:Date.now()-new Date(n.at).getTime()<7*864e5}
   function ntSeen(){const n=ntHist&&ntHist[0];if(n&&n.at>ntGet('ej-ntseen'))ntSet('ej-ntseen',n.at)}
   // arrivée sur le programme : bandeau ouvert d'office s'il y a du nouveau
-  async function ntAuto(){await ntFetch();if(st.view!=='prog')return;if(ntUnseen()){ntOpen=true;ntPaintStrip();ntSeen()}}
+  async function ntAuto(){await ntFetch();if(st.view!=='prog')return;fvSync();if(ntUnseen()){ntOpen=true;ntPaintStrip();ntSeen()}}
   // accueil : puce sur le bouton du programme tant qu'il y a du nouveau
   async function ntHome(){await ntFetch();if(st.view!=='home')return;const b=root.querySelector('.hgrid [data-go="prog"]');if(!b)return;const on=ntUnseen();let d=b.querySelector('.ntdot');if(on&&!d){d=document.createElement('span');d.className='ntdot';d.setAttribute('aria-label','nouvelle notification');d.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';b.appendChild(d)}else if(!on&&d)d.remove()}
   // v261221.14 : puce en haut à droite de l'icône du bouton (suit la taille de l'icône)
@@ -4456,7 +4462,10 @@ function mountPublic(root,data,opts){
     b('today').classList.toggle('dim',atT);b('today').classList.toggle('on',!atT);
     b('une').classList.toggle('on',fvF.une&&!fvF.star&&!unDis.size);
     // v261221.16 : pas de carte à la une : pas de bouton « à la une »
-    b('une').style.display=root.querySelector('.days>.pinned .card')?'':'none';
+    // v261221.19 : pas de carte à la une : bouton grisé (comme « vacances ») au lieu d'être masqué
+    {const has=!!root.querySelector('.days>.pinned .card');b('une').classList.toggle('off',!has);b('une').setAttribute('aria-disabled',String(!has))}
+    // pas de notification publique : cloche grisée
+    {const nb=b('ntf');if(nb){const no=ntHist!==null&&!ntHist.length;nb.classList.toggle('off',no);nb.setAttribute('aria-disabled',String(no))}}
     b('star').classList.toggle('on',fvF.star);b('vac').classList.toggle('off',!fvVacSec());{const all=Object.keys(st.days),t=iso(new Date()),np=all.filter(k=>k<t).length}fvFit()}
   // le menu tient sur une ligne : texte réduit si besoin
   function fvFit(){return;const bar=root.querySelector('.days>.fvbar');if(!bar)return;const bs=[...bar.querySelectorAll('.fvb:not(.today):not(.star)')];bs.forEach(b=>b.style.fontSize='');let f=14,n=0;const over=()=>{const l=bar.lastElementChild;return l&&l.getBoundingClientRect().right>bar.getBoundingClientRect().right-parseFloat(getComputedStyle(bar).paddingRight)+.5};bar.classList.remove('fvic');while(over()&&f>12&&n<12){f-=.5;n++;bs.forEach(b=>{b.style.fontSize=f+'px';b.style.paddingLeft=b.style.paddingRight=Math.max(6,f-4)+'px'})}
@@ -4911,7 +4920,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261221.18';
+const APP_VERSION='v261221.19';
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
@@ -5314,8 +5323,12 @@ function renderCalendar(main){ensureKitDefs();
   const end=addDays(last,6-dow(last));
   const pers=(st.periods||[]).slice().sort((a,b)=>a.start<b.start?-1:1);
   const monthDays=[];for(let d=first;d<=last;d=addDays(d,1))monthDays.push(d);
-  const FK=['todo','draft','pub','mod'], flt=UI.filter||FK, fOn=flt.length<FK.length;
-  const okF=d=>flt.includes(status(d));
+  const FK=['todo','draft','pub','mod'], flt=UI.filter||FK, fOn0=flt.length<FK.length;
+  // v261221.19 : recherche d'une carte (titre, sous-titre, textes ; sans tenir compte des accents ni des majuscules)
+  const nq=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),cq=nq(UI.calQ).trim();
+  const hitQ=d=>{const day=S.drafts[d]||S.pub[d];if(!day)return false;return (day.slots||[]).some(x=>(x.acts||[]).some(a=>nq(Object.keys(a).filter(k=>typeof a[k]==='string'&&!/id$|img|src|url|ico|color|^key$|date|^t$/i.test(k)).map(k=>a[k]).join(' ')).includes(cq)))};
+  const okF=d=>flt.includes(status(d))&&(!cq||hitQ(d));
+  const fOn=fOn0||!!cq;
   const draftsInMonth=monthDays.filter(d=>okF(d)&&status(d)!=='pub'&&(status(d)!=='todo'||flt.includes('todo')));
   let cells='';
   {const pk=d=>{const p=periodOf(d,st.periods);return p?p.name:''},sep=(d,cls,extra)=>{const p=periodOf(d,st.periods);return `<div class="${cls}${p&&p.type==='vacances'?' vac':''}"><span>${esc(EJ.sepLabel(p))}${extra||''}</span></div>`};
@@ -5331,14 +5344,17 @@ function renderCalendar(main){ensureKitDefs();
   main.innerHTML=`
     ${!st.periods||!st.periods.length?`<div class="note">👉 Commence par les <b>Paramètres</b> : périodes scolaires et de vacances, puis les semaines types avec les horaires d'ouverture. Le calendrier se pré-remplit ensuite tout seul.</div>`:''}
     <div class="cal-bar" ${(()=>{requestAnimationFrame(()=>{const h=document.querySelector('.cr-top');if(h)document.documentElement.style.setProperty('--crh',h.offsetHeight+'px')});return ''})()}>
-      <div class="l1"><button class="btn" data-mv="-1" aria-label="Mois précédent">‹</button><h1>${cap(MONTHS[m-1])} ${y}</h1><button class="btn" data-mv="1" aria-label="Mois suivant">›</button><button class="btn" data-mv="0" title="Aujourd'hui">Auj.</button></div>
-      <div class="l2"><button class="btn" id="legend" title="Légende" aria-label="Légende">Lg</button><button class="btn" id="raz" title="Réinitialiser le mois sur les semaines types" aria-label="Réinitialiser le mois">Raz</button><button class="btn${fOn?' fon':''}" id="filt">Filtre${fOn?' ('+flt.length+')':''} ▾</button>
+      <div class="l1"><button class="btn" data-mv="-1" aria-label="Mois précédent">‹</button><h1>${cap(MONTHS[m-1])} ${y}</h1><button class="btn" data-mv="1" aria-label="Mois suivant">›</button><button class="btn" id="legend" title="Légende" aria-label="Légende">Lg</button><button class="btn" data-mv="0" title="Aujourd'hui">Auj.</button></div>
+      <div class="l2"><button class="btn" id="raz" title="Réinitialiser le mois sur les semaines types" aria-label="Réinitialiser le mois">Raz</button><button class="btn${fOn0?' fon':''}" id="filt">Filtre${fOn0?' ('+flt.length+')':''} ▾</button><form class="calq${cq?' on':''}" role="search" onsubmit="return false"><input type="search" id="calq" class="in" placeholder="chercher" value="${esc(UI.calQ||'')}" enterkeyhint="search" aria-label="Chercher une carte dans le calendrier"><button type="submit" class="btn" id="calqgo" aria-label="Chercher"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></form>
       <button class="btn go" id="pubmonth" ${draftsInMonth.length?'':'disabled'} title="Mettre en ligne les brouillons du mois">${draftsInMonth.length?'Publier '+MONTHS[m-1]+'<small>'+draftsInMonth.length+' jour'+(draftsInMonth.length>1?'s':'')+'</small>':'Rien à publier'}</button></div>
     </div>
+    ${cq?(()=>{const n=monthDays.filter(okF).length,oth={};Object.keys(S.drafts).concat(Object.keys(S.pub)).forEach(d=>{if(d.slice(0,7)!==UI.month&&!oth[d]&&hitQ(d))oth[d]=1});const mo={};Object.keys(oth).forEach(d=>{mo[d.slice(0,7)]=(mo[d.slice(0,7)]||0)+1});const ml=Object.keys(mo).sort();return `<div class="calq-r"><span>« ${esc(UI.calQ.trim())} » : ${n?n+' jour'+(n>1?'s':'')+' ce mois-ci':'rien ce mois-ci'}</span>${ml.length?`<span>· aussi en ${ml.map(k=>`<button class="lnk" data-cqm="${k}">${MONTHS[+k.slice(5)-1]} ${k.slice(0,4)} (${mo[k]})</button>`).join(', ')}</span>`:''}<button class="lnk" id="calqx">effacer</button></div>`})():''}
     <div class="cal">${DAYS.map(d=>`<div class="cal-h">${d}</div>`).join('')}${cells}</div>`;
   main.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const n=+b.dataset.mv;if(!n)UI.month=TODAY.slice(0,7);else{const d=new Date(y,m-1+n,1);UI.month=iso(d).slice(0,7)}render();
     // « Auj. » : on arrive directement sur la journée d'aujourd'hui
     if(!n)requestAnimationFrame(()=>{const t=document.querySelector('.cell.today');if(t){t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1300)}})});
+  {const f=main.querySelector('.calq'),i=main.querySelector('#calq');const go=()=>{UI.calQ=i.value;render()};f.onsubmit=e=>{e.preventDefault();go();return false};i.addEventListener('search',()=>{if(!i.value&&UI.calQ){UI.calQ='';render()}});
+   const x=main.querySelector('#calqx');if(x)x.onclick=()=>{UI.calQ='';render()};main.querySelectorAll('[data-cqm]').forEach(b=>b.onclick=()=>{UI.month=b.dataset.cqm;render()})}
   main.querySelector('#filt').onclick=e=>{
     if(document.querySelector('.fpop')){document.querySelectorAll('.pvpop').forEach(x=>x.remove());return}
     document.querySelectorAll('.pvpop').forEach(x=>x.remove());
