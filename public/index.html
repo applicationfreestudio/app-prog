@@ -5012,7 +5012,8 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261223.3';
+const APP_VERSION='v261223.4';
+/* v261223.4 : les semaines types (scolaire, vacances) réapparaissent dans Calendrier → Paramétrage : elles étaient restées dans les paramètres masqués lors de la réorganisation des pages */
 /* v261223.1 : Safari (iPhone) ne redessine pas le flou des boutons quand l'image de fond de l'accueil arrive après eux (débit faible) :
    à la fin du chargement de l'image, on coupe le flou une image puis on le remet, ce qui force Safari à le recalculer */
 (function(){function rep(){const els=[...document.querySelectorAll('.ishome .hgrid .ht,.ishome .hrdw,.ishome .cxp>*,.env-pg i,.env-pfam')];if(!els.length)return;els.forEach(e=>{e.style.setProperty('-webkit-backdrop-filter','none','important');e.style.setProperty('backdrop-filter','none','important')});requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>{e.style.removeProperty('-webkit-backdrop-filter');e.style.removeProperty('backdrop-filter')})))}
@@ -5364,7 +5365,7 @@ function setReorg(main,page){
   const mk=(key,title,nodes)=>{const d=document.createElement('details');d.className='panel fold';d.dataset.fold=key;if(UI.open[key])d.open=true;d.innerHTML=`<summary><h2>${title}</h2></summary><div class="fbody"></div>`;const b=d.querySelector('.fbody');nodes.forEach(n=>{if(n)b.appendChild(n)});d.addEventListener('toggle',()=>{UI.open[key]=d.open});return d};
   let L=[],title='Paramètres globaux',intro='';
   if(page==='cal-param'){title='Paramètres du calendrier';intro='Ces réglages pré-remplissent le calendrier. Les journées déjà construites ne sont pas modifiées.';
-    L=[pick('periodes'),pick('fermeture'),pick('aff-cal'),pick('aff-cal-def'),pick('aff-cal-jour'),mk('cal-cartes','Cartes : intitulés et nocturne',[...kids('th-intitules'),nh,nl]),mk('cal-icones',"Kit d'icônes de l'éditeur",kids('th-icones'))]}
+    L=[pick('periodes'),pick('fermeture'),main.querySelector('[data-wt="scolaire"]'),main.querySelector('[data-wt="vacances"]'),pick('aff-cal'),pick('aff-cal-def'),pick('aff-cal-jour'),mk('cal-cartes','Cartes : intitulés et nocturne',[...kids('th-intitules'),nh,nl]),mk('cal-icones',"Kit d'icônes de l'éditeur",kids('th-icones'))]}
   else if(page==='menu'){title='Menu principal';
     L=[mk('menu-theme','Thème',kids('th-couleurs').filter(n=>n!==nh&&n!==nl)),mk('menu-police','Police',kids('th-police')),pick('aff-home')]}
   else L=[pick('aff-global'),pick('legal'),pick('externes'),pick('tarifs'),pick('ages'),pick('inscription'),pick('autorisation'),pick('acces'),pick('p-save'),pick('token')];
