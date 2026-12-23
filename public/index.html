@@ -3356,7 +3356,7 @@ function dayHTML(day,settings,opts){
   const d=parse(day.date);
   const sl=day.closed?[]:perSort((day.slots||[]).filter(x=>x.start||x.end));
   const U=opts&&opts.until, d2=U?parse(U):null, sameM=!U||(d.getMonth()===d2.getMonth());
-  const head=U?`<div class="m">${MONTHS_S[d.getMonth()].replace('.','')}${sameM?'':' – '+MONTHS_S[d2.getMonth()].replace('.','')}</div><div class="rng2 rngc"><b>${sameM?DAYS_S[dow(day.date)]+' '+d.getDate():d.getDate()+' '+MONTHS_S[d.getMonth()]}</b><span>à</span><b>${sameM?DAYS_S[dow(U)]+' '+d2.getDate():d2.getDate()+' '+MONTHS_S[d2.getMonth()]}</b></div>`
+  const head=U?`<div class="m">${MONTHS_S[d.getMonth()].replace('.','')}${sameM?'':' – '+MONTHS_S[d2.getMonth()].replace('.','')}</div><div class="rng2 rngc"><b>${sameM?DAYS_S[dow(day.date)]+' '+d.getDate():d.getDate()+' '+MONTHS_S[d.getMonth()]}</b><span>${U===addDays(day.date,1)&&!day.closed?'et':'à'}</span><b>${sameM?DAYS_S[dow(U)]+' '+d2.getDate():d2.getDate()+' '+MONTHS_S[d2.getMonth()]}</b></div>`
     :`<div class="m">${MONTHS_S[d.getMonth()].replace('.','')}</div><div class="d">${d.getDate()}</div><div class="w">${DAYS_S[dow(day.date)]}</div>`;
   const left=`<aside class="dcol"><div class="cal-ico${day.closed?' shut':''}${U?' multi':''}"${day.closed&&day.closedReason?` title="${esc(day.closedReason)}"`:''}>${head}
     <div class="h">${day.closed?'<span class="off">Fermé</span>':(()=>{
@@ -4306,7 +4306,7 @@ function mountPublic(root,data,opts){
         // même calendrier que dans la journée ; pour plusieurs jours regroupés : horaires dans le calendrier, période en sous-titre
         dd.className='dvdate';dd.innerHTML='';let rng='';if(ci){const cl=ci.cloneNode(true);const r2=cl.querySelector('.rng2');if(multi&&r2){rng=(b=>b.length===2?'du '+b[0].textContent.trim()+' au '+b[1].textContent.trim():r2.textContent.replace(/\s+/g,' ').trim())([...r2.querySelectorAll('b')]);const rr=dayRanges(d)[0]||[];cl.querySelectorAll('.h').forEach(x=>x.remove());r2.outerHTML=`<div class="dvhh">${rr[0]?`<b>${fmtTH(rr[0])}</b>`:''}${rr[1]?`<small>${rr[0]?'à ':'jusqu\'à '}${fmtTH(rr[1])}</small>`:''}</div>`}else cl.querySelectorAll('.h').forEach(x=>x.remove());
           cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);const LZ=innerWidth<=380?50:72;cl.style.transform='scale('+(LZ/76)+')';dd.style.width=LZ+'px';dd.style.height=LZ+'px'}
-        if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;if(multi&&rng)perSub(sm2,dv,rng);else sm2.textContent=hoursText(d)||''}
+        if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;if(multi&&rng)perSub(sm2,dv,grpEnd(dv,ci),rng);else sm2.textContent=hoursText(d)||''}
         if(fresh)dd.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}
       if(!nav){nav=document.createElement('div');nav.className='dvnav';nav.innerHTML=`<button type="button" class="l" data-dvgo="-1" aria-label="Jour précédent">${CHEV(-1)}</button><button type="button" class="r" data-dvgo="1" aria-label="Jour suivant">${CHEV(1)}</button>`;pb.appendChild(nav)}
       const ss=dvSecs(),i=ss.indexOf(sec);nav.querySelector('.l').classList.toggle('off',!(i>0||pastHidden()));nav.querySelector('.r').classList.toggle('off',!(i<ss.length-1));
@@ -4462,8 +4462,8 @@ function mountPublic(root,data,opts){
   // types d'une journée (ou d'un groupe de journées) : vacances, mercredi/samedi/dimanche, jour d'école
   function fvTypes(k,until){const out=new Set();let d=k;for(let n=0;n<62;n++){const p=periodOf(d,(st.settings||{}).periods);const w=dow(d);out.add(p&&p.type==='vacances'?'vac':(w===2||w===5||w===6)?'ws':'sch');if(!until||d>=until)break;d=addDays(d,1)}return [...out].join(' ')}
   function fvMark(){const ss=dvSecs();ss.forEach((x,i)=>{const k=x.id.slice(2),d=st.days[k]||{},ci=x.querySelector('.cal-ico'),nx=ss[i+1];
-      const until=ci&&ci.classList.contains('multi')&&nx?addDays(nx.id.slice(2),-1):k;x.dataset.ft=fvTypes(k,until);x.dataset.until=until;x.classList.toggle('fvoff',!!d.closed);x.classList.toggle('fvhl',!!x.querySelector('.card.hl'));x.classList.toggle('fvcl',!!x.querySelector('.cnote'));x.classList.toggle('fvst',!!x.querySelector('.card.hl,.card.resa'))});
-    const Y0=new Date().getFullYear(),YY=k=>parse(k).getFullYear()!==Y0?' '+parse(k).getFullYear():'',L=k=>{const d=parse(k);return DAYS[dow(k)]+' '+(d.getDate()===1?'1er':d.getDate())+' '+MONTHS_S[d.getMonth()]+YY(k)};ss.forEach(x=>{const k=x.id.slice(2),u=x.dataset.until,d=st.days[k]||{};const W2=k=>DAYS[dow(k)]+' '+(parse(k).getDate()===1?'1er':parse(k).getDate()),dl=u&&u!==k?'du '+W2(k)+(MONTHS_S[parse(k).getMonth()]===MONTHS_S[parse(u).getMonth()]&&k.slice(0,4)===u.slice(0,4)?'':' '+MONTHS_S[parse(k).getMonth()]+YY(k))+' au '+L(u):L(k);
+      const until=ci&&ci.classList.contains('multi')?(grpEnd(k,ci)||(nx?addDays(nx.id.slice(2),-1):k)):k;x.dataset.ft=fvTypes(k,until);x.dataset.until=until;x.classList.toggle('fvoff',!!d.closed);x.classList.toggle('fvhl',!!x.querySelector('.card.hl'));x.classList.toggle('fvcl',!!x.querySelector('.cnote'));x.classList.toggle('fvst',!!x.querySelector('.card.hl,.card.resa'))});
+    const Y0=new Date().getFullYear(),YY=k=>parse(k).getFullYear()!==Y0?' '+parse(k).getFullYear():'',L=k=>{const d=parse(k);return DAYS[dow(k)]+' '+(d.getDate()===1?'1er':d.getDate())+' '+MONTHS_S[d.getMonth()]+YY(k)};ss.forEach(x=>{const k=x.id.slice(2),u=x.dataset.until,d=st.days[k]||{};const W2=k=>DAYS[dow(k)]+' '+(parse(k).getDate()===1?'1er':parse(k).getDate()),dl=u&&u!==k&&!d.closed&&u===addDays(k,1)?W2(k)+(MONTHS_S[parse(k).getMonth()]===MONTHS_S[parse(u).getMonth()]&&k.slice(0,4)===u.slice(0,4)?'':' '+MONTHS_S[parse(k).getMonth()]+YY(k))+' et '+L(u):u&&u!==k?'du '+W2(k)+(MONTHS_S[parse(k).getMonth()]===MONTHS_S[parse(u).getMonth()]&&k.slice(0,4)===u.slice(0,4)?'':' '+MONTHS_S[parse(k).getMonth()]+YY(k))+' au '+L(u):L(k);
       const D1=k=>{const n=parse(k).getDate();return DAYS[dow(k)]+' '+(n===1?'1er':String(n))},MM=k=>MONTHS_S[parse(k).getMonth()],cl=u&&u!==k?'du '+D1(k)+(MM(k)===MM(u)&&k.slice(0,4)===u.slice(0,4)?'':' '+MM(k)+(k.slice(0,4)!==u.slice(0,4)?YY(k):''))+' au '+D1(u)+' '+MM(u)+YY(u):'le '+D1(k)+' '+MM(k)+YY(k);
       // intitulé : date et horaires sur une ligne ; fermeture : date, « Fermé », raison
       const hr=d.closed?'':dayRanges(d).map(([a,b])=>a&&b?'de '+fmtTH(a)+' à '+fmtTH(b):a?'à partir de '+fmtTH(a):b?'jusqu\'à '+fmtTH(b):'').filter(Boolean).join(' et ');
@@ -4589,8 +4589,14 @@ function mountPublic(root,data,opts){
   function fvCurReset(){fvCur=null;fvKey=null}
   // cartouche d'une période : « dim. 29 », petit « à », « lun. 30 » (un seul jour : présentation habituelle)
   // v261223.3 : sous-titre d'une période regroupée dans le même mois : « du lundi 21 au mercredi 23 oct. » (jours en entier si ça tient sur une ligne, sinon « du lun 21 au mer 23 oct. »)
-  function perSub(sm,k,fb){const d0=parse(k),m=/^du \S+ (\d+) au \S+ (\d+)$/.exec(fb||'');if(!m||+m[1]!==d0.getDate()||+m[2]<=+m[1]){sm.textContent=fb;return}const d1=new Date(d0.getFullYear(),d0.getMonth(),+m[2]),u=iso(d1);
-    const M=' '+MONTHS_S[d1.getMonth()],L='du '+DAYS[dow(k)]+' '+d0.getDate()+' au '+DAYS[dow(u)]+' '+d1.getDate()+M,S='du '+DAYS_S[dow(k)]+' '+d0.getDate()+' au '+DAYS_S[dow(u)]+' '+d1.getDate()+M;
+  function grpEnd(k,ci){const b=ci?[...ci.querySelectorAll('.rng2 b')]:[];if(b.length!==2)return null;const s=b[1].textContent.trim(),d0=parse(k);let m=/^\S+ (\d+)(?:er)?$/.exec(s);if(m){const d=new Date(d0.getFullYear(),d0.getMonth(),+m[1]);return d>d0?iso(d):null}
+    m=/^(\d+)(?:er)? (\S+)$/.exec(s);if(m){const mi=MONTHS_S.findIndex(x=>x.replace('.','')===m[2].replace('.',''));if(mi<0)return null;const d=new Date(d0.getFullYear()+(mi<d0.getMonth()?1:0),mi,+m[1]);return d>d0?iso(d):null}return null}
+  function perSub(sm,k,u,fb){const d0=parse(k),d1=u?parse(u):null;if(!d1||u<=k){sm.textContent=fb;return}
+    const N=d=>d.getDate()===1?'1er':String(d.getDate()),sameM=d0.getMonth()===d1.getMonth()&&d0.getFullYear()===d1.getFullYear(),M0=' '+MONTHS_S[d0.getMonth()],M1=' '+MONTHS_S[d1.getMonth()];let L,S;
+    // v261223.5 : deux jours de suite regroupés (même créneau) : « mercredi 30 et jeudi 31 déc. »
+    if(u===addDays(k,1)){L=DAYS[dow(k)]+' '+N(d0)+(sameM?'':M0)+' et '+DAYS[dow(u)]+' '+N(d1)+M1;S=DAYS_S[dow(k)]+' '+N(d0)+(sameM?'':M0)+' et '+DAYS_S[dow(u)]+' '+N(d1)+M1}
+    else if(sameM){L='du '+DAYS[dow(k)]+' '+N(d0)+' au '+DAYS[dow(u)]+' '+N(d1)+M1;S='du '+DAYS_S[dow(k)]+' '+N(d0)+' au '+DAYS_S[dow(u)]+' '+N(d1)+M1}
+    else{sm.textContent=fb;return}
     sm.textContent=L;const lh=parseFloat(getComputedStyle(sm).lineHeight)||16;if(sm.scrollHeight>lh*1.5||sm.scrollWidth>sm.clientWidth+1)sm.textContent=S}
   function fvRangeCal(k,e,closed){const d0=parse(k),d1=parse(e),M=d=>MONTHS_S[d.getMonth()].replace('.',''),m=`<div class="m">${M(d0)}${d1.getMonth()!==d0.getMonth()?'–'+M(d1):''}</div>`;
     if(e===k)return m+`<div class="d">${d0.getDate()}</div><div class="w">${DAYS_S[dow(k)]}</div>`;
@@ -4607,7 +4613,7 @@ function mountPublic(root,data,opts){
     dd.className='dvdate';dd.dataset.fv='1';dd.innerHTML='';let rng='';
     if(ci){const cl=ci.cloneNode(true);const r2=cl.querySelector('.rng2');if(multi&&r2){rng=(b=>b.length===2?'du '+b[0].textContent.trim()+' au '+b[1].textContent.trim():r2.textContent.replace(/\s+/g,' ').trim())([...r2.querySelectorAll('b')]);const rr=dayRanges(d)[0]||[];cl.querySelectorAll('.h').forEach(x=>x.remove());r2.outerHTML=`<div class="dvhh">${rr[0]?`<b>${fmtTH(rr[0])}</b>`:''}${rr[1]?`<small>${rr[0]?'à ':'jusqu\'à '}${fmtTH(rr[1])}</small>`:''}</div>`}else cl.querySelectorAll('.h').forEach(x=>x.remove());
       cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);const LZ=innerWidth<=380?50:72;cl.style.transform='scale('+(LZ/76)+')';dd.style.width=LZ+'px';dd.style.height=LZ+'px'}
-    if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.classList.remove('sm2l');if(!isOff&&!isSt&&multi&&rng)perSub(sm2,k,rng);else sm2.textContent=isOff?'Fermé'+((d.closedReason||'').trim()?' · '+d.closedReason.trim():''):isSt?stR:hoursText(d)||'';if(sm2.scrollHeight>parseFloat(getComputedStyle(sm2).lineHeight)*1.5)sm2.classList.add('sm2l')}
+    if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.classList.remove('sm2l');if(!isOff&&!isSt&&multi&&rng)perSub(sm2,k,grpEnd(k,sec.querySelector('.cal-ico')),rng);else sm2.textContent=isOff?'Fermé'+((d.closedReason||'').trim()?' · '+d.closedReason.trim():''):isSt?stR:hoursText(d)||'';if(sm2.scrollHeight>parseFloat(getComputedStyle(sm2).lineHeight)*1.5)sm2.classList.add('sm2l')}
     pb.classList.add('fvdate');if(fresh){dd.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});requestAnimationFrame(fvLayout)}}
   {let raf=0;window.addEventListener('scroll',()=>{if(!fv||dv||raf)return;raf=requestAnimationFrame(()=>{raf=0;if(root.isConnected)fvCalc()})},{capture:true,passive:true});window.addEventListener('resize',()=>{if(fv&&!dv)fvLayout()})}
 
@@ -5012,7 +5018,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261223.4';
+const APP_VERSION='v261223.5';
 /* v261223.4 : les semaines types (scolaire, vacances) réapparaissent dans Calendrier → Paramétrage : elles étaient restées dans les paramètres masqués lors de la réorganisation des pages */
 /* v261223.1 : Safari (iPhone) ne redessine pas le flou des boutons quand l'image de fond de l'accueil arrive après eux (débit faible) :
    à la fin du chargement de l'image, on coupe le flou une image puis on le remet, ce qui force Safari à le recalculer */
