@@ -1625,6 +1625,8 @@ html body .ishome .cxp>.contact.contact.contact .cn,html body .ishome .cxp>.cont
 html body .ishome .cxp>.contact.contact.contact .cn.cn,html body .ishome .cxp>.contact.contact.contact .cnm.cnm{text-shadow:none!important;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.5))!important}
 /* v261222.28 : logo de l'Espace famille : son intensité suit l'intensité d'affichage des boutons (50 % à 100 %) */
 html body .ishome .hrdw .hflogo{opacity:calc(.5 + .5*var(--ta,1))}
+/* v261222.31 : accueil : les 4 boutons du menu ont toujours la même largeur et la même hauteur */
+html body .pub.ishome .hgrid.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
 /* v261222.29 : aperçu « Mon appli » (image et boutons) : bouton rond de l'Espace famille au centre, sauf s'il est masqué */
 .env-pfam{display:none}
 .env-pvw.pfam .env-pg{--rg:34%}
@@ -5006,7 +5008,12 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261222.30';
+const APP_VERSION='v261223.1';
+/* v261223.1 : Safari (iPhone) ne redessine pas le flou des boutons quand l'image de fond de l'accueil arrive après eux (débit faible) :
+   à la fin du chargement de l'image, on coupe le flou une image puis on le remet, ce qui force Safari à le recalculer */
+(function(){function rep(){const els=[...document.querySelectorAll('.ishome .hgrid .ht,.ishome .hrdw,.ishome .cxp>*,.env-pg i,.env-pfam')];if(!els.length)return;els.forEach(e=>{e.style.setProperty('-webkit-backdrop-filter','none','important');e.style.setProperty('backdrop-filter','none','important')});requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>{e.style.removeProperty('-webkit-backdrop-filter');e.style.removeProperty('backdrop-filter')})))}
+document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&(t.classList.contains('hbg')||t.closest('.env-pbg')))rep()},true);
+window.addEventListener('pageshow',()=>setTimeout(rep,60))})();
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
