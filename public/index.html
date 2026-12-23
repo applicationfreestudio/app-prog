@@ -4306,7 +4306,7 @@ function mountPublic(root,data,opts){
         // même calendrier que dans la journée ; pour plusieurs jours regroupés : horaires dans le calendrier, période en sous-titre
         dd.className='dvdate';dd.innerHTML='';let rng='';if(ci){const cl=ci.cloneNode(true);const r2=cl.querySelector('.rng2');if(multi&&r2){rng=(b=>b.length===2?'du '+b[0].textContent.trim()+' au '+b[1].textContent.trim():r2.textContent.replace(/\s+/g,' ').trim())([...r2.querySelectorAll('b')]);const rr=dayRanges(d)[0]||[];cl.querySelectorAll('.h').forEach(x=>x.remove());r2.outerHTML=`<div class="dvhh">${rr[0]?`<b>${fmtTH(rr[0])}</b>`:''}${rr[1]?`<small>${rr[0]?'à ':'jusqu\'à '}${fmtTH(rr[1])}</small>`:''}</div>`}else cl.querySelectorAll('.h').forEach(x=>x.remove());
           cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);const LZ=innerWidth<=380?50:72;cl.style.transform='scale('+(LZ/76)+')';dd.style.width=LZ+'px';dd.style.height=LZ+'px'}
-        if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.textContent=multi&&rng?rng:hoursText(d)||''}
+        if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;if(multi&&rng)perSub(sm2,dv,rng);else sm2.textContent=hoursText(d)||''}
         if(fresh)dd.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}
       if(!nav){nav=document.createElement('div');nav.className='dvnav';nav.innerHTML=`<button type="button" class="l" data-dvgo="-1" aria-label="Jour précédent">${CHEV(-1)}</button><button type="button" class="r" data-dvgo="1" aria-label="Jour suivant">${CHEV(1)}</button>`;pb.appendChild(nav)}
       const ss=dvSecs(),i=ss.indexOf(sec);nav.querySelector('.l').classList.toggle('off',!(i>0||pastHidden()));nav.querySelector('.r').classList.toggle('off',!(i<ss.length-1));
@@ -4588,6 +4588,10 @@ function mountPublic(root,data,opts){
     fvCurReset();fvCalc();pbUpdate()}
   function fvCurReset(){fvCur=null;fvKey=null}
   // cartouche d'une période : « dim. 29 », petit « à », « lun. 30 » (un seul jour : présentation habituelle)
+  // v261223.3 : sous-titre d'une période regroupée dans le même mois : « du lundi 21 au mercredi 23 oct. » (jours en entier si ça tient sur une ligne, sinon « du lun 21 au mer 23 oct. »)
+  function perSub(sm,k,fb){const d0=parse(k),m=/^du \S+ (\d+) au \S+ (\d+)$/.exec(fb||'');if(!m||+m[1]!==d0.getDate()||+m[2]<=+m[1]){sm.textContent=fb;return}const d1=new Date(d0.getFullYear(),d0.getMonth(),+m[2]),u=iso(d1);
+    const M=' '+MONTHS_S[d1.getMonth()],L='du '+DAYS[dow(k)]+' '+d0.getDate()+' au '+DAYS[dow(u)]+' '+d1.getDate()+M,S='du '+DAYS_S[dow(k)]+' '+d0.getDate()+' au '+DAYS_S[dow(u)]+' '+d1.getDate()+M;
+    sm.textContent=L;const lh=parseFloat(getComputedStyle(sm).lineHeight)||16;if(sm.scrollHeight>lh*1.5||sm.scrollWidth>sm.clientWidth+1)sm.textContent=S}
   function fvRangeCal(k,e,closed){const d0=parse(k),d1=parse(e),M=d=>MONTHS_S[d.getMonth()].replace('.',''),m=`<div class="m">${M(d0)}${d1.getMonth()!==d0.getMonth()?'–'+M(d1):''}</div>`;
     if(e===k)return m+`<div class="d">${d0.getDate()}</div><div class="w">${DAYS_S[dow(k)]}</div>`;
     // fermeture : numéros sur la ligne du haut, jours en dessous, « à » centré entre les deux
@@ -4603,7 +4607,7 @@ function mountPublic(root,data,opts){
     dd.className='dvdate';dd.dataset.fv='1';dd.innerHTML='';let rng='';
     if(ci){const cl=ci.cloneNode(true);const r2=cl.querySelector('.rng2');if(multi&&r2){rng=(b=>b.length===2?'du '+b[0].textContent.trim()+' au '+b[1].textContent.trim():r2.textContent.replace(/\s+/g,' ').trim())([...r2.querySelectorAll('b')]);const rr=dayRanges(d)[0]||[];cl.querySelectorAll('.h').forEach(x=>x.remove());r2.outerHTML=`<div class="dvhh">${rr[0]?`<b>${fmtTH(rr[0])}</b>`:''}${rr[1]?`<small>${rr[0]?'à ':'jusqu\'à '}${fmtTH(rr[1])}</small>`:''}</div>`}else cl.querySelectorAll('.h').forEach(x=>x.remove());
       cl.style.transformOrigin='0 0';cl.style.margin='0';dd.appendChild(cl);const LZ=innerWidth<=380?50:72;cl.style.transform='scale('+(LZ/76)+')';dd.style.width=LZ+'px';dd.style.height=LZ+'px'}
-    if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.textContent=isOff?'Fermé'+((d.closedReason||'').trim()?' · '+d.closedReason.trim():''):isSt?stR:multi&&rng?rng:hoursText(d)||'';sm2.classList.remove('sm2l');if(sm2.scrollHeight>parseFloat(getComputedStyle(sm2).lineHeight)*1.5)sm2.classList.add('sm2l')}
+    if(sm2){if(sm2.dataset.orig==null)sm2.dataset.orig=sm2.textContent;sm2.classList.remove('sm2l');if(!isOff&&!isSt&&multi&&rng)perSub(sm2,k,rng);else sm2.textContent=isOff?'Fermé'+((d.closedReason||'').trim()?' · '+d.closedReason.trim():''):isSt?stR:hoursText(d)||'';if(sm2.scrollHeight>parseFloat(getComputedStyle(sm2).lineHeight)*1.5)sm2.classList.add('sm2l')}
     pb.classList.add('fvdate');if(fresh){dd.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});requestAnimationFrame(fvLayout)}}
   {let raf=0;window.addEventListener('scroll',()=>{if(!fv||dv||raf)return;raf=requestAnimationFrame(()=>{raf=0;if(root.isConnected)fvCalc()})},{capture:true,passive:true});window.addEventListener('resize',()=>{if(fv&&!dv)fvLayout()})}
 
@@ -5008,7 +5012,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261223.2';
+const APP_VERSION='v261223.3';
 /* v261223.1 : Safari (iPhone) ne redessine pas le flou des boutons quand l'image de fond de l'accueil arrive après eux (débit faible) :
    à la fin du chargement de l'image, on coupe le flou une image puis on le remet, ce qui force Safari à le recalculer */
 (function(){function rep(){const els=[...document.querySelectorAll('.ishome .hgrid .ht,.ishome .hrdw,.ishome .cxp>*,.env-pg i,.env-pfam')];if(!els.length)return;els.forEach(e=>{e.style.setProperty('-webkit-backdrop-filter','none','important');e.style.setProperty('backdrop-filter','none','important')});requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>{e.style.removeProperty('-webkit-backdrop-filter');e.style.removeProperty('backdrop-filter')})))}
