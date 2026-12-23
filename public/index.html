@@ -5008,12 +5008,19 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261223.1';
+const APP_VERSION='v261223.2';
 /* v261223.1 : Safari (iPhone) ne redessine pas le flou des boutons quand l'image de fond de l'accueil arrive après eux (débit faible) :
    à la fin du chargement de l'image, on coupe le flou une image puis on le remet, ce qui force Safari à le recalculer */
 (function(){function rep(){const els=[...document.querySelectorAll('.ishome .hgrid .ht,.ishome .hrdw,.ishome .cxp>*,.env-pg i,.env-pfam')];if(!els.length)return;els.forEach(e=>{e.style.setProperty('-webkit-backdrop-filter','none','important');e.style.setProperty('backdrop-filter','none','important')});requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>{e.style.removeProperty('-webkit-backdrop-filter');e.style.removeProperty('backdrop-filter')})))}
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&(t.classList.contains('hbg')||t.closest('.env-pbg')))rep()},true);
 window.addEventListener('pageshow',()=>setTimeout(rep,60))})();
+/* v261223.2 : changement de page : l'appli recrée les images à chaque affichage, et Safari les redessine (effet de rechargement).
+   On remet à la place des nouvelles images les anciennes déjà chargées et dessinées, quand l'adresse est la même. */
+(function(){const imgs=n=>n.nodeType!==1?[]:n.tagName==='IMG'?[n]:[...n.querySelectorAll('img')],pool=new Map();let cnt=0;
+new MutationObserver(ms=>{const neu=[];for(const m of ms){m.removedNodes.forEach(n=>imgs(n).forEach(i=>{if(!i.__ejx&&i.complete&&i.naturalWidth&&i.src&&i.closest&&!i.isConnected){if(!pool.has(i.src))pool.set(i.src,[]);const l=pool.get(i.src);if(!l.includes(i)){l.push(i);cnt++}}}));m.addedNodes.forEach(n=>imgs(n).forEach(i=>neu.push(i)))}
+for(const i of neu){if(!i.isConnected||!i.closest('.pub'))continue;const l=pool.get(i.src);let o=null;while(l&&l.length){const c=l.shift();cnt--;if(!c.isConnected){o=c;break}}if(l&&!l.length)pool.delete(i.src);if(!o)continue;
+for(const at of [...o.attributes])if(at.name!=='src'&&!i.hasAttribute(at.name))o.removeAttribute(at.name);for(const at of [...i.attributes])if(at.name!=='src'&&o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value);i.__ejx=1;i.replaceWith(o)}
+while(cnt>80&&pool.size){const k=pool.keys().next().value;cnt-=pool.get(k).length;pool.delete(k)}}).observe(document.documentElement,{childList:true,subtree:true})})();
 window.EJ_VERSION=APP_VERSION;
 
 const S={db:null,user:null,canEdit:false,assets:null,downloads:null,
