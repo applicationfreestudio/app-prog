@@ -1628,7 +1628,7 @@ html body .ishome .hrdw .hflogo{opacity:calc(.5 + .5*var(--ta,1))}
 /* v261224.4 : image de fond retirée de la page programme */
 /* v261224.5 : libellés de date/horaires du calendrier défilant et cartouches d'information à fond uni (jours et cartes) : même police que les horaires des cartes */
 html body .pub.fview .days>section.day:is([id^="j-"],.stay)::before{font-size:12.5px!important;font-weight:500!important;letter-spacing:normal!important}
-html body .pub .days .dnote.dnote.dnote,html body .pub .zwrap .cpre .dnote.dnote.dnote{font-size:12.5px!important;font-weight:500!important;letter-spacing:normal!important}
+html body .pub .days .dnote.dnote.dnote:not(#_),html body .pub .zwrap .dnote.dnote.dnote:not(#_),html body .pub .days .dnote.dnote.dnote:not(#_)>span,html body .pub .zwrap .dnote.dnote.dnote:not(#_)>span{font-size:12.5px!important;font-weight:500!important;letter-spacing:normal!important}
 /* v261222.31 : accueil : les 4 boutons du menu ont toujours la même largeur et la même hauteur */
 html body .pub.ishome .hgrid.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important}
 /* v261222.29 : aperçu « Mon appli » (image et boutons) : bouton rond de l'Espace famille au centre, sauf s'il est masqué */
@@ -5022,7 +5022,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261224.5';
+const APP_VERSION='v261224.6';
 /* v261224.1 : bouton rond de l'Espace famille à taille dynamique : 100 % = taille réglée ; il rétrécit si besoin pour laisser
    un espace d'au moins 8 px autour des icônes et des textes des 4 boutons ; le logo rétrécit moins que le rond (racine du rapport) */
 (function(){let pend=0;function fit(){pend=0;const g=document.querySelector('.pub.ishome .hgrid.rond');if(!g)return;const w=g.querySelector('.hrdw'),b=w&&w.querySelector(':scope>.ht'),lg=w&&w.querySelector('.hflogo');if(!b)return;
