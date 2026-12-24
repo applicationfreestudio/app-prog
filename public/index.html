@@ -5018,7 +5018,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261224.1';
+const APP_VERSION='v261224.2';
 /* v261224.1 : bouton rond de l'Espace famille à taille dynamique : 100 % = taille réglée ; il rétrécit si besoin pour laisser
    un espace d'au moins 8 px autour des icônes et des textes des 4 boutons ; le logo rétrécit moins que le rond (racine du rapport) */
 (function(){let pend=0;function fit(){pend=0;const g=document.querySelector('.pub.ishome .hgrid.rond');if(!g)return;const w=g.querySelector('.hrdw'),b=w&&w.querySelector(':scope>.ht'),lg=w&&w.querySelector('.hflogo');if(!b)return;
@@ -5026,8 +5026,9 @@ const APP_VERSION='v261224.1';
   const R=w.getBoundingClientRect(),B=b.getBoundingClientRect();if(!R.width)return;const cx=R.left+R.width/2,cy=R.top+R.height/2,rd0=B.width,ring=(R.width-B.width)/2,L0=lg?lg.getBoundingClientRect().width:0;
   let m=Infinity;g.querySelectorAll('.ht.on:not(.hrd)').forEach(t=>{if(t.closest('.hrdw'))return;t.querySelectorAll('.ktx,.kicw').forEach(e=>{let r=e.getBoundingClientRect();if(e.classList.contains('ktx')){const rg=document.createRange();rg.selectNodeContents(e);const q=rg.getBoundingClientRect();if(q.width)r=q}
     if(!r.width)return;const dx=Math.max(r.left-cx,0,cx-r.right),dy=Math.max(r.top-cy,0,cy-r.bottom);m=Math.min(m,Math.hypot(dx,dy))})});
-  const maxOut=m-8;if(!isFinite(m)||R.width/2<=maxOut)return;const rd=Math.max(40,2*(maxOut-ring));if(rd>=rd0)return;g.style.setProperty('--rd',rd+'px');
-  if(lg&&L0){const L=L0*Math.sqrt(rd/rd0)+'px';lg.style.setProperty('width',L,'important');lg.style.setProperty('height',L,'important')}}
+  const maxOut=m-8;let rd=rd0;if(isFinite(m)&&R.width/2>maxOut){rd=Math.min(rd0,Math.max(40,2*(maxOut-ring)));if(rd<rd0)g.style.setProperty('--rd',rd+'px')}
+  /* v261224.2 : logo : même marge avec le bord du rond que l'espace entre les boutons (un peu moins sur petit écran) */
+  if(lg){const gp=parseFloat(getComputedStyle(g).columnGap)||10,mg=rd<90?Math.round(gp*.7)+2:gp+3,L=Math.max(16,rd-2*mg)+'px';lg.style.setProperty('width',L,'important');lg.style.setProperty('height',L,'important')}}
  const sch=()=>{if(!pend)pend=requestAnimationFrame(()=>requestAnimationFrame(fit))};window.__ejFitRond=sch;
  window.addEventListener('resize',sch);window.addEventListener('orientationchange',sch);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sch);
  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('.pub,.hgrid')||n.querySelector&&n.querySelector('.hgrid.rond'))){sch();return}}).observe(document.documentElement,{childList:true,subtree:true})})();
