@@ -1660,8 +1660,8 @@ html body .pub.ishome.nobg .hgrid.rond>.hrdw:not(#_)::before,html body .pub.isho
 html body .pub.ishome.nobg .hgrid .hrdw>.ht.on.hrd:not(#_){background:var(--BC)!important;border:1px solid rgba(20,19,23,.10)!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body .pub.ishome.nobg .cxp>.contact.contact.contact:not(#_){background:var(--BC)!important;border:1px solid rgba(20,19,23,.10)!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body .pub.ishome.nobg .cxp>.contact:not(#_) :is(li,a,span,small,div,b){filter:none!important;text-shadow:none!important}
-html body .pub.ishome.nobg .cxp>.contact:not(#_) :is(.cn,.cnm){color:var(--TC)!important;filter:none!important;text-shadow:none!important}
-html body .pub.ishome.nobg .cxp>.contact:not(#_) li>svg{color:oklch(from var(--caln,#8f4300) .45 c h)!important;stroke:oklch(from var(--caln,#8f4300) .45 c h)!important;filter:none!important}
+html body .pub.ishome.nobg .cxp>.contact:not(#_) :is(.cn,.cnm){color:var(--caln,#8f4300)!important;filter:none!important;text-shadow:none!important}
+html body .pub.ishome.nobg .cxp>.contact:not(#_) li>svg{color:var(--caln,#8f4300)!important;stroke:var(--caln,#8f4300)!important;filter:none!important}
 }
 /* v261224.7 : libellés de date/horaires du calendrier défilant un peu plus gras et plus foncés */
 html body .pub.fview .days>section.day:is([id^="j-"],.stay):not(.fvoff)::before{font-weight:600!important;color:#5a5660!important}
@@ -5061,7 +5061,8 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261224.12';
+const APP_VERSION='v261224.13';
+/* v261224.13 : accueil sans image : CONTACT, nom de l'établissement et icônes du cartouche contact dans la couleur du thème, sans l'assombrir */
 /* v261224.12 : Mon appli : choisir l'image de l'espace jeunes remet aussi l'intensité des boutons réglée par le créateur */
 /* v261224.11 : logo du rond de nouveau translucide avec image ; sans image, l'intensité des boutons règle la clarté et l'intensité de leurs couleurs ; aperçus du thème identiques */
 /* v261224.10 : accueil sans image : logo de l'Espace famille opaque */
