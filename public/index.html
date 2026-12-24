@@ -1626,6 +1626,38 @@ html body .ishome .cxp>.contact.contact.contact .cn.cn,html body .ishome .cxp>.c
 /* v261222.28 : logo de l'Espace famille : son intensité suit l'intensité d'affichage des boutons (50 % à 100 %) */
 html body .ishome .hrdw .hflogo{opacity:calc(.5 + .5*var(--ta,1))}
 /* v261224.4 : image de fond retirée de la page programme */
+
+/* v261224.7 : accueil SANS image de fond : boutons à fond uni, relief léger ; couleurs en harmonie « carré » depuis la couleur du thème
+   (4 teintes à 0°, 90°, 180°, 270°, même clarté pastel ; texte et icône dans la version foncée de chaque teinte) ;
+   cartouche contact et intérieur du bouton rond : même fond que la barre de titre (#EDEBE8) */
+@supports (color: oklch(from red l c h)){
+html body .pub.ishome.nobg{--B1:oklch(from var(--caln,#8f4300) .89 max(.045,calc(c*.55)) h);--B2:oklch(from var(--caln,#8f4300) .89 max(.045,calc(c*.55)) calc(h + 90));--B3:oklch(from var(--caln,#8f4300) .89 max(.045,calc(c*.55)) calc(h + 180));--B4:oklch(from var(--caln,#8f4300) .89 max(.045,calc(c*.55)) calc(h + 270));
+--T1:oklch(from var(--caln,#8f4300) .38 max(.09,c) h);--T2:oklch(from var(--caln,#8f4300) .38 max(.09,c) calc(h + 90));--T3:oklch(from var(--caln,#8f4300) .38 max(.09,c) calc(h + 180));--T4:oklch(from var(--caln,#8f4300) .38 max(.09,c) calc(h + 270));
+--BC:#EDEBE8;--TC:oklch(from var(--caln,#8f4300) .36 c h)}
+html body .pub.ishome.nobg .hgrid .ht.on:not(.hrd):not(#_){box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .pub.ishome.nobg .hgrid .ht.on .kic:not(#_){filter:none!important}
+html body .pub.ishome.nobg .hgrid .ht.on .ktx:not(.kic):not(#_){background:none!important;filter:none!important;text-shadow:none!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx1:not(#_){background:var(--B1)!important;border:1px solid color-mix(in oklch,var(--B1),var(--T1) 18%)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx1:not(#_) .kic{background:var(--T1)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx1:not(#_) .ktx:not(.kic){color:var(--T1)!important;-webkit-text-fill-color:var(--T1)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx2:not(#_){background:var(--B2)!important;border:1px solid color-mix(in oklch,var(--B2),var(--T2) 18%)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx2:not(#_) .kic{background:var(--T2)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx2:not(#_) .ktx:not(.kic){color:var(--T2)!important;-webkit-text-fill-color:var(--T2)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx3:not(#_){background:var(--B3)!important;border:1px solid color-mix(in oklch,var(--B3),var(--T3) 18%)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx3:not(#_) .kic{background:var(--T3)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx3:not(#_) .ktx:not(.kic){color:var(--T3)!important;-webkit-text-fill-color:var(--T3)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx4:not(#_){background:var(--B4)!important;border:1px solid color-mix(in oklch,var(--B4),var(--T4) 18%)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx4:not(#_) .kic{background:var(--T4)!important}
+html body .pub.ishome.nobg .hgrid .ht.on.tx4:not(#_) .ktx:not(.kic){color:var(--T4)!important;-webkit-text-fill-color:var(--T4)!important}
+html body .pub.ishome.nobg .hgrid.rond>.hrdw:not(#_){background:transparent!important}
+html body .pub.ishome.nobg .hgrid .hrdw>.ht.on.hrd:not(#_){background:var(--BC)!important;border:1.5px solid oklch(from var(--caln,#8f4300) .5 c h)!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .pub.ishome.nobg .cxp>.contact.contact.contact:not(#_){background:var(--BC)!important;border:1px solid rgba(20,19,23,.10)!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .pub.ishome.nobg .cxp>.contact:not(#_) :is(li,a,span,small,div,b){color:#2a2730!important;filter:none!important;text-shadow:none!important}
+html body .pub.ishome.nobg .cxp>.contact:not(#_) :is(.cn,.cnm){color:var(--TC)!important;filter:none!important;text-shadow:none!important}
+html body .pub.ishome.nobg .cxp>.contact:not(#_) li>svg{color:oklch(from var(--caln,#8f4300) .45 c h)!important;stroke:oklch(from var(--caln,#8f4300) .45 c h)!important;filter:none!important}
+}
+/* v261224.7 : libellés de date/horaires du calendrier défilant un peu plus gras et plus foncés */
+html body .pub.fview .days>section.day:is([id^="j-"],.stay)::before{font-weight:600!important;color:#5a5660!important}
 /* v261224.5 : libellés de date/horaires du calendrier défilant et cartouches d'information à fond uni (jours et cartes) : même police que les horaires des cartes */
 html body .pub.fview .days>section.day:is([id^="j-"],.stay)::before{font-size:12.5px!important;font-weight:500!important;letter-spacing:normal!important}
 html body .pub .days .dnote.dnote.dnote:not(#_),html body .pub .zwrap .dnote.dnote.dnote:not(#_),html body .pub .days .dnote.dnote.dnote:not(#_)>span,html body .pub .zwrap .dnote.dnote.dnote:not(#_)>span{font-size:12.5px!important;font-weight:500!important;letter-spacing:normal!important}
@@ -3815,7 +3847,7 @@ function mountPublic(root,data,opts){
     const tcol=a=>`color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${TI}%,#fff) ${Math.round(a)}%,transparent)`;
     const kbg=`linear-gradient(color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent),color-mix(in srgb,var(--cream) ${info.homeBg&&!opts.noAssets?Math.round((1-hop)*100):100}%,transparent))${info.homeBg&&!opts.noAssets?`,url('${hbgSrc(info.homeBg)}')`:''}`;
     requestAnimationFrame(knock);
-    root.innerHTML=`<div class="pub ishome${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%;--ta:${TA/100};--bgi:${info.homeBg&&!opts.noAssets?Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100:0}">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoPageHTML(infoBlocks(info),{days:st.days})}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();cxInit();ntHome();return}
+    root.innerHTML=`<div class="pub ishome${info.homeBg&&!opts.noAssets?'':' nobg'}${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${st.view==='envies'?' isenv':''}${st.view==='infos'?' isinf':''}${st.view==='insc'||st.view==='resa'?' isinsc':''}${info.tileBold?' tbold':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--tbl:${Math.max(0,Math.min(12,info.tileBlur==null?1.5:+info.tileBlur))}px;--t1:${tcol(TA)};--t2:${tcol(TA*.62)};--t3:${tcol(TA*.5)};--t4:${tcol(TA*.25)};--kbg:${kbg.replace(/"/g,"'")};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%;--ta:${TA/100};--bgi:${info.homeBg&&!opts.noAssets?Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100:0}">${info.homeBg&&!opts.noAssets?`<img class="hbg" src="${hbgSrc(info.homeBg)}" alt="" aria-hidden="true" style="opacity:${Math.max(0,Math.min(100,info.homeBgOp==null?25:+info.homeBgOp))/100}">`:''}${wm}${headHTML(info,wm)}${st.view==='insc'?inscHTML():st.view==='resa'?inscHTML(RESA_URL,'réservation','La réservation arrive bientôt.'):st.view==='envies'?enviesHTML(info,info0):st.view==='infos'?`<main class="home infos"><div class="inf-card">${infoPageHTML(infoBlocks(info),{days:st.days})}</div>${footHTML(info)}</main>`:homeHTML(info)}${st.view==='insc'||st.view==='envies'||st.view==='infos'?'':footHTML(info)}</div>`;envBind();cxInit();ntHome();return}
     root.innerHTML=`<div class="pub${/r$/.test((info.theme||{}).style||'gr')?' rel':''}${info.showNight===false?' nonight':''}${info.fixFoot?' fixfoot':''}" style="--pf:'${font}',system-ui,-apple-system,Segoe UI,sans-serif;${thv};--plh:${Math.max(30,Math.min(140,+info.partH||84))}px;--plfn:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))/100};--plf:${Math.max(0,Math.min(100,info.partFade==null?70:+info.partFade))}%">${wm}${headHTML(info,wm)}
       <main class="days">${pinnedHTML(ks,true)}${pinnedHTML(ks)}${pastBtn}${ks.length&&info.actFooter!==' '?`<p class="act-foot">${esc(info.actFooter||'Programme susceptible d\'être modifié en fonction de la météo, des envies, des opportunités.')}</p>`:''}${ks.length?withSeps(ks):'<div class="pub-empty">Le programme arrive bientôt.</div>'}</main>
       ${footHTML(info)}</div>${st.sheet?sheetHTML(info):''}`;
@@ -5022,10 +5054,10 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261224.6';
+const APP_VERSION='v261224.7';
 /* v261224.1 : bouton rond de l'Espace famille à taille dynamique : 100 % = taille réglée ; il rétrécit si besoin pour laisser
    un espace d'au moins 8 px autour des icônes et des textes des 4 boutons ; le logo rétrécit moins que le rond (racine du rapport) */
-(function(){let pend=0;function fit(){pend=0;const g=document.querySelector('.pub.ishome .hgrid.rond');if(!g)return;const w=g.querySelector('.hrdw'),b=w&&w.querySelector(':scope>.ht'),lg=w&&w.querySelector('.hflogo');if(!b)return;
+(function(){let pend=0;function fit(){pend=0;{const hg=document.querySelector('.pub.ishome .hgrid');if(hg)[...hg.querySelectorAll('.ht.on:not(.hrd)')].filter(e=>!e.closest('.hrdw')).forEach((e,i)=>{e.classList.remove('tx1','tx2','tx3','tx4');e.classList.add('tx'+(i%4+1))})}const g=document.querySelector('.pub.ishome .hgrid.rond');if(!g)return;const w=g.querySelector('.hrdw'),b=w&&w.querySelector(':scope>.ht'),lg=w&&w.querySelector('.hflogo');if(!b)return;
   g.style.removeProperty('--rd');if(lg){lg.style.removeProperty('width');lg.style.removeProperty('height')}
   const R=w.getBoundingClientRect(),B=b.getBoundingClientRect();if(!R.width)return;const cx=R.left+R.width/2,cy=R.top+R.height/2,rd0=B.width,ring=(R.width-B.width)/2,L0=lg?lg.getBoundingClientRect().width:0;
   let m=Infinity;g.querySelectorAll('.ht.on:not(.hrd)').forEach(t=>{if(t.closest('.hrdw'))return;t.querySelectorAll('.ktx,.kicw').forEach(e=>{let r=e.getBoundingClientRect();if(e.classList.contains('ktx')){const rg=document.createRange();rg.selectNodeContents(e);const q=rg.getBoundingClientRect();if(q.width)r=q}
