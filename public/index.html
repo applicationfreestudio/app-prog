@@ -1650,14 +1650,15 @@ html body .pub.ishome.nobg .hgrid .ht.on.tx4:not(#_){background:var(--B4)!import
 html body .pub.ishome.nobg .hgrid .ht.on.tx4:not(#_) .kic{background:var(--T4)!important}
 html body .pub.ishome.nobg .hgrid .ht.on.tx4:not(#_) .ktx:not(.kic){color:var(--T4)!important;-webkit-text-fill-color:var(--T4)!important}
 html body .pub.ishome.nobg .hgrid.rond>.hrdw:not(#_){background:transparent!important}
-html body .pub.ishome.nobg .hgrid .hrdw>.ht.on.hrd:not(#_){background:var(--BC)!important;border:1.5px solid oklch(from var(--caln,#8f4300) .5 c h)!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .pub.ishome.nobg .hgrid.rond>.hrdw:not(#_)::before,html body .pub.ishome.nobg .hgrid.rond>.hrdw:not(#_)::after{display:none!important}
+html body .pub.ishome.nobg .hgrid .hrdw>.ht.on.hrd:not(#_){background:var(--BC)!important;border:1px solid rgba(20,19,23,.10)!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body .pub.ishome.nobg .cxp>.contact.contact.contact:not(#_){background:var(--BC)!important;border:1px solid rgba(20,19,23,.10)!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body .pub.ishome.nobg .cxp>.contact:not(#_) :is(li,a,span,small,div,b){color:#2a2730!important;filter:none!important;text-shadow:none!important}
 html body .pub.ishome.nobg .cxp>.contact:not(#_) :is(.cn,.cnm){color:var(--TC)!important;filter:none!important;text-shadow:none!important}
 html body .pub.ishome.nobg .cxp>.contact:not(#_) li>svg{color:oklch(from var(--caln,#8f4300) .45 c h)!important;stroke:oklch(from var(--caln,#8f4300) .45 c h)!important;filter:none!important}
 }
 /* v261224.7 : libellés de date/horaires du calendrier défilant un peu plus gras et plus foncés */
-html body .pub.fview .days>section.day:is([id^="j-"],.stay)::before{font-weight:600!important;color:#5a5660!important}
+html body .pub.fview .days>section.day:is([id^="j-"],.stay):not(.fvoff)::before{font-weight:600!important;color:#5a5660!important}
 /* v261224.5 : libellés de date/horaires du calendrier défilant et cartouches d'information à fond uni (jours et cartes) : même police que les horaires des cartes */
 html body .pub.fview .days>section.day:is([id^="j-"],.stay)::before{font-size:12.5px!important;font-weight:500!important;letter-spacing:normal!important}
 html body .pub .days .dnote.dnote.dnote:not(#_),html body .pub .zwrap .dnote.dnote.dnote:not(#_),html body .pub .days .dnote.dnote.dnote:not(#_)>span,html body .pub .zwrap .dnote.dnote.dnote:not(#_)>span{font-size:12.5px!important;font-weight:500!important;letter-spacing:normal!important}
@@ -5054,7 +5055,8 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261224.7';
+const APP_VERSION='v261224.8';
+/* v261224.8 : accueil sans image : bouton rond comme les boutons carrés (trait fin neutre, plus d'anneau couleur du thème) ; libellés de fermeture du calendrier défilant de nouveau dans la couleur de fermeture */
 /* v261224.1 : bouton rond de l'Espace famille à taille dynamique : 100 % = taille réglée ; il rétrécit si besoin pour laisser
    un espace d'au moins 8 px autour des icônes et des textes des 4 boutons ; le logo rétrécit moins que le rond (racine du rapport) */
 (function(){let pend=0;function fit(){pend=0;{const hg=document.querySelector('.pub.ishome .hgrid');if(hg)[...hg.querySelectorAll('.ht.on:not(.hrd)')].filter(e=>!e.closest('.hrdw')).forEach((e,i)=>{e.classList.remove('tx1','tx2','tx3','tx4');e.classList.add('tx'+(i%4+1))})}const g=document.querySelector('.pub.ishome .hgrid.rond');if(!g)return;const w=g.querySelector('.hrdw'),b=w&&w.querySelector(':scope>.ht'),lg=w&&w.querySelector('.hflogo');if(!b)return;
