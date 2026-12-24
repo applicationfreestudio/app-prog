@@ -1625,6 +1625,7 @@ html body .ishome .cxp>.contact.contact.contact .cn,html body .ishome .cxp>.cont
 html body .ishome .cxp>.contact.contact.contact .cn.cn,html body .ishome .cxp>.contact.contact.contact .cnm.cnm{text-shadow:none!important;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.5))!important}
 /* v261222.28 : logo de l'Espace famille : son intensité suit l'intensité d'affichage des boutons (50 % à 100 %) */
 html body .ishome .hrdw .hflogo{opacity:calc(.7 + .3*var(--ta,1))}
+html body .pub.ishome.nobg .hrdw .hflogo.hflogo{opacity:1!important}
 /* v261224.4 : image de fond retirée de la page programme */
 
 /* v261224.7 : accueil SANS image de fond : boutons à fond uni, relief léger ; couleurs en harmonie « carré » depuis la couleur du thème
@@ -5055,7 +5056,8 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261224.9';
+const APP_VERSION='v261224.10';
+/* v261224.10 : accueil sans image : logo de l'Espace famille opaque */
 /* v261224.9 : logo de l'Espace famille moins translucide (70 % à 100 %) ; couleurs des horaires rétablies dans le cartouche horaires de l'accueil sans image */
 /* v261224.8 : accueil sans image : bouton rond comme les boutons carrés (trait fin neutre, plus d'anneau couleur du thème) ; libellés de fermeture du calendrier défilant de nouveau dans la couleur de fermeture */
 /* v261224.1 : bouton rond de l'Espace famille à taille dynamique : 100 % = taille réglée ; il rétrécit si besoin pour laisser
