@@ -4050,7 +4050,7 @@ function mountPublic(root,data,opts){
     if(e.target.closest('[data-dvback]')||(dv&&e.target.closest('.pub-head .dvdate,.pub-head .logo'))){const sec=dv&&root.querySelector('#j-'+dv);if(sec)dvToggle(sec);return}
     {if(e.target.closest('[data-myreset]')){['duo','bal','grad','rel','tileOp'].forEach(k=>mySet(k,null));envRe();return}
      const du=e.target.closest('[data-duo]');if(du){const i=du.dataset.duo;mySet('duo',i===''?null:DUOS[+i]);envRe();return}
-     const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);if(v==='')mySet('bgOp',null);envRe();return}
+     const hb2=e.target.closest('[data-hbg]');if(hb2){const v=hb2.dataset.hbg;mySet('bg',v===''?null:v);if(v===''){mySet('bgOp',null);mySet('tileOp',null)}envRe();return}
      if(e.target.closest('[data-mydel]')){try{localStorage.removeItem(MYBG_LS)}catch(_){}if(myTh().bg==='local')mySet('bg','none');envRe();return}
      if(e.target.closest('[data-myrel]')){const b=e.target.closest('[data-myrel]');mySet('rel',!b.classList.contains('on'));envRe();return}
      if(e.target.closest('[data-mygrad]')){const b=e.target.closest('[data-mygrad]');mySet('grad',!b.classList.contains('on'));envRe();return}
@@ -5061,7 +5061,8 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261224.11';
+const APP_VERSION='v261224.12';
+/* v261224.12 : Mon appli : choisir l'image de l'espace jeunes remet aussi l'intensité des boutons réglée par le créateur */
 /* v261224.11 : logo du rond de nouveau translucide avec image ; sans image, l'intensité des boutons règle la clarté et l'intensité de leurs couleurs ; aperçus du thème identiques */
 /* v261224.10 : accueil sans image : logo de l'Espace famille opaque */
 /* v261224.9 : logo de l'Espace famille moins translucide (70 % à 100 %) ; couleurs des horaires rétablies dans le cartouche horaires de l'accueil sans image */
