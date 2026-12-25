@@ -1626,14 +1626,14 @@ html body .env-bgs2 .env-c>span:last-child{font-size:13px!important;line-height:
 .env-mc.lg{width:64px;border-radius:11px}.env-mc.lg>b{font-size:12px;padding:3px 0}.env-mc.lg>i{font-size:26px}.env-mc.lg>em{font-size:12px;padding-bottom:4px}
 .env-mc.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c)}
 .env-rs{width:50px;height:50px;border-radius:12px;background:#fff;border:1px solid rgba(20,19,23,.14);box-shadow:0 1px 2px rgba(20,19,23,.10);display:grid;place-items:center;color:var(--caln)}
-.env-pk{position:fixed;inset:0;z-index:9999;background:rgba(20,19,23,.38);display:grid;place-items:center;padding:16px}
+.env-cpk{position:fixed;inset:0;z-index:9999;background:rgba(20,19,23,.38);display:grid;place-items:center;padding:16px}
 .env-pkb{width:100%;max-width:340px;background:#fff;border-radius:20px;padding:18px 18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);color:#141317}
 .env-pkh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px -4px 14px 0}.env-pkh>b{font-weight:600;font-size:17px}
 .env-pkx{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;background:#F1EFEC;color:#5a5660;display:grid;place-items:center;flex-shrink:0}
 .env-sv{position:relative;height:150px;border-radius:14px;touch-action:none;cursor:crosshair}
 .env-hu{position:relative;height:16px;border-radius:8px;margin:14px 2px 16px;touch-action:none;cursor:pointer;background:linear-gradient(to right,red,#ff0,lime,cyan,blue,#f0f,red)}
 .env-sv>i,.env-hu>i{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);box-sizing:border-box;pointer-events:none}.env-hu>i{top:50%}
-.env-pkc{display:flex;justify-content:center;gap:18px;align-items:flex-end}.env-pkc>span{display:flex;flex-direction:column;align-items:center;gap:6px}.env-pkc small{font-size:11px;font-weight:500;color:#5a5660}
+.env-pkc{display:flex;justify-content:center;gap:18px;align-items:flex-end}.env-pkc>button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}.env-pkc small{font-size:11px;font-weight:500;color:#5a5660}
 .env-pkf{display:flex;gap:10px;margin-top:16px}.env-pkf>button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 6px;border-radius:12px;border:1px solid rgba(20,19,23,.16);font-weight:500;font-size:15px;color:#141317;text-align:center}
 .env-pkf>.env-pkv{border:0;color:#fff;font-weight:600}
 /* v261225.1 : Mon appli : l'aperçu ramène à l'accueil */
@@ -3665,19 +3665,19 @@ function mountPublic(root,data,opts){
   function envComp(c){const h=hex2hsl(c);return hsl2hex(h[0]+180,h[1],h[2])}
   function hex2hsv(c){const m=/^#?([0-9a-f]{6})$/i.exec(c||'');const n=m?parseInt(m[1],16):0,r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let H=0;if(d){H=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return [H,mx?d/mx:0,mx]}
   function hsv2hex(H,S,V){const f=n=>{const k=(n+H/60)%6;return V-V*S*Math.max(0,Math.min(k,4-k,1))};return '#'+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
-  function envPick(i){const m=myTh(),cur=balDuo(m.duo||root.__d0,m.bal).slice(),sty=root.__sty||'fr';let hsv=hex2hsv(cur[i]);
-    const ov=document.createElement('div');ov.className='env-pk';ov.innerHTML=`<div class="env-pkb" role="dialog" aria-modal="true" aria-label="${i?'Couleur des jours fermés':'Couleur du thème'}"><div class="env-pkh"><b>${i?'Couleur des jours fermés':'Couleur du thème'}</b><button type="button" class="env-pkx" aria-label="fermer"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  function envPick(i,c0){const m=myTh(),cur=c0||balDuo(m.duo||root.__d0,m.bal).slice(),sty=root.__sty||'fr';let hsv=hex2hsv(cur[i]);
+    const ov=document.createElement('div');ov.className='env-cpk';ov.innerHTML=`<div class="env-pkb" role="dialog" aria-modal="true" aria-label="${i?'Couleur des jours fermés':'Couleur du thème'}"><div class="env-pkh"><b>${i?'Couleur des jours fermés':'Couleur du thème'}</b><button type="button" class="env-pkx" aria-label="fermer"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="env-sv"><i></i></div><div class="env-hu"><i></i></div><div class="env-pkc"></div>
       <div class="env-pkf"><button type="button" class="env-pkn">annuler</button>${i?'<button type="button" class="env-pka"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/></svg>auto</button>':''}<button type="button" class="env-pkv" style="background:${cur[0]}">valider</button></div></div>`;
-    (root.querySelector('.pub')||document.body).appendChild(ov);
+    {const pb=root.querySelector('.pub');ov.style.fontFamily=getComputedStyle(pb||document.body).fontFamily;document.body.appendChild(ov)}
     const sv=ov.querySelector('.env-sv'),hu=ov.querySelector('.env-hu'),pc=ov.querySelector('.env-pkc'),d1=new Date(),d2=new Date(Date.now()+864e5);
     const paint=()=>{sv.style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${hsv[0]} 100% 50%))`;const s=sv.querySelector('i'),h=hu.querySelector('i');s.style.left=hsv[1]*100+'%';s.style.top=(1-hsv[2])*100+'%';s.style.background=cur[i];h.style.left=hsv[0]/360*100+'%';h.style.background=`hsl(${hsv[0]} 100% 50%)`;
-      pc.innerHTML=`<span>${envMc(cur[0],d1,'lg'+(i?'':' sel'))}<small>ouvert</small></span><span>${envMc(cur[1],d2,'lg'+(i?' sel':''))}<small>fermé</small></span>`;ov.querySelector('.env-pkv').style.background=cur[0]};
+      pc.innerHTML=`<button type="button" data-pk="0" aria-label="couleur du thème">${envMc(cur[0],d1,'lg'+(i?'':' sel'))}<small>ouvert</small></button><button type="button" data-pk="1" aria-label="couleur des jours fermés">${envMc(cur[1],d2,'lg'+(i?' sel':''))}<small>fermé</small></button>`;ov.querySelector('.env-pkv').style.background=cur[0]};
     const set=()=>{cur[i]=hsv2hex(hsv[0],hsv[1],hsv[2]);if(!i)cur[1]=envComp(cur[0]);paint()};
     const drag=(el,f)=>{let on=false;const mv=e=>{const r=el.getBoundingClientRect();f(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)));set()};
       el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}mv(e);e.preventDefault()});el.addEventListener('pointermove',e=>{if(on)mv(e)});['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,()=>{on=false}))};
     drag(sv,(x,y)=>{hsv[1]=x;hsv[2]=1-y});drag(hu,x=>{hsv[0]=x*359.9});
-    const close=()=>ov.remove();ov.addEventListener('click',e=>{e.stopPropagation();if(e.target===ov||e.target.closest('.env-pkx,.env-pkn'))close()});
+    const close=()=>ov.remove();ov.addEventListener('click',e=>{e.stopPropagation();if(e.target===ov||e.target.closest('.env-pkx,.env-pkn'))close();const k=e.target.closest('[data-pk]');if(k&&+k.dataset.pk!==i){close();envPick(+k.dataset.pk,cur)}});
     {const a=ov.querySelector('.env-pka');if(a)a.onclick=()=>{cur[1]=envComp(cur[0]);hsv=hex2hsv(cur[1]);paint()}}
     ov.querySelector('.env-pkv').onclick=()=>{const y=envY();mySet('duo',cur);mySet('bal',null);close();render();envY(y)};paint()}
   function envSq(i,c){const h=hex2hsl(c);return `<div class="env-sq" data-sq="${i}" role="slider" aria-label="${i?'couleur des jours fermés':'couleur des jours ouverts'}"><i style="left:${(h[0]/360*100).toFixed(1)}%;top:${(100-h[2]).toFixed(1)}%;background:${c}"></i></div>`}
@@ -5104,7 +5104,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261225.1'; /* + Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
+const APP_VERSION='v261225.2'; /* + fenêtre de couleur centrée, clic sur un cartouche = bascule vers l'autre couleur (v261225.2) ; Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
 /* v261225.1 : cartouches de date : « jan » au lieu de « janv » pour gagner de la place */
 /* v261224.13 : accueil sans image : CONTACT, nom de l'établissement et icônes du cartouche contact dans la couleur du thème, sans l'assombrir */
 /* v261224.12 : Mon appli : choisir l'image de l'espace jeunes remet aussi l'intensité des boutons réglée par le créateur */
