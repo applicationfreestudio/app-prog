@@ -1613,6 +1613,33 @@ html body .env-card:has([data-myprog]) .env-hint.nt-h+.env-sep{margin-top:14px!i
 html body .fvnt .fvnt-i b{text-decoration:none!important}
 /* v261222.18 : calendrier pop-up : cercle d'aujourd'hui plus petit (30 px) dans un cartouche continu, le contour reste visible */
 html body .mc-d.today:is(.vac,.shut,.has):not(.vs.ve):not(.cs.ce) span{width:30px!important;height:30px!important}
+/* v261225.1 : Mon appli : colonne de 3 boutons (couleurs, retour aux couleurs de l'espace jeunes) et fenêtres de couleur */
+html body .env-bgs2.env-bgs2{grid-template-columns:minmax(0,1fr) 50px auto!important;gap:8px!important}
+html body .env-bgs2 .env-c>span:last-child{font-size:13px!important;line-height:1.15}
+.env-tcol{display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:172px;align-self:center}
+.env-tb{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.env-tb:focus-visible{outline:2px solid var(--caln);outline-offset:2px}
+.env-mc{display:block;width:50px;border-radius:9px;border:1.5px solid var(--c);background:#fff;overflow:hidden;text-align:center;box-shadow:0 1px 2px rgba(20,19,23,.12);font-family:inherit;color:#141317}
+.env-mc>b{display:block;background:var(--c);color:#fff;font-weight:600;font-size:10px;padding:2px 0;letter-spacing:.06em;text-transform:uppercase}
+.env-mc>i{display:block;font-style:normal;font-weight:600;font-size:19px;line-height:1.1}
+.env-mc>em{display:block;font-style:normal;font-weight:500;font-size:10px;padding-bottom:3px}
+.env-mc.lg{width:64px;border-radius:11px}.env-mc.lg>b{font-size:12px;padding:3px 0}.env-mc.lg>i{font-size:26px}.env-mc.lg>em{font-size:12px;padding-bottom:4px}
+.env-mc.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c)}
+.env-rs{width:50px;height:50px;border-radius:12px;background:#fff;border:1px solid rgba(20,19,23,.14);box-shadow:0 1px 2px rgba(20,19,23,.10);display:grid;place-items:center;color:var(--caln)}
+.env-pk{position:fixed;inset:0;z-index:9999;background:rgba(20,19,23,.38);display:grid;place-items:center;padding:16px}
+.env-pkb{width:100%;max-width:340px;background:#fff;border-radius:20px;padding:18px 18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);color:#141317}
+.env-pkh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px -4px 14px 0}.env-pkh>b{font-weight:600;font-size:17px}
+.env-pkx{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;background:#F1EFEC;color:#5a5660;display:grid;place-items:center;flex-shrink:0}
+.env-sv{position:relative;height:150px;border-radius:14px;touch-action:none;cursor:crosshair}
+.env-hu{position:relative;height:16px;border-radius:8px;margin:14px 2px 16px;touch-action:none;cursor:pointer;background:linear-gradient(to right,red,#ff0,lime,cyan,blue,#f0f,red)}
+.env-sv>i,.env-hu>i{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3);box-sizing:border-box;pointer-events:none}.env-hu>i{top:50%}
+.env-pkc{display:flex;justify-content:center;gap:18px;align-items:flex-end}.env-pkc>span{display:flex;flex-direction:column;align-items:center;gap:6px}.env-pkc small{font-size:11px;font-weight:500;color:#5a5660}
+.env-pkf{display:flex;gap:10px;margin-top:16px}.env-pkf>button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 6px;border-radius:12px;border:1px solid rgba(20,19,23,.16);font-weight:500;font-size:15px;color:#141317;text-align:center}
+.env-pkf>.env-pkv{border:0;color:#fff;font-weight:600}
+/* v261225.1 : Mon appli : l'aperçu ramène à l'accueil */
+html body .env-pvw[data-home]{cursor:pointer}
+/* v261225.1 : calendrier pop-up : aujourd'hui fermé → cercle (et pastille de la légende) dans la couleur de fermeture */
+html body .mc-d.today.shut:not(#_)>span,html body .mc-d.today.tshut:not(#_)>span{background:var(--shn,#065e00)!important;color:#fff!important;border-color:var(--shn,#065e00)!important}
 /* v261222.19 : cartes de « Mes envies » : même contour et même relief léger que les cartes du programme */
 html body .pub .env-card.env-card{border:1px solid rgba(20,19,23,.06)!important;border-radius:16px!important;box-shadow:1px 1px 0 rgba(20,19,23,.08),0 1px 1px rgba(20,19,23,.03),0 4px 12px -8px rgba(20,19,23,.14)!important}
 /* v261222.24 : voile blanc des cartouches contact et horaires selon l'intensité de l'image de fond : supprimé */
@@ -3399,8 +3426,8 @@ function dayHTML(day,settings,opts){
   const d=parse(day.date);
   const sl=day.closed?[]:perSort((day.slots||[]).filter(x=>x.start||x.end));
   const U=opts&&opts.until, d2=U?parse(U):null, sameM=!U||(d.getMonth()===d2.getMonth());
-  const head=U?`<div class="m">${MONTHS_S[d.getMonth()].replace('.','')}${sameM?'':' – '+MONTHS_S[d2.getMonth()].replace('.','')}</div><div class="rng2 rngc"><b>${sameM?DAYS_S[dow(day.date)]+' '+d.getDate():d.getDate()+' '+MONTHS_S[d.getMonth()]}</b><span>${U===addDays(day.date,1)&&!day.closed?'et':'à'}</span><b>${sameM?DAYS_S[dow(U)]+' '+d2.getDate():d2.getDate()+' '+MONTHS_S[d2.getMonth()]}</b></div>`
-    :`<div class="m">${MONTHS_S[d.getMonth()].replace('.','')}</div><div class="d">${d.getDate()}</div><div class="w">${DAYS_S[dow(day.date)]}</div>`;
+  const head=U?`<div class="m">${MONTHS_S[d.getMonth()].replace('.','').replace('janv','jan')}${sameM?'':' – '+MONTHS_S[d2.getMonth()].replace('.','').replace('janv','jan')}</div><div class="rng2 rngc"><b>${sameM?DAYS_S[dow(day.date)]+' '+d.getDate():d.getDate()+' '+MONTHS_S[d.getMonth()]}</b><span>${U===addDays(day.date,1)&&!day.closed?'et':'à'}</span><b>${sameM?DAYS_S[dow(U)]+' '+d2.getDate():d2.getDate()+' '+MONTHS_S[d2.getMonth()]}</b></div>`
+    :`<div class="m">${MONTHS_S[d.getMonth()].replace('.','').replace('janv','jan')}</div><div class="d">${d.getDate()}</div><div class="w">${DAYS_S[dow(day.date)]}</div>`;
   const left=`<aside class="dcol"><div class="cal-ico${day.closed?' shut':''}${U?' multi':''}"${day.closed&&day.closedReason?` title="${esc(day.closedReason)}"`:''}>${head}
     <div class="h">${day.closed?'<span class="off">Fermé</span>':(()=>{
       const hasActs=(day.slots||[]).some(x=>(x.acts||[]).length);
@@ -3496,7 +3523,7 @@ function mcBuild(DAYS,SET,mcY,mcM){const t=iso(new Date()),first=new Date(mcY,mc
       <div class="mc-w">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-g">${h}</div>
       <div class="mc-lg">
         <p aria-hidden="true"><span><span class="mc-d vac vs ve"><span>8</span></span><em>mercredi, samedi, vacances</em></span><span><span class="mc-d has m2"><span>8</span></span><em>événement scolaire</em></span></p>
-        <p><span aria-hidden="true"><span class="mc-d has"><span>8</span></span><em>jour scolaire ouvert</em></span><span aria-hidden="true"><span class="mc-d shut cs ce"><span>8</span></span><em>fermé</em></span><button type="button" class="mc-tdl" data-mctd aria-label="Revenir au mois d'aujourd'hui"${mcY===new Date().getFullYear()&&mcM===new Date().getMonth()?' aria-current="date"':''}><span class="mc-d today" aria-hidden="true"><span>8</span></span><em>aujourd'hui</em></button></p>
+        <p><span aria-hidden="true"><span class="mc-d has"><span>8</span></span><em>jour scolaire ouvert</em></span><span aria-hidden="true"><span class="mc-d shut cs ce"><span>8</span></span><em>fermé</em></span><button type="button" class="mc-tdl" data-mctd aria-label="Revenir au mois d'aujourd'hui"${mcY===new Date().getFullYear()&&mcM===new Date().getMonth()?' aria-current="date"':''}><span class="mc-d today${isC(t)?' tshut':''}" aria-hidden="true"><span>8</span></span><em>aujourd'hui</em></button></p>
       </div>`}
 function mountPublic(root,data,opts){
   opts=opts||{};{const ag=data&&data.settings&&data.settings.info&&data.settings.info.ages;if(Array.isArray(ag)&&ag.length)AGES=ag}if(data&&data.settings&&data.settings.tarifs)TARIFS=data.settings.tarifs;
@@ -3633,6 +3660,26 @@ function mountPublic(root,data,opts){
   function inscEmbed(u){try{const x=new URL(u);if(/(^|\.)docs\.google\.com$/.test(x.hostname)&&/\/forms\//.test(x.pathname))x.searchParams.set('embedded','true');return x.href}catch(e){return u}}
   function inscHTML(u,t,z){u=u===undefined?INSC_URL:u;return u?`<main class="inscv"><iframe class="insc-fr" src="${esc(inscEmbed(u))}" title="${t||'inscription'}" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe></main>`:`<main class="home"><p class="env-hint" style="text-align:center;margin-top:30px">${z||'L\'inscription arrive bientôt.'}</p></main>`}
   function balBg(v){const p=(+v+10)*5,a=Math.min(p,50),b=Math.max(p,50);return `background:linear-gradient(to right,#E3DED6 ${a}%,var(--caln,#700000) ${a}%,var(--caln,#700000) ${b}%,#E3DED6 ${b}%)`}
+  // v261225.1 : cartouche miniature (boutons de couleur) ; complémentaire (même luminosité) ; HSV pour le sélecteur
+  function envMc(c,dt,k){return `<span class="env-mc${k?' '+k:''}" style="--c:${c}"><b>${MONTHS_S[dt.getMonth()].replace('.','').replace('janv','jan')}</b><i>${dt.getDate()}</i><em>${DAYS_S[dow(iso(dt))]}</em></span>`}
+  function envComp(c){const h=hex2hsl(c);return hsl2hex(h[0]+180,h[1],h[2])}
+  function hex2hsv(c){const m=/^#?([0-9a-f]{6})$/i.exec(c||'');const n=m?parseInt(m[1],16):0,r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let H=0;if(d){H=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return [H,mx?d/mx:0,mx]}
+  function hsv2hex(H,S,V){const f=n=>{const k=(n+H/60)%6;return V-V*S*Math.max(0,Math.min(k,4-k,1))};return '#'+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
+  function envPick(i){const m=myTh(),cur=balDuo(m.duo||root.__d0,m.bal).slice(),sty=root.__sty||'fr';let hsv=hex2hsv(cur[i]);
+    const ov=document.createElement('div');ov.className='env-pk';ov.innerHTML=`<div class="env-pkb" role="dialog" aria-modal="true" aria-label="${i?'Couleur des jours fermés':'Couleur du thème'}"><div class="env-pkh"><b>${i?'Couleur des jours fermés':'Couleur du thème'}</b><button type="button" class="env-pkx" aria-label="fermer"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="env-sv"><i></i></div><div class="env-hu"><i></i></div><div class="env-pkc"></div>
+      <div class="env-pkf"><button type="button" class="env-pkn">annuler</button>${i?'<button type="button" class="env-pka"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/></svg>auto</button>':''}<button type="button" class="env-pkv" style="background:${cur[0]}">valider</button></div></div>`;
+    (root.querySelector('.pub')||document.body).appendChild(ov);
+    const sv=ov.querySelector('.env-sv'),hu=ov.querySelector('.env-hu'),pc=ov.querySelector('.env-pkc'),d1=new Date(),d2=new Date(Date.now()+864e5);
+    const paint=()=>{sv.style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${hsv[0]} 100% 50%))`;const s=sv.querySelector('i'),h=hu.querySelector('i');s.style.left=hsv[1]*100+'%';s.style.top=(1-hsv[2])*100+'%';s.style.background=cur[i];h.style.left=hsv[0]/360*100+'%';h.style.background=`hsl(${hsv[0]} 100% 50%)`;
+      pc.innerHTML=`<span>${envMc(cur[0],d1,'lg'+(i?'':' sel'))}<small>ouvert</small></span><span>${envMc(cur[1],d2,'lg'+(i?' sel':''))}<small>fermé</small></span>`;ov.querySelector('.env-pkv').style.background=cur[0]};
+    const set=()=>{cur[i]=hsv2hex(hsv[0],hsv[1],hsv[2]);if(!i)cur[1]=envComp(cur[0]);paint()};
+    const drag=(el,f)=>{let on=false;const mv=e=>{const r=el.getBoundingClientRect();f(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)));set()};
+      el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}mv(e);e.preventDefault()});el.addEventListener('pointermove',e=>{if(on)mv(e)});['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,()=>{on=false}))};
+    drag(sv,(x,y)=>{hsv[1]=x;hsv[2]=1-y});drag(hu,x=>{hsv[0]=x*359.9});
+    const close=()=>ov.remove();ov.addEventListener('click',e=>{e.stopPropagation();if(e.target===ov||e.target.closest('.env-pkx,.env-pkn'))close()});
+    {const a=ov.querySelector('.env-pka');if(a)a.onclick=()=>{cur[1]=envComp(cur[0]);hsv=hex2hsv(cur[1]);paint()}}
+    ov.querySelector('.env-pkv').onclick=()=>{const y=envY();mySet('duo',cur);mySet('bal',null);close();render();envY(y)};paint()}
   function envSq(i,c){const h=hex2hsl(c);return `<div class="env-sq" data-sq="${i}" role="slider" aria-label="${i?'couleur des jours fermés':'couleur des jours ouverts'}"><i style="left:${(h[0]/360*100).toFixed(1)}%;top:${(100-h[2]).toFixed(1)}%;background:${c}"></i></div>`}
   // curseur jeunes : au-delà du réglage créateur, on réduit aussi le blanc mélangé (100 % = couleur pleine)
   function envTI(ti,cb,v){return v>cb&&cb<100?Math.round(ti+(100-ti)*(v-cb)/(100-cb)):ti}
@@ -3642,28 +3689,24 @@ function mountPublic(root,data,opts){
     root.__d0=d0;const rl=m.rel==null?/r$/.test((base.theme||{}).style||'gr'):!!m.rel,cur0=m.duo||d0,cur=balDuo(cur0,m.bal),bal=+m.bal||0,it=100,gr=m.grad==null?((base.theme||{}).style||'gr')[0]==='g':!!m.grad,op=m.bgOp!=null?+m.bgOp:(base.homeBgOp==null?25:+base.homeBgOp);
     const hs=base.homeBg?hbgSrc(base.homeBg):'',TI0=Math.max(0,Math.min(100,base.tileInt==null?100:+base.tileInt)),CB=base.tileOp==null?48:+base.tileOp,tvB=m.tileOp!=null?+m.tileOp:CB,TI=envTI(TI0,CB,tvB),sel=m.bg==='none'||(m.bg==='local'&&!lb)?'none':m.bg==='local'?'local':'',pvSrc=sel==='none'?'':sel==='local'?lb:hs;
     // v261212.2 : trois cartouches identiques (image de l'espace jeunes, sans image, ma photo) ; petite croix pour supprimer ma photo
-    const bgs=`<div class="env-ch"><button type="button" class="env-c${sel===''?' on':''}" data-hbg=""><span class="th"${hs?` style="background-image:url('${hs}')"`:''}></span><span>celle de l'espace jeunes</span></button>`
-      +`<button type="button" class="env-c${sel==='none'?' on':''}" data-hbg="none"><span class="th th0"></span><span>sans image</span></button>`
+    // v261225.1 : ordre des images : ma photo, sans image, celle de l'espace jeunes ; colonne de 3 boutons (couleur du thème, des jours fermés, retour aux couleurs de l'espace jeunes)
+    const bEJ=`<button type="button" class="env-c${sel===''?' on':''}" data-hbg=""><span class="th"${hs?` style="background-image:url('${hs}')"`:''}></span><span>celle de l'espace jeunes</span></button>`,bNO=`<button type="button" class="env-c${sel==='none'?' on':''}" data-hbg="none"><span class="th th0"></span><span>sans image</span></button>`;
+    root.__sty=(gr?'g':'f')+(rl?'r':'');const d1=new Date(),d2=new Date(Date.now()+864e5);
+    const tcol=`<div class="env-tcol${base.forceTheme?' lock':''}"><button type="button" class="env-tb" data-mytc="0" aria-label="couleur du thème">${envMc(cur[0],d1)}</button><button type="button" class="env-tb" data-mytc="1" aria-label="couleur des jours fermés">${envMc(cur[1],d2)}</button><button type="button" class="env-tb env-rs" data-myreset aria-label="revenir aux couleurs de l'espace jeunes"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 3.6v3.6h3.6"/><path d="M9 15.5v-3.2l3-2.4 3 2.4v3.2z"/></svg></button></div>`;
+    const bgs=`<div class="env-ch">`
       +`<div class="env-cw">${lb&&sel!=='local'?`<button type="button" class="env-c" data-hbg="local"><span class="th" style="background-image:url('${lb}')"></span><span>ma photo</span></button>`
         :`<label class="env-c${lb?' on':' add'}"><input type="file" accept="image/*" class="env-file" hidden><span class="th"${lb?` style="background-image:url('${lb}')"`:''}>${lb?'':'+'}</span><span>${lb?'ma photo<small>la changer</small>':'choisir une photo'}</span></label>`}`
-      +`${lb?`<button type="button" class="env-x" data-mydel aria-label="supprimer ma photo">×</button>`:''}</div></div>`
-      +`<div class="env-pvw${(()=>{let nf=false;try{nf=localStorage.getItem('ej-nofam')==='1'}catch(_){}return RESA_URL&&!nf?' pfam':''})()}${pvSrc?'':' pnobg'}" data-ti="${TI0}" data-cb="${CB}" style="--pa:${envTc(TI,tvB)};--pb:${envTc(TI,tvB*.62)};--ta:${tvB/100}"><span class="env-pbg">${pvSrc?`<img src="${pvSrc}" alt="" style="opacity:${op/100}">`:''}</span><div class="env-pg"><i></i><i></i><i></i><i></i>${RESA_URL?`<b class="env-pfam"><img src="${base.famLogo&&!opts.noAssets?(window.EJ_ASSET_BASE||'/_blob/')+esc(base.famLogo):'/famlogo.png'}" alt=""></b>`:''}</div></div>`;
+      +`${lb?`<button type="button" class="env-x" data-mydel aria-label="supprimer ma photo">×</button>`:''}</div>${bNO}${bEJ}</div>${tcol}`
+      +`<div data-home="1" role="button" aria-label="Voir la page d'accueil" class="env-pvw${(()=>{let nf=false;try{nf=localStorage.getItem('ej-nofam')==='1'}catch(_){}return RESA_URL&&!nf?' pfam':''})()}${pvSrc?'':' pnobg'}" data-ti="${TI0}" data-cb="${CB}" style="--pa:${envTc(TI,tvB)};--pb:${envTc(TI,tvB*.62)};--ta:${tvB/100}"><span class="env-pbg">${pvSrc?`<img src="${pvSrc}" alt="" style="opacity:${op/100}">`:''}</span><div class="env-pg"><i></i><i></i><i></i><i></i>${RESA_URL?`<b class="env-pfam"><img src="${base.famLogo&&!opts.noAssets?(window.EJ_ASSET_BASE||'/_blob/')+esc(base.famLogo):'/famlogo.png'}" alt=""></b>`:''}</div></div>`;
     const closed=sessionStorage.getItem('ej-envc')!=='0';
     return `<main class="home envies">${window.EJ_PUSH&&!opts.noPush?(()=>{const sh=sessionStorage.getItem('ej-ntc')==='1';return `<section class="env-card nt-card${sh?' shut':''}"><button type="button" class="env-hd" data-fk="ej-ntc" aria-expanded="${!sh}"><span class="env-img"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="var(--caln,#700000)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="env-ht"><h2>Mes notifications</h2><small>On te prévient sur ton téléphone</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="env-bd"><div class="nt-body" data-nt></div></div></section>`})():''}<section class="env-card${closed?' shut':''}"><button type="button" class="env-hd" aria-expanded="${!closed}"><span class="env-img">${envIco(tone(cur[0],it),tone(cur[1],it))}</span><span class="env-ht"><h2>Mon appli</h2><small>Ça ne change que sur ton appareil</small></span><svg class="env-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="env-bd"><hr class="env-hr">
       ${(()=>{let on=false;try{on=localStorage.getItem('ej-prog1')==='1'}catch(_){}return `<div class="nt-tgw"><button type="button" class="env-tg${on?' on':''}" data-myprog aria-pressed="${on}"><span class="env-sw2"></span>ouvrir directement le programme</button></div><p class="env-hint nt-h">À l'ouverture de l'appli, tu arrives sur le programme au lieu de l'accueil.</p>${(()=>{if(!RESA_URL)return '';let nf=false;try{nf=localStorage.getItem('ej-nofam')==='1'}catch(_){}return `<div class="nt-tgw"><button type="button" class="env-tg${nf?' on':''}" data-mynofam aria-pressed="${nf}"><span class="env-sw2"></span>masquer le bouton de l'Espace famille</button></div><p class="env-hint nt-h">Sur l'accueil, seuls les 4 boutons du menu s'affichent.</p>`})()}<hr class="env-sep"><h3 class="env-st">Couleur et image de fond</h3>`})()}
       ${base.forceTheme?'<p class="env-lock">En ce moment, l\'espace jeunes impose ses couleurs à tout le monde.</p>':''}
-      <div class="${base.forceTheme?'lock':''}"><div class="env-pv">
-        ${envSq(0,cur[0])}
-        <div class="env-cals"><div class="cal-ico env-cal" data-pv="0" style="${themeVars({color:cur[0],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()}</div><div class="w">${DAYS_S[dow(iso(new Date()))]}</div></div>
-          <div class="cal-ico env-cal" data-pv="1" style="${themeVars({color:cur[1],style:(gr?'g':'f')+(rl?'r':'')})}"><div class="m">${MONTHS_S[new Date().getMonth()].replace('.','')}</div><div class="d">${new Date().getDate()+1>28?1:new Date().getDate()+1}</div><div class="w">${DAYS_S[(dow(iso(new Date()))+1)%7]}</div></div></div>
-        ${envSq(1,cur[1])}</div>
-      <div class="env-row"><div class="env-tgs"><button type="button" class="env-tg${gr?' on':''}" data-mygrad aria-pressed="${gr}"><span class="env-sw2"></span>dégradé</button><button type="button" class="env-tg${rl?' on':''}" data-myrel aria-pressed="${rl}"><span class="env-sw2"></span>relief</button></div></div>
-        ${(m.duo||m.bal||m.grad!=null||m.rel!=null||m.tileOp!=null)?`<button type="button" class="env-reset" data-myreset>revenir aux couleurs de l'espace jeunes</button>`:`<p class="env-reset env-pers">personnalise ton thème</p>`}</div>
-      <hr class="env-sep">${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
+      ${base.forceHomeBg?'<p class="env-lock">En ce moment, l\'espace jeunes impose son image d\'accueil.</p>':''}
       <div class="${base.forceHomeBg?'lock':''}"><div class="env-bgs2">${bgs}</div>
       <label class="env-rg${pvSrc?'':' lock'}"><span>visibilité de l'image <b>${op} %</b></span><input type="range" min="5" max="100" step="5" value="${op}" data-mybgop></label></div>
-      ${(()=>{const cb=base.tileOp==null?48:+base.tileOp,mn=Math.min(40,Math.floor(cb/5)*5),tv=Math.max(mn,m.tileOp!=null?+m.tileOp:cb);return `<label class="env-rg env-top${base.forceTheme?' lock':''}"><span>intensité des boutons <b>${tv} %</b></span><input type="range" min="${mn}" max="100" step="1" value="${tv}" data-mytop></label>`})()}
+      ${(()=>{const cb=base.tileOp==null?48:+base.tileOp,mn=10,tv=Math.max(mn,m.tileOp!=null?+m.tileOp:cb);return `<label class="env-rg env-top${base.forceTheme?' lock':''}"><span>intensité des boutons <b>${tv} %</b></span><input type="range" min="${mn}" max="100" step="1" value="${tv}" data-mytop></label>`})()}
       <p class="env-hint env-hint2">Ton image reste sur ton appareil, elle n'est envoyée nulle part</p>
       </div></section>${devCardHTML()}${footHTML(info)}</main>`}
   // v261221.8 : plus utilisé (l'option est dans le cartouche « Mon appli », ex « Mon thème ») — v261221.7 : cartouche « Mon appli » (réglages propres à cet appareil) ; 1re option : à l'ouverture, aller directement au programme
@@ -3732,7 +3775,7 @@ function mountPublic(root,data,opts){
   /* v261222.11 : réglages « Mon appli » : la page défile dans <main>, pas dans la fenêtre ; on garde sa position après un changement */
   function envY(y){const sc=root.querySelector('main.envies')||root.closest('.realview')||document.scrollingElement;if(y==null)return sc.scrollTop;sc.scrollTop=y;requestAnimationFrame(()=>{const s2=root.querySelector('main.envies')||sc;s2.scrollTop=y})}
   function envRe(){const y=envY();render();envY(y)}
-  function envBind(){if(root.querySelector('[data-nt]'))ntPaint();root.querySelectorAll('[data-myprog]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');try{on?localStorage.setItem('ej-prog1','1'):localStorage.removeItem('ej-prog1')}catch(_){}b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});root.querySelectorAll('[data-mynofam]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');try{on?localStorage.setItem('ej-nofam','1'):localStorage.removeItem('ej-nofam')}catch(_){}b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));const pv=root.querySelector('.env-pvw');if(pv)pv.classList.toggle('pfam',!on)});root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62));pv.style.setProperty('--ta',r.value/100)}};r.onchange=()=>{const y=envY();mySet('tileOp',+r.value);render();envY(y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
+  function envBind(){root.querySelectorAll('[data-mytc]').forEach(b=>b.onclick=e=>{e.stopPropagation();envPick(+b.dataset.mytc)});if(root.querySelector('[data-nt]'))ntPaint();root.querySelectorAll('[data-myprog]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');try{on?localStorage.setItem('ej-prog1','1'):localStorage.removeItem('ej-prog1')}catch(_){}b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});root.querySelectorAll('[data-mynofam]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');try{on?localStorage.setItem('ej-nofam','1'):localStorage.removeItem('ej-nofam')}catch(_){}b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));const pv=root.querySelector('.env-pvw');if(pv)pv.classList.toggle('pfam',!on)});root.querySelectorAll('[data-mytop]').forEach(r=>{r.oninput=()=>{const b=r.parentElement.querySelector('b');if(b)b.textContent=r.value+' %';const pv=root.querySelector('.env-pvw');if(pv){const t=envTI(+pv.dataset.ti,+pv.dataset.cb,+r.value);pv.style.setProperty('--pa',envTc(t,+r.value));pv.style.setProperty('--pb',envTc(t,r.value*.62));pv.style.setProperty('--ta',r.value/100)}};r.onchange=()=>{const y=envY();mySet('tileOp',+r.value);render();envY(y)}});const ef=root.querySelector('.env-file');if(ef)ef.onchange=()=>{const f=ef.files&&ef.files[0];if(f)envPhoto(f)};
     root.querySelectorAll('[data-myc]').forEach(c=>{const pv=()=>{const m=myTh(),it=m.int==null?100:+m.int,g=root.querySelector('[data-mygrad]'),gr=!!(g&&g.classList.contains('on'));const el=root.querySelector(`[data-pv="${c.dataset.myc}"]`);if(el)el.setAttribute('style',themeVars({color:tone(c.value,it),style:gr?'gr':'fr'}))};
       c.oninput=pv;c.onchange=()=>{const a=[...root.querySelectorAll('[data-myc]')].map(x=>x.value);const y=envY();mySet('duo',a);render();envY(y)}});
     const sty=()=>{const g=root.querySelector('[data-mygrad]'),r=root.querySelector('[data-myrel]');return (g&&g.classList.contains('on')?'g':'f')+(r&&r.classList.contains('on')?'r':'')};
@@ -3793,7 +3836,7 @@ function mountPublic(root,data,opts){
   function stayHTML(a,date){
     const end=a.endDate&&a.endDate>date?a.endDate:date, d1=parse(date), d2=parse(end);
     const sameM=d1.getMonth()===d2.getMonth()&&d1.getFullYear()===d2.getFullYear();
-    const m=sameM?MONTHS_S[d1.getMonth()].replace('.',''):MONTHS_S[d1.getMonth()].replace('.','')+' – '+MONTHS_S[d2.getMonth()].replace('.','');
+    const m=sameM?MONTHS_S[d1.getMonth()].replace('.','').replace('janv','jan'):MONTHS_S[d1.getMonth()].replace('.','').replace('janv','jan')+' – '+MONTHS_S[d2.getMonth()].replace('.','').replace('janv','jan');
     const f1=sameM?DAYS_S[dow(date)]+' '+d1.getDate():d1.getDate()+' '+MONTHS_S[d1.getMonth()];
     const f2=sameM?DAYS_S[dow(end)]+' '+d2.getDate():d2.getDate()+' '+MONTHS_S[d2.getMonth()];
     return `<section class="day stay" data-d="${date}" data-e="${end}"><div class="dgrid"><aside class="dcol"><div class="cal-ico sj"><div class="m">${esc(m)}</div><div class="rng2 rngc"><b>${esc(f1)}</b><span>à</span><b>${esc(f2)}</b></div></div>${(a.stayLabel||'').trim()?`<span class="stay-tag">${esc(cap(a.stayLabel.trim()))}</span>`:''}</aside><div class="acts"><div class="cards">${cardHTML(a,Object.assign({},opts,{date}))}</div></div></div></section>`;
@@ -4149,7 +4192,7 @@ function mountPublic(root,data,opts){
   }
   const AUTH_TXT='J\'ai bien pris note des conditions d\'organisation de l\'activité et du matériel nécessaire à son bon déroulement, et que la participation de mon enfant ne sera pas possible au moment du départ s\'il n\'a pas le matériel prévu ci-dessus.';
   // autorisation parentale : cartouche calendrier (dates) à gauche de la carte
-  function pdCal(a,date){const multi=spanOf(a)==='multi',end=multi&&a.endDate&&a.endDate>date?a.endDate:date,d1=parse(date),d2=parse(end),M=d=>MONTHS_S[d.getMonth()].replace('.','');
+  function pdCal(a,date){const multi=spanOf(a)==='multi',end=multi&&a.endDate&&a.endDate>date?a.endDate:date,d1=parse(date),d2=parse(end),M=d=>MONTHS_S[d.getMonth()].replace('.','').replace('janv','jan');
     const tag=(a.stayLabel||'').trim()?`<span class="stay-tag">${esc(cap(a.stayLabel.trim()))}</span>`:'';
     if(end===date)return `<aside class="pd-cal"><div class="cal-ico"><div class="m">${M(d1)}</div><div class="d">${d1.getDate()}</div><div class="w">${DAYS_S[dow(date)]}</div></div><span class="pd-y">${d1.getFullYear()}</span>${tag}</aside>`;
     const sameM=d1.getMonth()===d2.getMonth();
@@ -4641,7 +4684,7 @@ function mountPublic(root,data,opts){
     else if(sameM){L='du '+DAYS[dow(k)]+' '+N(d0)+' au '+DAYS[dow(u)]+' '+N(d1)+M1;S='du '+DAYS_S[dow(k)]+' '+N(d0)+' au '+DAYS_S[dow(u)]+' '+N(d1)+M1}
     else{sm.textContent=fb;return}
     sm.textContent=L;const lh=parseFloat(getComputedStyle(sm).lineHeight)||16;if(sm.scrollHeight>lh*1.5||sm.scrollWidth>sm.clientWidth+1)sm.textContent=S}
-  function fvRangeCal(k,e,closed){const d0=parse(k),d1=parse(e),M=d=>MONTHS_S[d.getMonth()].replace('.',''),m=`<div class="m">${M(d0)}${d1.getMonth()!==d0.getMonth()?'–'+M(d1):''}</div>`;
+  function fvRangeCal(k,e,closed){const d0=parse(k),d1=parse(e),M=d=>MONTHS_S[d.getMonth()].replace('.','').replace('janv','jan'),m=`<div class="m">${M(d0)}${d1.getMonth()!==d0.getMonth()?'–'+M(d1):''}</div>`;
     if(e===k)return m+`<div class="d">${d0.getDate()}</div><div class="w">${DAYS_S[dow(k)]}</div>`;
     // fermeture : numéros sur la ligne du haut, jours en dessous, « à » centré entre les deux
     return m+`<div class="rngc"><b>${DAYS_S[dow(k)]} ${d0.getDate()}</b><span>à</span><b>${DAYS_S[dow(e)]} ${d1.getDate()}</b></div>`}
@@ -5061,7 +5104,8 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261224.13';
+const APP_VERSION='v261225.1'; /* + Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
+/* v261225.1 : cartouches de date : « jan » au lieu de « janv » pour gagner de la place */
 /* v261224.13 : accueil sans image : CONTACT, nom de l'établissement et icônes du cartouche contact dans la couleur du thème, sans l'assombrir */
 /* v261224.12 : Mon appli : choisir l'image de l'espace jeunes remet aussi l'intensité des boutons réglée par le créateur */
 /* v261224.11 : logo du rond de nouveau translucide avec image ; sans image, l'intensité des boutons règle la clarté et l'intensité de leurs couleurs ; aperçus du thème identiques */
@@ -5587,7 +5631,7 @@ function cellHTML(d,out){
   const hrs=day.closed?'Fermé':(day.slots||[]).map(x=>EJ.rng(x.start,x.end)).join(' · ');
   const dd=parse(d);
   return `<button class="${cls}" data-date="${d}">
-    <span class="mside"><span class="mcal${day.closed?' shut':''}"><b>${EJ.MONTHS_S[dd.getMonth()].replace('.','')}</b><i>${dd.getDate()}</i><small>${EJ.DAYS_S[dow(d)]}</small></span>
+    <span class="mside"><span class="mcal${day.closed?' shut':''}"><b>${EJ.MONTHS_S[dd.getMonth()].replace('.','').replace('janv','jan')}</b><i>${dd.getDate()}</i><small>${EJ.DAYS_S[dow(d)]}</small></span>
     ${(()=>{const n=!day.closed&&EJ.isNight(day),pn=acts.some(a=>a.pinned);return n||pn?`<span class="mflags">${n?`<i title="Nocturne">${kitIcon('nocturne',14)}</i>`:''}${pn?`<i title="Épinglée à la une">${kitIcon('epingle',14)}</i>`:''}</span>`:''})()}</span>
     <div class="top"><span class="dt">${EJ.fmtShortDate(d)}</span>${hrs?`<span class="hr">${esc(hrs)}</span>`:''}</div>
     <i class="dot stdot st-${s}" title="${ST_LABEL[s]}"></i>
@@ -6387,7 +6431,7 @@ function thHex(H,S,L){H=((H%360)+360)%360;S=Math.max(0,Math.min(100,S))/100;L=Ma
 function thTc(ti,a){return `color-mix(in srgb,color-mix(in srgb,var(--caln,#C13584) ${ti}%,#fff) ${Math.round(a)}%,transparent)`}
 function thEdHTML(I){const T=I.theme,C=I.themeClosed,c0=(T||{}).color||'#E1306C',c1=(C||{}).color||'#141317',sy=(T&&T.style)||'gr',gr=sy[0]==='g',rl=/r$/.test(sy),org=!T&&!C;
   const sq=(i,c)=>{const h=thHsl(c);return `<div class="env-sq" data-tsq="${i}" role="slider" aria-label="${i?'couleur des jours fermés':'couleur des jours ouverts'}"><i style="left:${(h[0]/360*100).toFixed(1)}%;top:${(100-h[2]).toFixed(1)}%;background:${c}"></i></div>`};
-  const d=new Date(),cal=(i,t)=>`<div class="cal-ico env-cal" data-tpv="${i}" style="${t?EJ.themeVars({color:t.color,style:(gr?'g':'f')+(rl?'r':'')}):''}"><div class="m">${['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'][d.getMonth()]}</div><div class="d">${i?(d.getDate()+1>28?1:d.getDate()+1):d.getDate()}</div><div class="w">${['dim','lun','mar','mer','jeu','ven','sam'][(d.getDay()+i)%7]}</div></div>`;
+  const d=new Date(),cal=(i,t)=>`<div class="cal-ico env-cal" data-tpv="${i}" style="${t?EJ.themeVars({color:t.color,style:(gr?'g':'f')+(rl?'r':'')}):''}"><div class="m">${['jan','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'][d.getMonth()]}</div><div class="d">${i?(d.getDate()+1>28?1:d.getDate()+1):d.getDate()}</div><div class="w">${['dim','lun','mar','mer','jeu','ven','sam'][(d.getDay()+i)%7]}</div></div>`;
   const op=I.homeBgOp==null?25:+I.homeBgOp,TI=I.tileInt==null?100:+I.tileInt,TO=I.tileOp==null?48:+I.tileOp,BL=I.tileBlur==null?1.5:+I.tileBlur,hs=I.homeBg?(window.EJ_ASSET_BASE||'/_blob/')+I.homeBg:'';
   const fo=EJ.FONTS&&EJ.FONTS[I.font]?I.font:'Poppins';try{EJ.loadFont(fo)}catch(e){}
   return `<div class="env-card th-ed" style="--caln:${esc(c0)};--pf:'${fo}',system-ui,sans-serif">
