@@ -1641,9 +1641,9 @@ html body .env-bgs2 .env-c>span:last-child{font-size:13px!important;line-height:
 .env-pcx>i{display:block;height:3px;border-radius:2px;background:var(--caln,#8f4300);width:46%}.env-pcx>i+i{background:rgba(20,19,23,.45);width:78%}
 html body .env-pvw.pnobg .env-pcx{background:var(--BC)!important;border:1px solid rgba(20,19,23,.10)!important;box-shadow:0 1px 2px rgba(20,19,23,.10)!important}
 /* v261225.4 : aperçus du thème : barre de titre, visuels centrés dessous, cartouche contact sans traits */
-html body .env-pvw .env-phd{position:absolute;left:0;right:0;top:0;height:13%;background:#EDEBE8;border-bottom:1px solid rgba(20,19,23,.08);z-index:1}
-html body .env-pvw .env-pg{inset:21.3% 8% 25.7%}
-html body .env-pvw .env-pcx{top:78.3%;bottom:7.7%;height:auto}
+html body .env-pvw .env-phd{position:absolute;left:0;right:0;top:0;height:8%;background:#EDEBE8;border-bottom:1px solid rgba(20,19,23,.08);z-index:1}
+html body .env-pvw .env-pg{inset:18.8% 8% 28.2%}
+html body .env-pvw .env-pcx{top:75.8%;bottom:10.2%;height:auto}
 .env-pcx>i{display:none}
 /* v261225.1 : Mon appli : l'aperçu ramène à l'accueil */
 html body .env-pvw[data-home]{cursor:pointer}
@@ -3687,7 +3687,7 @@ function mountPublic(root,data,opts){
       el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}mv(e);e.preventDefault()});el.addEventListener('pointermove',e=>{if(on)mv(e)});['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,()=>{on=false}))};
     drag(sv,(x,y)=>{hsv[1]=x;hsv[2]=1-y});drag(hu,x=>{hsv[0]=x*359.9});
     const close=()=>ov.remove();ov.addEventListener('click',e=>{e.stopPropagation();if(e.target===ov||e.target.closest('.env-pkx,.env-pkn'))close();const k=e.target.closest('[data-pk]');if(k&&+k.dataset.pk!==i){close();envPick(+k.dataset.pk,cur)}});
-    {const a=ov.querySelector('.env-pka');if(a)a.onclick=()=>{cur[1]=envComp(cur[0]);hsv=hex2hsv(cur[1]);paint()}}
+    {const a=ov.querySelector('.env-pka');let ak=-1;if(a)a.onclick=()=>{const h=hex2hsl(cur[0]),O=[180,150,210,120,240,90,270,60,300,30,330];ak=(ak+1)%O.length;let c=hsl2hex(h[0]+O[ak],h[1],h[2]);if(c.toLowerCase()===String(cur[1]).toLowerCase()){ak=(ak+1)%O.length;c=hsl2hex(h[0]+O[ak],h[1],h[2])}cur[1]=c;hsv=hex2hsv(cur[1]);paint()}}
     ov.querySelector('.env-pkv').onclick=()=>{const y=envY();mySet('duo',cur);mySet('bal',null);close();render();envY(y)};paint()}
   function envSq(i,c){const h=hex2hsl(c);return `<div class="env-sq" data-sq="${i}" role="slider" aria-label="${i?'couleur des jours fermés':'couleur des jours ouverts'}"><i style="left:${(h[0]/360*100).toFixed(1)}%;top:${(100-h[2]).toFixed(1)}%;background:${c}"></i></div>`}
   // curseur jeunes : au-delà du réglage créateur, on réduit aussi le blanc mélangé (100 % = couleur pleine)
@@ -5113,7 +5113,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261225.4'; /* aperçus du thème : barre de titre, visuels centrés, contact sans traits */ /* Mon appli : icône « remise à zéro » pour le retour aux couleurs de l'espace jeunes ; « image du thème » au lieu de « celle de l'espace jeunes » ; cartouche contact dans les aperçus */ /* + fenêtre de couleur centrée, clic sur un cartouche = bascule vers l'autre couleur (v261225.2) ; Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
+const APP_VERSION='v261225.5'; /* aperçus : barre de titre plus basse ; bouton « auto » : nouvelle couleur à chaque appui */ /* aperçus du thème : barre de titre, visuels centrés, contact sans traits */ /* Mon appli : icône « remise à zéro » pour le retour aux couleurs de l'espace jeunes ; « image du thème » au lieu de « celle de l'espace jeunes » ; cartouche contact dans les aperçus */ /* + fenêtre de couleur centrée, clic sur un cartouche = bascule vers l'autre couleur (v261225.2) ; Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
 /* v261225.1 : cartouches de date : « jan » au lieu de « janv » pour gagner de la place */
 /* v261224.13 : accueil sans image : CONTACT, nom de l'établissement et icônes du cartouche contact dans la couleur du thème, sans l'assombrir */
 /* v261224.12 : Mon appli : choisir l'image de l'espace jeunes remet aussi l'intensité des boutons réglée par le créateur */
