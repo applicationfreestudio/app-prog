@@ -3582,7 +3582,8 @@ function mountPublic(root,data,opts){
   function cxSize(T){const O=[...T.querySelectorAll('details[open]')];O.forEach(d=>{d.open=false});T.style.height='';const h=Math.min(T.offsetHeight,Math.round(innerHeight*.44));O.forEach(d=>{d.open=true});T.style.height=h+'px';T.querySelectorAll('.cxi').forEach(cxBar)}
   const cxSoft=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
   // boutons du menu plus hauts que larges : on affiche l'intitulé « Contact » (vérifié avec l'intitulé affiché, pour ne pas osciller)
-  function htFit(){const H=root.querySelector('.ishome .home'),b=root.querySelector('.ishome .hgrid>.ht');if(!H||!b)return;H.classList.add('htall');const r=b.getBoundingClientRect();if(r.height<=r.width)H.classList.remove('htall')}
+  // v261225.6 : « Contact » affiché dès qu'il y a la place : boutons au moins 0,6 fois aussi hauts que larges, avec 20 px libres au-dessus et au-dessous de l'icône et du texte
+  function htFit(){const H=root.querySelector('.ishome .home'),b=root.querySelector('.ishome .hgrid>.ht');if(!H||!b)return;H.classList.add('htall');const r=b.getBoundingClientRect(),k=b.querySelector('.kic'),x=b.querySelector('.ktx'),c=k&&x?x.getBoundingClientRect().bottom-k.getBoundingClientRect().top:0;if(r.height<r.width*.6||r.height<c+40)H.classList.remove('htall')}
   function adFit(){root.querySelectorAll('.ishome .contact .adl').forEach(s=>{s.style.fontSize='';if(getComputedStyle(s).whiteSpace!=='nowrap')return;const w=s.parentElement.clientWidth;let f=parseFloat(getComputedStyle(s).fontSize);while(s.scrollWidth>w+.5&&f>11){f-=.25;s.style.fontSize=f+'px'}})}
   function cxInit(){const T=root.querySelector('.cxt');if(!T)return;adFit();htFit();cxSize(T);htFit();if(st.cx)T.scrollLeft=st.cx*T.clientWidth;
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(T.isConnected){adFit();htFit();cxSize(T)}});
@@ -5113,7 +5114,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261225.5'; /* aperçus : barre de titre plus basse ; bouton « auto » : nouvelle couleur à chaque appui */ /* aperçus du thème : barre de titre, visuels centrés, contact sans traits */ /* Mon appli : icône « remise à zéro » pour le retour aux couleurs de l'espace jeunes ; « image du thème » au lieu de « celle de l'espace jeunes » ; cartouche contact dans les aperçus */ /* + fenêtre de couleur centrée, clic sur un cartouche = bascule vers l'autre couleur (v261225.2) ; Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
+const APP_VERSION='v261225.6'; /* accueil : intitulé « Contact » affiché dès qu'il y a la place */ /* aperçus : barre de titre plus basse ; bouton « auto » : nouvelle couleur à chaque appui */ /* aperçus du thème : barre de titre, visuels centrés, contact sans traits */ /* Mon appli : icône « remise à zéro » pour le retour aux couleurs de l'espace jeunes ; « image du thème » au lieu de « celle de l'espace jeunes » ; cartouche contact dans les aperçus */ /* + fenêtre de couleur centrée, clic sur un cartouche = bascule vers l'autre couleur (v261225.2) ; Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
 /* v261225.1 : cartouches de date : « jan » au lieu de « janv » pour gagner de la place */
 /* v261224.13 : accueil sans image : CONTACT, nom de l'établissement et icônes du cartouche contact dans la couleur du thème, sans l'assombrir */
 /* v261224.12 : Mon appli : choisir l'image de l'espace jeunes remet aussi l'intensité des boutons réglée par le créateur */
