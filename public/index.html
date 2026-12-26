@@ -1636,6 +1636,17 @@ html body .env-bgs2 .env-c>span:last-child{font-size:13px!important;line-height:
 .env-pkc{display:flex;justify-content:center;gap:18px;align-items:flex-end}.env-pkc>button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}.env-pkc small{font-size:11px;font-weight:500;color:#5a5660}
 .env-pkf{display:flex;gap:10px;margin-top:16px}.env-pkf>button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 6px;border-radius:12px;border:1px solid rgba(20,19,23,.16);font-weight:500;font-size:15px;color:#141317;text-align:center}
 .env-pkf>.env-pkv{border:0;color:#fff;font-weight:600}
+/* v261226.2 : espace créateur : menu Inscription */
+.ib-list{display:flex;flex-direction:column;gap:8px}.ib-blk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e4e1da;border-radius:14px;padding:10px 10px 10px 12px;cursor:pointer}
+.ib-blk.ib-end{background:#efe9f7;border-color:#d8ccea}.ib-n{flex:0 0 24px;height:24px;border-radius:50%;background:#5b3a8e;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}.ib-end .ib-n{background:#141317}
+.ib-bd{flex:1;min-width:0}.ib-bd b{font-size:15px}.ib-el{font-size:12.5px;color:#6b6575;margin-top:2px;line-height:1.35}.ib-go{font-size:12.5px;margin-top:5px;color:#5b3a8e;font-weight:600}
+.ib-a{display:flex;gap:2px;flex-shrink:0}.ib-ty{font-size:11px;font-weight:600;color:#5b3a8e;background:#efe9f7;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.ib-sec{background:#fff;border:1px solid #e4e1da;border-radius:14px;padding:12px;margin:10px 0}.ib-sec h4{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a8590}
+.ib-it{border-bottom:1px solid #f0ede7}.ib-it:last-of-type{border-bottom:0}.ib-ih{display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;font-size:14px}.ib-l{flex:1;min-width:0}.ib-l i{color:#8a8590;font-size:12px}.ib-req{color:#b3261e;font-weight:700}
+.ib-it.open>.ib-ih{font-weight:600}.ib-ied{padding:4px 0 10px}.ib-ied .fld{margin-bottom:8px}.ib-vis{font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ib-grp{margin:0 0 10px 10px;padding-left:10px;border-left:2px solid #d8ccea}
+.ib-chips{display:flex;flex-wrap:wrap;gap:6px}.ib-chip{border:1px solid #d9d5cd;background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:#141317}.ib-chip.v{background:#efe9f7;border-color:#d8ccea;color:#5b3a8e;font-weight:600}
+.ib-rule{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}html body .cr .in.ib-s{width:auto;flex:1 1 150px;max-width:100%;min-height:34px;padding:5px 8px;font-size:13px}
 /* v261226.1 : mode bêta (connexion créateur) : petite étiquette en haut à droite */
 .ejbeta-tag{position:fixed;top:calc(env(safe-area-inset-top,0px) + 3px);right:6px;z-index:99999;pointer-events:none;padding:1px 7px;border-radius:999px;background:#F2B705;color:#141317;font:700 10px/1.5 Outfit,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .ejbeta-tag{display:none!important}body:has(.rv-root) .ejbeta-tag{display:block!important}
@@ -2146,7 +2157,7 @@ button.insc-btn{border:0;background:none;font:inherit;color:inherit;margin:1px 0
 .crsec{align-self:center;flex:0 0 auto;color:#fff;font-weight:700;font-size:15px;padding:0 4px 0 0}
 .crhome{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:8px auto}
 .crh{aspect-ratio:1/1;border:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-weight:700;font-size:17px;cursor:pointer;box-shadow:3px 3px 0 rgba(20,19,23,.25)}
-.crh.c1{background:#7a1f2b}.crh.c2{background:#b5651d}.crh.c3{background:#1f5f7a}.crh.c4{background:#4b4f58}.crh.c5{background:#3d6b4a}
+.crh.c1{background:#7a1f2b}.crh.c2{background:#b5651d}.crh.c3{background:#1f5f7a}.crh.c4{background:#4b4f58}.crh.c5{background:#3d6b4a}.crh.c6{background:#5b3a8e}
 .crh:active{transform:scale(.98)}
 .ntp{padding:14px!important;margin-bottom:12px}.ntp .hint{text-align:left}.ntst{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px}.ntst b{text-align:right}.ntst .sub{color:var(--ink2,#77737d)}
 .ntj-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.ntj-h b{font-size:15px}.ntj-h span{font-size:12.5px;color:var(--ink2,#77737d);white-space:nowrap}
@@ -5119,7 +5130,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261226.1'; /* mode bêta : nouveautés visibles seulement avec une connexion créateur (window.EJ_BETA, html.ejbeta), étiquette « site bêta » dans la vue réelle seulement ; bouton « inscription dev » supprimé */ /* accueil : intitulé « Contact » affiché dès qu'il y a la place */ /* aperçus : barre de titre plus basse ; bouton « auto » : nouvelle couleur à chaque appui */ /* aperçus du thème : barre de titre, visuels centrés, contact sans traits */ /* Mon appli : icône « remise à zéro » pour le retour aux couleurs de l'espace jeunes ; « image du thème » au lieu de « celle de l'espace jeunes » ; cartouche contact dans les aperçus */ /* + fenêtre de couleur centrée, clic sur un cartouche = bascule vers l'autre couleur (v261225.2) ; Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
+const APP_VERSION='v261226.2'; /* + déroulé de base : autorisations parentales d'inscription, explications départ seul / autonomie, renseignements médicaux dans le mail */ /* espace créateur : menu Inscription (déroulé en blocs, conditions, mail et messages de fin) */ /* mode bêta : nouveautés visibles seulement avec une connexion créateur (window.EJ_BETA, html.ejbeta), étiquette « site bêta » dans la vue réelle seulement ; bouton « inscription dev » supprimé */ /* accueil : intitulé « Contact » affiché dès qu'il y a la place */ /* aperçus : barre de titre plus basse ; bouton « auto » : nouvelle couleur à chaque appui */ /* aperçus du thème : barre de titre, visuels centrés, contact sans traits */ /* Mon appli : icône « remise à zéro » pour le retour aux couleurs de l'espace jeunes ; « image du thème » au lieu de « celle de l'espace jeunes » ; cartouche contact dans les aperçus */ /* + fenêtre de couleur centrée, clic sur un cartouche = bascule vers l'autre couleur (v261225.2) ; Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
 /* v261225.1 : cartouches de date : « jan » au lieu de « janv » pour gagner de la place */
 /* v261224.13 : accueil sans image : CONTACT, nom de l'établissement et icônes du cartouche contact dans la couleur du thème, sans l'assombrir */
 /* v261224.12 : Mon appli : choisir l'image de l'espace jeunes remet aussi l'intensité des boutons réglée par le créateur */
@@ -5256,7 +5267,7 @@ function confirmBox(msg,{ok='Confirmer',no='Annuler',danger=false}={}){
 
 /* ---------- Rendu principal ---------- */
 function render(){
-  if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','infos-ed','notif','notif-log','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
+  if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','infos-ed','insc-ed','notif','notif-log','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
   const v=UI.view,sec=CR_SEC[v],back='accueil';
   app.innerHTML=`<div class="cr">
     <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span><button class="crprev" id="creye" title="Vue réelle" aria-label="Vue réelle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${EJ.fsBtn('dark')}</div>
@@ -5270,6 +5281,7 @@ function render(){
   else if(v==='notif-log')renderNotifLog(main);
   else if(v==='notif-param')renderNotifParam(main);
   else if(v==='infos-ed')renderInfos(main);
+  else if(v==='insc-ed')renderInscEd(main);
   else if(v==='apercu')renderPreview(main);
   else renderCalendar(main);
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
@@ -5283,10 +5295,178 @@ function go(view){if(location.hash!=='#'+view)location.hash=view;else route()}
 const CR_SEC={createur:'cal',programme:'cal',activites:'cal',apercu:'cal','cal-param':'cal',menu:'menu',notif:'notif','notif-log':'notif','notif-param':'notif',parametres:'par'};
 const CR_TITLE={cal:'Calendrier',menu:'Menu principal',notif:'Notifications',par:'Paramètres'};
 const CR_TABS={cal:[['createur','Le programme'],['activites','Les cartes'],['apercu','Vue réelle'],['cal-param','Paramétrage']],menu:[['menu','Paramétrage']],notif:[['notif','Envoyer'],['notif-log','Journal'],['notif-param','Paramètres']],par:[['parametres','Paramètres globaux']]};
-const CR_VIEWS=['infos-ed','accueil','createur','activites','cal-param','menu','notif','notif-log','notif-param','parametres','apercu','programme'];
+const CR_VIEWS=['insc-ed','infos-ed','accueil','createur','activites','cal-param','menu','notif','notif-log','notif-param','parametres','apercu','programme'];
 function renderCrHome(main){
-  const T=[['createur','Calendrier','c1','<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'],['menu','Menu principal','c2','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],['notif','Notifications','c3','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],['parametres','Paramètres','c4','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'],['infos-ed','Les informations','c5','<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>']];
+  const T=[['createur','Calendrier','c1','<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'],['menu','Menu principal','c2','<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'],['notif','Notifications','c3','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],['parametres','Paramètres','c4','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'],['infos-ed','Les informations','c5','<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>'],['insc-ed','Inscription','c6','<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 12.5l2 2 4-4"/>']];
   main.innerHTML=`<div class="crhome">${T.map(([k,l,c,ic])=>`<button class="crh ${c}" data-tab="${k}"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
+}
+// ---------- Inscription (v261226.2, bêta) : construction du déroulé, du mail et des messages ----------
+const INSC_T={title:'titre',text:'texte',field:'champ',date:'date',check:'case à cocher',yesno:'oui / non',choice:'choix dans une liste',group:'groupe répétable',cal:'rendez-vous (calendrier)',docs:'documents à prévoir',act:'première activité'};
+const INSC_KIND={texte:'texte',nombre:'nombre',tel:'téléphone',mail:'mail',cp:'code postal'};
+const INSC_SUB=['field','date','check','yesno','choice'];
+function INSC_DEF(){
+  const f=(id,label,o)=>Object.assign({id,t:'field',label,key:label.toLowerCase()},o||{});
+  return {blocks:[
+    {id:'rl1',name:'Représentant légal n° 1',items:[
+      {id:'rlt',t:'title',label:'Représentant légal n° 1'},
+      {id:'inst',t:'check',label:'Le représentant légal est une institution',key:'institution'},
+      f('rl1p','Prénom',{req:true,key:'prénom du représentant',showIf:{if:'inst',eq:'non coché'}}),
+      f('rl1n','Nom',{req:true,key:'nom du représentant',showIf:{if:'inst',eq:'non coché'}}),
+      f('rl1i','Nom de l\'institution',{req:true,key:'nom de l\'institution',showIf:{if:'inst',eq:'coché'}}),
+      f('rl1t','Téléphone',{req:true,kind:'tel',key:'téléphone'}),
+      f('rl1m','Mail',{req:true,kind:'mail',key:'mail'}),
+      f('adr','Adresse',{req:true,key:'adresse'}),
+      f('cp','Code postal',{req:true,kind:'cp',key:'code postal'}),
+      f('vil','Ville',{req:true,key:'ville'})],next:{to:'',rules:[]}},
+    {id:'rlx',name:'Autres représentants légaux',items:[
+      {id:'rlxt',t:'title',label:'Autres représentants légaux'},
+      {id:'rlxg',t:'group',label:'Représentant légal',addL:'ajouter un représentant légal',min:0,key:'autres représentants',items:[
+        f('rlxp','Prénom',{req:true,key:'prénom'}),f('rlxn','Nom',{req:true,key:'nom'}),f('rlxt2','Téléphone',{kind:'tel',key:'téléphone'}),f('rlxm','Mail',{kind:'mail',key:'mail'})]}],next:{to:'',rules:[]}},
+    {id:'par',name:'Participant',items:[
+      {id:'part',t:'title',label:'Le participant'},
+      f('pp','Prénom',{req:true,key:'prénom'}),f('pn','Nom',{req:true,key:'nom'}),
+      {id:'pg',t:'choice',label:'Genre',opts:['garçon','fille'],req:true,key:'genre'},
+      {id:'pd',t:'date',label:'Date de naissance',req:true,key:'date de naissance'},
+      f('pc','Contact du participant (téléphone)',{kind:'tel',key:'contact du participant'})],next:{to:'',rules:[]}},
+    {id:'ass',name:'Assurance et prestations',items:[
+      {id:'asst',t:'title',label:'Assurance et prestations familiales'},
+      f('asa','Assureur en responsabilité civile',{req:true,key:'assureur'}),
+      f('asn','Numéro de contrat',{req:true,key:'n° de contrat'}),
+      {id:'asr',t:'choice',label:'Régime de prestations familiales',opts:['CAF','MSA','autre'],req:true,key:'régime'},
+      f('asd','Numéro de dossier (prestations familiales)',{key:'n° de dossier'})],next:{to:'',rules:[]}},
+    {id:'conf',name:'Personnes de confiance',items:[
+      {id:'cft',t:'title',label:'Personnes autorisées à venir chercher l\'enfant'},
+      {id:'cfg',t:'group',label:'Personne de confiance',addL:'ajouter une personne de confiance',min:1,key:'personnes de confiance',items:[
+        f('cfp','Prénom',{req:true,key:'prénom'}),f('cfn','Nom',{req:true,key:'nom'}),f('cfc','Téléphone',{req:true,kind:'tel',key:'téléphone'})]}],next:{to:'',rules:[]}},
+    {id:'aut',name:'Autorisations',items:[
+      {id:'autt',t:'title',label:'Autorisations'},
+      {id:'ads',t:'yesno',label:'Départ seul autorisé, pour les jeunes jusqu\'à 15 ans',req:true,key:'départ seul'},
+      {id:'adsx',t:'text',label:'À partir de 16 ans, les jeunes sont considérés comme autorisés à quitter seuls l\'accueil.'},
+      {id:'ada',t:'yesno',label:'Situation d\'autonomie autorisée, pour les jeunes jusqu\'à 13 ans',req:true,key:'situation d\'autonomie'},
+      {id:'adax',t:'text',label:'Jusqu\'à ses 14 ans, vous pouvez autoriser ou non votre enfant à être en situation d\'autonomie ; à partir de 14 ans, les jeunes sont considérés comme autorisés aux situations d\'autonomie.'}],next:{to:'',rules:[]}},
+    {id:'act1',name:'Première activité',items:[
+      {id:'act1t',t:'title',label:'Première activité'},
+      {id:'act',t:'act',label:'À quelle activité le participant souhaite-t-il participer en premier ? (facultatif)',key:'première activité'}],next:{to:'',rules:[]}},
+    {id:'apins',name:'Autorisations parentales d\'inscription',items:[
+      {id:'apt',t:'title',label:'Autorisations parentales d\'inscription aux animations'},
+      {id:'apx',t:'text',label:'Nous soussignés, représentants légaux de l\'enfant :'},
+      {id:'ap1',t:'check',label:'déclarons exactes les informations reportées ci-dessus ;',req:true,key:'informations exactes'},
+      {id:'ap2',t:'check',label:'avons pris connaissance des informations relatives au règlement général sur la protection des données, du règlement intérieur, du projet pédagogique, de l\'autorisation de captation et de diffusion d\'images, des conditions d\'organisation et de transport de l\'accueil ;',req:true,key:'règlements pris en compte'},
+      {id:'ap3',t:'check',label:'avons pris connaissance de notre intérêt à prendre une assurance couvrant les dommages corporels que notre enfant pourrait causer et/ou auxquels il pourrait être exposé au cours des activités pratiquées ;',req:true,key:'assurance dommages corporels'},
+      {id:'ap4',t:'check',label:'autorisons le responsable de l\'accueil à prendre, le cas échéant, toutes mesures : traitement médical, hospitalisation, intervention chirurgicale, rendues nécessaires par l\'état de l\'enfant.',req:true,key:'mesures médicales'}],next:{to:'',rules:[]}},
+    {id:'rdv',name:'Rendez-vous',items:[
+      {id:'rdvt',t:'title',label:'Finaliser l\'inscription'},
+      {id:'rdvx',t:'text',label:'Choisissez le jour où vous viendrez finaliser l\'inscription à l\'Espace jeunes, pendant les heures d\'ouverture.'},
+      {id:'rdvc',t:'cal',label:'Jour du rendez-vous',req:true,key:'date de rendez-vous'}],next:{to:'',rules:[]}},
+    {id:'doc',name:'Documents à apporter',items:[
+      {id:'doct',t:'title',label:'Documents à apporter le jour du rendez-vous'},
+      {id:'docs',t:'docs',label:'Documents',opts:['le livret de famille','l\'attestation d\'assurance responsabilité civile','le carnet de santé (vaccins)','une attestation CAF ou MSA avec le quotient familial'],key:'documents'}],next:{to:'',rules:[]}}],
+    mail:{subject:'Inscription {prénom} {nom} – {année}',body:'Bonjour,\n\nVoici la demande d\'inscription de {prénom} {nom} pour l\'année {année}.\n\n{récapitulatif}\n\n{demande de participation}\n\nRENSEIGNEMENTS MÉDICAUX (à compléter sur la version imprimée, rayer les mentions inutiles)\nVotre enfant suit-il un traitement médical ? OUI / NON\nSi OUI, joindre une ordonnance et les médicaments correspondants, boîtes dans leur emballage d\'origine marquées au nom de l\'enfant, avec la notice.\nVotre enfant a-t-il déjà eu les maladies suivantes ? Rhumatisme aigu - Rubéole - Varicelle - Angine - Coqueluche - Otite - Rougeole - Oreillons - Scarlatine\nDes allergies ? Asthme - Alimentaire - Médicamenteuses ou autre : ………………………\nConduite à tenir : ………………………\nDifficultés de santé et précautions à prendre : ………………………\n\nNous viendrons finaliser l\'inscription le {date de rendez-vous}, avec les documents suivants :\n{documents}\n\nCordialement,\n{prénom du représentant} {nom du représentant}'},
+    endMsg:'Merci ! Envoyez le mail qui vient de s\'ouvrir pour transmettre la demande d\'inscription.',
+    codesMsg:'Les codes d\'accès à l\'espace famille vous seront envoyés à l\'adresse {mail}. Vous pourrez alors finaliser la réservation et régler la participation.'};
+}
+const INSC_SYS=['récapitulatif','demande de participation','documents','date de rendez-vous','année','activité'];
+function inscVals(it){return it.t==='yesno'?['oui','non']:it.t==='check'?['coché','non coché']:it.t==='choice'?(it.opts||[]):null}
+function renderInscEd(main){
+  if(!UI.setDraft){UI.setDraft=clone(settings());UI.setDraftOk=!!S.setLoaded}
+  const I=UI.setDraft.info=UI.setDraft.info||{};
+  const C=()=>{if(!I.insc)I.insc=INSC_DEF();return I.insc};
+  const V=I.insc||INSC_DEF(),B=V.blocks;
+  const redraw=()=>{const y=window.scrollY;renderInscEd(main);window.scrollTo(0,y)};
+  const bar=()=>{const b=main.querySelector('#ibsave');if(b)b.classList.toggle('pri',setDirty())};
+  main.oninput=main.onchange=()=>setTimeout(bar,0);
+  const bName=id=>{const b=B.find(x=>x.id===id);return b?b.name:'?'};
+  const nextOf=i=>B[i+1]?B[i+1].id:'fin';
+  const toLbl=(to,i)=>to==='fin'?'Fin':to?bName(to):(B[i+1]?B[i+1].name:'Fin');
+  const allItems=()=>{const o=[];B.forEach((b,bi)=>b.items.forEach(it=>o.push({b,bi,it})));return o};
+  const itLbl=id=>{const x=allItems().find(o=>o.it.id===id);return x?x.it.label:'?'};
+  const uid=()=>'k'+Math.random().toString(36).slice(2,8);
+  const save=`<div class="sticky-save"><button class="btn" id="ibcancel">Annuler</button><button class="btn${setDirty()?' pri':''}" id="ibsave">💾 Enregistrer</button></div>`;
+  const ib=UI.inscB;
+  if(ib==null){
+    // ---- liste des blocs ----
+    main.innerHTML=`<div class="h-row"><h1>Inscription</h1></div>
+    <p class="hint">Chaque bloc est un écran du déroulé. Touche un bloc pour le modifier. * = obligatoire. <b>Bêta</b> : rien n'est encore visible pour les familles.</p>
+    <div class="ib-list">${B.map((b,i)=>`<div class="ib-blk" data-ibo="${i}"><span class="ib-n">${i+1}</span><div class="ib-bd"><b>${esc(b.name||'(sans nom)')}</b>
+      <div class="ib-el">${b.items.filter(it=>!['title','text'].includes(it.t)).map(it=>it.t==='group'?`<span class="ib-ty">répétable</span> ${esc(it.label)}`:esc(it.label.length>34?it.label.slice(0,32)+'…':it.label)+(it.req?'*':'')).join(' · ')||'<i>texte seulement</i>'}</div>
+      <div class="ib-go">${(b.next.rules||[]).map(r=>`si ${esc(itLbl(r.if))} = ${esc(r.eq)} → ${esc(toLbl(r.to,i))}`).join(' · ')}${(b.next.rules||[]).length?' · sinon ':''}→ ${esc(toLbl(b.next.to,i))}</div></div>
+      <span class="ib-a"><button class="ico" data-ibup="${i}" title="Monter" ${i?'':'disabled'}>↑</button><button class="ico" data-ibdn="${i}" title="Descendre" ${i<B.length-1?'':'disabled'}>↓</button></span></div>`).join('')}
+      <div class="ib-blk ib-end" data-ibo="fin"><span class="ib-n">✓</span><div class="ib-bd"><b>Fin : mail et messages</b><div class="ib-el">objet et texte du mail, message de fin, message sur les codes de l'espace famille</div></div></div></div>
+    <div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap"><button class="btn pri" id="ibadd">＋ Bloc</button><button class="btn" id="ibdef">Revenir au déroulé de base</button></div>${save}`;
+    main.querySelectorAll('[data-ibo]').forEach(x=>x.onclick=e=>{if(e.target.closest('button'))return;UI.inscB=x.dataset.ibo==='fin'?'fin':+x.dataset.ibo;UI.inscOpen=null;renderInscEd(main);window.scrollTo(0,0)});
+    main.querySelectorAll('[data-ibup],[data-ibdn]').forEach(x=>x.onclick=()=>{const L=C().blocks,i=+(x.dataset.ibup??x.dataset.ibdn),j=x.dataset.ibup!=null?i-1:i+1;[L[i],L[j]]=[L[j],L[i]];redraw()});
+    main.querySelector('#ibadd').onclick=()=>{C().blocks.push({id:uid(),name:'Nouveau bloc',items:[{id:uid(),t:'title',label:'Nouveau bloc'}],next:{to:'',rules:[]}});UI.inscB=C().blocks.length-1;renderInscEd(main);window.scrollTo(0,0)};
+    main.querySelector('#ibdef').onclick=async()=>{if(!await confirmBox('Remplacer tout le déroulé par le déroulé de base ?'))return;I.insc=INSC_DEF();redraw()};
+  }else if(ib==='fin'){
+    // ---- fin : mail et messages ----
+    const keys=[...new Set(allItems().filter(o=>o.it.key&&!['title','text'].includes(o.it.t)).map(o=>o.it.key))];
+    main.innerHTML=`<div class="h-row"><h1>Fin : mail et messages</h1></div>
+    <p class="hint">Le mail part vers l'adresse de contact de l'établissement, un mail par participant. Touche une étiquette pour l'insérer là où se trouve le curseur.</p>
+    <label class="fld"><span>Objet du mail</span><input class="in" data-ibm="subject" value="${esc(V.mail.subject||'')}"></label>
+    <label class="fld"><span>Texte du mail</span><textarea class="in" data-ibm="body" rows="14">${esc(V.mail.body||'')}</textarea></label>
+    <div class="ib-sec"><h4>Insérer</h4><div class="ib-chips">${INSC_SYS.map(k=>`<button type="button" class="ib-chip v" data-ibtag="${esc(k)}">${esc(k)}</button>`).join('')}${keys.map(k=>`<button type="button" class="ib-chip" data-ibtag="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+    <p class="hint" style="margin:8px 0 0">{récapitulatif} reprend toutes les réponses ; {demande de participation} reprend l'autorisation parentale de l'activité ; {documents} la liste des documents.</p></div>
+    <label class="fld"><span>Message affiché à la fin</span><textarea class="in" data-ibm="endMsg" rows="3">${esc(V.endMsg||'')}</textarea></label>
+    <label class="fld"><span>Message ajouté quand l'espace famille n'est pas encore activé</span><textarea class="in" data-ibm="codesMsg" rows="3">${esc(V.codesMsg||'')}</textarea></label>
+    <div class="row" style="margin:12px 0"><button class="btn" id="ibback">‹ Retour aux blocs</button></div>${save}`;
+    let last=main.querySelector('[data-ibm="body"]');
+    main.querySelectorAll('[data-ibm]').forEach(x=>{x.addEventListener('focus',()=>{last=x});x.oninput=()=>{const c=C(),k=x.dataset.ibm;if(k==='subject'||k==='body')c.mail[k]=x.value;else c[k]=x.value;bar()}});
+    main.querySelectorAll('[data-ibtag]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const t='{'+b.dataset.ibtag+'}',x=last,s=x.selectionStart??x.value.length,e2=x.selectionEnd??s;x.value=x.value.slice(0,s)+t+x.value.slice(e2);x.focus();x.setSelectionRange(s+t.length,s+t.length);x.oninput()}});
+    main.querySelector('#ibback').onclick=()=>{UI.inscB=null;renderInscEd(main);window.scrollTo(0,0)};
+  }else{
+    // ---- un bloc ----
+    const b=B[ib];if(!b){UI.inscB=null;renderInscEd(main);return}
+    const prevItems=allItems().filter(o=>o.bi<=ib&&inscVals(o.it));
+    const blkItems=b.items.filter(it=>inscVals(it));
+    const opt=(v,l,s)=>`<option value="${esc(v)}" ${v===s?'selected':''}>${esc(l)}</option>`;
+    const toSel=(attr,cur)=>`<select class="in ib-s" ${attr}>${opt('',`bloc suivant (${B[ib+1]?B[ib+1].name:'Fin'})`,cur||'')}${B.map((x,j)=>j===ib?'':opt(x.id,x.name,cur)).join('')}${opt('fin','Fin',cur)}</select>`;
+    const itRow=(it,path,sub)=>{const open=UI.inscOpen===path,vals=inscVals(it);
+      let ed='';
+      if(open){
+        ed=`<div class="ib-ied">
+        ${it.t==='text'?`<textarea class="in" data-ibf="label" data-p="${path}" rows="3">${esc(it.label||'')}</textarea>`:`<label class="fld"><span>${it.t==='group'?'Nom d\'un élément du groupe':'Intitulé'}</span><input class="in" data-ibf="label" data-p="${path}" value="${esc(it.label||'')}"></label>`}
+        ${it.t==='field'?`<label class="fld"><span>Type de champ</span><select class="in" data-ibf="kind" data-p="${path}">${Object.entries(INSC_KIND).map(([k,l])=>opt(k,l,it.kind||'texte')).join('')}</select></label>`:''}
+        ${it.t==='choice'||it.t==='docs'?`<label class="fld"><span>${it.t==='docs'?'Documents (un par ligne)':'Choix (un par ligne)'}</span><textarea class="in" data-ibf="opts" data-p="${path}" rows="4">${esc((it.opts||[]).join('\n'))}</textarea></label>`:''}
+        ${it.t==='group'?`<label class="fld"><span>Texte du bouton d'ajout</span><input class="in" data-ibf="addL" data-p="${path}" value="${esc(it.addL||'')}"></label><label class="fld"><span>Nombre minimum</span><input class="in" type="number" min="0" data-ibf="min" data-p="${path}" value="${esc(it.min||0)}" style="width:90px"></label>`:''}
+        ${['title','text','docs','group'].includes(it.t)||it.t==='act'?'':`<label class="tg2"><input type="checkbox" data-ibf="req" data-p="${path}" ${it.req?'checked':''}><span>obligatoire</span></label>`}
+        ${['title','text'].includes(it.t)?'':`<label class="fld"><span>Nom repris dans le mail</span><input class="in" data-ibf="key" data-p="${path}" value="${esc(it.key||'')}"></label>`}
+        ${sub?'':`<div class="ib-vis">visible <select class="in ib-s" data-ibf="sif" data-p="${path}">${opt('','toujours','')}${prevItems.filter(o=>o.it.id!==it.id).map(o=>inscVals(o.it).map(v=>opt(o.it.id+'|'+v,`si « ${o.it.label} » = ${v}`,it.showIf?it.showIf.if+'|'+it.showIf.eq:'')).join('')).join('')}</select></div>`}
+        </div>`;
+        if(it.t==='group')ed+=`<div class="ib-grp">${(it.items||[]).map((c,ci)=>itRow(c,path+':'+ci,true)).join('')}<div class="ib-chips">${INSC_SUB.map(t=>`<button type="button" class="ib-chip" data-ibadd="${t}" data-p="${path}">＋ ${INSC_T[t]}</button>`).join('')}</div></div>`;
+      }
+      return `<div class="ib-it${open?' open':''}"><div class="ib-ih" data-ibit="${path}"><span class="ib-ty">${INSC_T[it.t]}${it.t==='field'&&it.kind&&it.kind!=='texte'?' · '+INSC_KIND[it.kind]:''}</span><span class="ib-l">${esc(it.label||'')}${it.showIf?` <i>(si ${esc(itLbl(it.showIf.if))} = ${esc(it.showIf.eq)})</i>`:''}</span>${it.req?'<span class="ib-req">*</span>':''}<span class="ib-a"><button class="ico" data-ibiu="${path}" title="Monter">↑</button><button class="ico" data-ibid="${path}" title="Descendre">↓</button><button class="ico" data-ibix="${path}" title="Supprimer">✕</button></span></div>${ed}</div>`};
+    main.innerHTML=`<div class="h-row"><h1>Bloc ${ib+1}</h1></div>
+    <label class="fld"><span>Nom du bloc</span><input class="in" id="ibname" value="${esc(b.name||'')}"></label>
+    <div class="ib-sec"><h4>Contenu de l'écran</h4>${b.items.map((it,i)=>itRow(it,ib+':'+i)).join('')||'<p class="hint">Aucun élément.</p>'}
+      <div class="ib-chips" style="margin-top:10px">${Object.keys(INSC_T).map(t=>`<button type="button" class="ib-chip" data-ibadd="${t}">＋ ${INSC_T[t]}</button>`).join('')}</div></div>
+    <div class="ib-sec"><h4>Ensuite</h4>${(b.next.rules||[]).map((r,ri)=>`<div class="ib-rule">si <select class="in ib-s" data-ibr="${ri}" data-rk="w">${blkItems.map(it=>inscVals(it).map(v=>opt(it.id+'|'+v,`« ${it.label} » = ${v}`,r.if+'|'+r.eq)).join('')).join('')}</select> → ${toSel(`data-ibr="${ri}" data-rk="to"`,r.to)}<button class="ico" data-ibrx="${ri}" title="Supprimer">✕</button></div>`).join('')}
+      <div class="ib-rule">${(b.next.rules||[]).length?'sinon':'toujours'} → ${toSel('id="ibnext"',b.next.to)}</div>
+      ${blkItems.length?'<button type="button" class="ib-chip" id="ibradd">＋ condition</button>':'<p class="hint" style="margin:6px 0 0">Ajoute un élément oui / non, une case à cocher ou un choix dans une liste pour poser des conditions.</p>'}</div>
+    <div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap"><button class="btn" id="ibback">‹ Retour aux blocs</button><button class="btn" id="ibdel">Supprimer ce bloc</button></div>${save}`;
+    const res=p=>{const a=p.split(':').map(Number),L=C().blocks[a[0]].items;if(a.length===2)return {arr:L,i:a[1]};return {arr:L[a[1]].items,i:a[2]}};
+    main.querySelector('#ibname').oninput=e=>{C().blocks[ib].name=e.target.value;bar()};
+    main.querySelectorAll('[data-ibit]').forEach(x=>x.onclick=e=>{if(e.target.closest('button'))return;UI.inscOpen=UI.inscOpen===x.dataset.ibit?null:x.dataset.ibit;redraw()});
+    main.querySelectorAll('[data-ibiu],[data-ibid]').forEach(x=>x.onclick=()=>{const p=x.dataset.ibiu||x.dataset.ibid,{arr,i}=res(p),j=x.dataset.ibiu?i-1:i+1;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];UI.inscOpen=null;redraw()});
+    main.querySelectorAll('[data-ibix]').forEach(x=>x.onclick=async()=>{const {arr,i}=res(x.dataset.ibix);if(!await confirmBox(`Supprimer « ${arr[i].label||INSC_T[arr[i].t]} » ?`))return;const id=arr[i].id;arr.splice(i,1);C().blocks.forEach(bb=>{bb.next.rules=(bb.next.rules||[]).filter(r=>r.if!==id);bb.items.forEach(it=>{if(it.showIf&&it.showIf.if===id)delete it.showIf})});UI.inscOpen=null;redraw()});
+    main.querySelectorAll('[data-ibf]').forEach(x=>{const ev=x.tagName==='SELECT'||x.type==='checkbox'?'onchange':'oninput';x[ev]=()=>{const {arr,i}=res(x.dataset.p),it=arr[i],f=x.dataset.ibf;
+      if(f==='req')it.req=x.checked;else if(f==='opts')it.opts=x.value.split('\n').map(s=>s.trim()).filter(Boolean);else if(f==='min')it.min=Math.max(0,parseInt(x.value)||0);
+      else if(f==='sif'){if(!x.value)delete it.showIf;else{const k=x.value.indexOf('|');it.showIf={if:x.value.slice(0,k),eq:x.value.slice(k+1)}}redraw();return}
+      else it[f]=x.value;if(f==='kind')redraw();bar()}});
+    main.querySelectorAll('[data-ibadd]').forEach(x=>x.onclick=()=>{const t=x.dataset.ibadd,it={id:uid(),t,label:t==='title'?'Titre':t==='text'?'Texte':t==='group'?'Élément':t==='cal'?'Jour du rendez-vous':t==='docs'?'Documents':t==='act'?'Première activité (facultatif)':'Nouvelle question'};
+      if(t==='field')it.kind='texte';if(t==='choice')it.opts=['choix 1','choix 2'];if(t==='docs')it.opts=[];if(t==='group'){it.items=[];it.min=0;it.addL='ajouter'}
+      if(!['title','text'].includes(t))it.key=it.label.toLowerCase();
+      if(x.dataset.p){const {arr,i}=res(x.dataset.p);arr[i].items.push(it);UI.inscOpen=x.dataset.p}else{C().blocks[ib].items.push(it);UI.inscOpen=ib+':'+(C().blocks[ib].items.length-1)}redraw()});
+    main.querySelector('#ibnext').onchange=e=>{C().blocks[ib].next.to=e.target.value;bar()};
+    main.querySelectorAll('[data-ibr]').forEach(x=>x.onchange=()=>{const r=C().blocks[ib].next.rules[+x.dataset.ibr];if(x.dataset.rk==='to')r.to=x.value;else{const k=x.value.indexOf('|');r.if=x.value.slice(0,k);r.eq=x.value.slice(k+1)}bar()});
+    main.querySelectorAll('[data-ibrx]').forEach(x=>x.onclick=()=>{C().blocks[ib].next.rules.splice(+x.dataset.ibrx,1);redraw()});
+    {const a=main.querySelector('#ibradd');if(a)a.onclick=()=>{const it=blkItems[0];C().blocks[ib].next.rules.push({if:it.id,eq:inscVals(it)[0],to:'fin'});redraw()}}
+    main.querySelector('#ibback').onclick=()=>{UI.inscB=null;renderInscEd(main);window.scrollTo(0,0)};
+    main.querySelector('#ibdel').onclick=async()=>{if(!await confirmBox(`Supprimer le bloc « ${b.name} » ?`))return;const L=C().blocks,id=L[ib].id;L.splice(ib,1);L.forEach(bb=>{if(bb.next.to===id)bb.next.to='';bb.next.rules=(bb.next.rules||[]).filter(r=>r.to!==id)});UI.inscB=null;renderInscEd(main)};
+  }
+  main.querySelector('#ibcancel').onclick=()=>{UI.setDraft=null;UI.inscB=null;go('accueil')};
+  main.querySelector('#ibsave').onclick=async()=>{const b=main.querySelector('#ibsave');const a=document.activeElement;if(a&&a.blur)a.blur();await new Promise(r=>setTimeout(r,60));
+    if(!setDirty()){toast('Aucune modification à enregistrer');return}
+    b.disabled=true;try{await setSaveDraft();renderInscEd(main)}catch(e){b.disabled=false;toast('Enregistrement impossible : '+(e&&e.message||'erreur'),true)}};
 }
 // ---------- Notifications ----------
 function ntUrl(f){return f.target==='fam'?'/famille':f.target==='prog'?'/?n=1#defile':f.target==='day'&&/^\d{4}-\d\d-\d\d$/.test(f.date||'')?'/?n=1#jour='+f.date:'/'}
@@ -5500,7 +5680,7 @@ function setReorg(main,page){
   const h1=main.querySelector('.h-row h1');if(h1)h1.textContent=title;
   const kb=main.querySelector('.h-row+.kbd');if(kb){if(intro)kb.textContent=intro;else kb.remove()}
 }
-const SET_VIEWS=['parametres','cal-param','menu','infos-ed'];
+const SET_VIEWS=['parametres','cal-param','menu','infos-ed','insc-ed'];
 function setNorm(x){x=clone(x||{});x.tarifs=x.tarifs||[];x.info=x.info||{};if(!Array.isArray(x.info.ages))x.info.ages=[{id:'preados',label:'pré-ados'},{id:'ados',label:'ados'}];x.periods=x.periods||[];x.holidays=x.holidays||[];x.weeks=x.weeks||emptySettings().weeks;delete x.updatedAt;return JSON.stringify(x)}
 function setDirty(){return !!UI.setDraft&&setNorm(UI.setDraft)!==setNorm(settings())}
 async function setSaveDraft(){const out=clone(UI.setDraft);out.updatedAt=new Date().toISOString();await docSet('config/settings',out);S.settings=out;UI.setDraft=null;toast('Paramètres enregistrés ✓')}
