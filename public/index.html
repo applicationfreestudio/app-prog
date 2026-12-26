@@ -1636,6 +1636,9 @@ html body .env-bgs2 .env-c>span:last-child{font-size:13px!important;line-height:
 .env-pkc{display:flex;justify-content:center;gap:18px;align-items:flex-end}.env-pkc>button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}.env-pkc small{font-size:11px;font-weight:500;color:#5a5660}
 .env-pkf{display:flex;gap:10px;margin-top:16px}.env-pkf>button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 6px;border-radius:12px;border:1px solid rgba(20,19,23,.16);font-weight:500;font-size:15px;color:#141317;text-align:center}
 .env-pkf>.env-pkv{border:0;color:#fff;font-weight:600}
+/* v261226.1 : mode bêta (connexion créateur) : petite étiquette en haut à droite */
+.ejbeta-tag{position:fixed;top:calc(env(safe-area-inset-top,0px) + 3px);right:6px;z-index:99999;pointer-events:none;padding:1px 7px;border-radius:999px;background:#F2B705;color:#141317;font:700 10px/1.5 Outfit,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.ejbeta-tag{display:none!important}body:has(.rv-root) .ejbeta-tag{display:block!important}
 /* v261225.3 : aperçus du thème : cartouche contact / horaires sous les 4 boutons */
 .env-pcx{position:absolute;left:8%;right:8%;bottom:6%;height:14%;border-radius:6px;background:linear-gradient(145deg,var(--pa),var(--pb));border:1.5px solid color-mix(in srgb,var(--caln,#C13584) 60%,rgba(255,255,255,.7));box-shadow:1px 2px 0 rgba(20,19,23,.15);display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 9%;box-sizing:border-box}
 .env-pcx>i{display:block;height:3px;border-radius:2px;background:var(--caln,#8f4300);width:46%}.env-pcx>i+i{background:rgba(20,19,23,.45);width:78%}
@@ -4921,6 +4924,8 @@ window.EJ={INFO_DEF,infoBlocks,infoBlockHTML,infoPageHTML,infoSrc,infExt,infSize
     if(!token)return;
     try{const r=await fetch('/api/me',{headers:auth(),cache:'no-store'});canEdit=r.ok;if(r.status===401){try{localStorage.removeItem(LS)}catch(e){}token=null}}
     catch(e){canEdit=false}
+    // v261226.1 : mode bêta : les nouveautés en cours (inscription…) ne se voient qu'avec une connexion créateur. Dans le code : if(window.EJ_BETA){…} ; en CSS : html.ejbeta …
+    window.EJ_BETA=canEdit;if(canEdit){document.documentElement.classList.add('ejbeta');const tg=()=>{if(document.querySelector('.ejbeta-tag'))return;const b=document.createElement('div');b.className='ejbeta-tag';b.setAttribute('aria-hidden','true');b.textContent='site bêta';document.body.appendChild(b)};document.body?tg():addEventListener('DOMContentLoaded',tg)}
   })();
   window.claude={use:async name=>{
     await ready;
@@ -5114,7 +5119,7 @@ const app=document.getElementById('app');
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TODAY=iso(new Date());
-const APP_VERSION='v261225.6'; /* accueil : intitulé « Contact » affiché dès qu'il y a la place */ /* aperçus : barre de titre plus basse ; bouton « auto » : nouvelle couleur à chaque appui */ /* aperçus du thème : barre de titre, visuels centrés, contact sans traits */ /* Mon appli : icône « remise à zéro » pour le retour aux couleurs de l'espace jeunes ; « image du thème » au lieu de « celle de l'espace jeunes » ; cartouche contact dans les aperçus */ /* + fenêtre de couleur centrée, clic sur un cartouche = bascule vers l'autre couleur (v261225.2) ; Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
+const APP_VERSION='v261226.1'; /* mode bêta : nouveautés visibles seulement avec une connexion créateur (window.EJ_BETA, html.ejbeta), étiquette « site bêta » dans la vue réelle seulement ; bouton « inscription dev » supprimé */ /* accueil : intitulé « Contact » affiché dès qu'il y a la place */ /* aperçus : barre de titre plus basse ; bouton « auto » : nouvelle couleur à chaque appui */ /* aperçus du thème : barre de titre, visuels centrés, contact sans traits */ /* Mon appli : icône « remise à zéro » pour le retour aux couleurs de l'espace jeunes ; « image du thème » au lieu de « celle de l'espace jeunes » ; cartouche contact dans les aperçus */ /* + fenêtre de couleur centrée, clic sur un cartouche = bascule vers l'autre couleur (v261225.2) ; Mon appli : 3 boutons de couleur (fenêtres de sélection), ordre des images, intensité des boutons dès 10 % */
 /* v261225.1 : cartouches de date : « jan » au lieu de « janv » pour gagner de la place */
 /* v261224.13 : accueil sans image : CONTACT, nom de l'établissement et icônes du cartouche contact dans la couleur du thème, sans l'assombrir */
 /* v261224.12 : Mon appli : choisir l'image de l'espace jeunes remet aussi l'intensité des boutons réglée par le créateur */
@@ -5254,7 +5259,7 @@ function render(){
   if(!S.canEdit){const h=(location.hash||'').slice(1);if(window.EJ_GH&&['accueil','createur','activites','cal-param','menu','infos-ed','notif','notif-log','notif-param','parametres','apercu','acces'].includes(h)){window.EJ_GH.renderLogin(app);return}renderPublicOnly();return}
   const v=UI.view,sec=CR_SEC[v],back='accueil';
   app.innerHTML=`<div class="cr">
-    <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span><button class="crprev crdev" id="crinsc" title="Page d'inscription (développement)">inscription dev</button><button class="crprev" id="creye" title="Vue réelle" aria-label="Vue réelle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${EJ.fsBtn('dark')}</div>
+    <header class="cr-top"><div class="r1">${v!=='accueil'?`<button class="crback" data-tab="${back}" aria-label="Retour">‹</button>`:''}<span class="app">AppProg<span class="ver">${APP_VERSION}</span></span>${S.stale?'<span class="who">⚠️ pas à jour</span>':''}<span class="role">Administrateur</span><button class="crprev" id="creye" title="Vue réelle" aria-label="Vue réelle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>${EJ.fsBtn('dark')}</div>
       ${sec?`<nav class="tabs">${sec==='cal'?'':`<span class="crsec">${CR_TITLE[sec]}</span>`}${CR_TABS[sec].map(([k,l])=>tabBtn(k,l)).join('')}</nav>`:''}</header>
     <div class="cr-main" id="crmain"></div></div>`;
   const main=document.getElementById('crmain');
@@ -5269,7 +5274,6 @@ function render(){
   else renderCalendar(main);
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
   const ey=app.querySelector('#creye');if(ey)ey.onclick=()=>openRealView();
-  const ide=app.querySelector('#crinsc');if(ide)ide.onclick=()=>openRealView({insc:true});
   const on=app.querySelector('.tab.on');if(on){const pn=on.parentNode;pn.scrollLeft=Math.max(0,on.offsetLeft+on.offsetWidth-pn.clientWidth+12)}
   syncBars();
 }
@@ -6080,6 +6084,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
       </div>
       <div class="c-sec"><h4>Réservation et tarif</h4>
         <div class="c-row">${chip('fbook',f.booking.on,'📋 Sur réservation')}${f.booking.on?`<input class="in t" type="number" min="0" id="fplaces" value="${esc(f.booking.places)}" placeholder="places" style="width:90px"><span class="kbd">places</span>`:''}</div>
+        ${f.booking.on?`<div class="c-row resam"><span class="kbd">réserver par</span>${seg('resam',f.resaMode==='mail'?'mail':'famille',[['famille','l\'espace famille'],['mail','mail']])}</div>`:''}
         <div class="c-row"><button type="button" class="pick-dd" id="pgridb">${p.mode==='grid'?esc(resolveGridC(p).name||'Tarif'):p.mode&&p.mode!=='free'?'Ancien tarif':'Gratuit'}<i>▾</i></button><select class="in" id="pgrid" hidden><option value="free" ${p.mode==='free'||!p.mode?'selected':''}>Gratuit</option>${(settings().tarifs||[]).map(g=>`<option value="${esc(g.id)}" ${p.mode==='grid'&&p.gid===g.id?'selected':''}>${esc(g.name||'Tarif')}</option>`).join('')}${p.mode&&p.mode!=='free'&&p.mode!=='grid'?`<option value="legacy" selected>Ancien tarif : ${esc(priceText(p))}</option>`:''}${p.mode==='grid'&&!(settings().tarifs||[]).some(g=>g.id===p.gid)?`<option value="keep" selected>${esc(p.name||'Tarif')}</option>`:''}</select></div>
         ${p.mode==='grid'?`<div class="prow-ed">${(resolveGridC(p).rows||[]).map((r,i)=>`<div class="c-row">${r.op==='hq'?`<input class="in" data-phq="${i}" value="${esc(r.label||'')}" placeholder="Intitulé (ex. Hors Qt)" style="flex:1">`:`<span class="kbd" style="flex:1">${p.type==='unique'?'Montant':p.type==='cond'?esc(r.label||''):esc(qfLine(r))}</span>`}<input class="in t" type="number" step="0.5" min="0" data-pam="${i}" value="${esc(r.amount)}" style="width:90px"> €</div>`).join('')}</div>`:''}
         ${p.mode==='single'?`<div class="c-row"><input class="in t" type="number" step="0.5" min="0" id="pamount" value="${esc(p.amount)}" style="width:100px"> €</div>`:''}
@@ -6146,7 +6151,7 @@ function openComposer({mode,initial,onSave,onDelete,cats,onClose}){
     const fc=$('#fcat');if(fc)fc.onchange=e=>{const old=f.cat;f.cat=e.target.value;if(!f.asset&&f.visual===(CATS[old]||{}).visual)f.visual=CATS[f.cat].visual;draw()};
     $$('[data-seg]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       const k=sg.dataset.seg,v=b.dataset.v;
-      if(k==='publics')f.publics=v;else if(k==='tmode')f.timing.mode=v;else if(k==='pmode')f.price.mode=v;
+      if(k==='publics')f.publics=v;else if(k==='tmode')f.timing.mode=v;else if(k==='pmode')f.price.mode=v;else if(k==='resam')f.resaMode=v; /* v261226.1 : mode de réservation de la carte (espace famille ou mail) */
       draw();
     }));
     {const bo=$('#bopen');if(bo)bo.onclick=()=>bringPicker(f,()=>draw());}
