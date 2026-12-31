@@ -112,6 +112,8 @@ export async function handleApi(request, env) {
   }
 
   // ----- Utilisateurs externes -----
+  // v261231.9 : effacement de toutes les données de l'appareil (stockage, cookies, cache du navigateur et des images)
+  if (route === 'wipe' && m === 'POST') return new Response(null, { status: 204, headers: { 'Clear-Site-Data': '"cache", "cookies", "storage"', 'cache-control': 'no-store' } });
   if (route === 'push' && ['key', 'sub', 'unsub', 'ack', 'hist'].includes(seg[1])) {
     const pp = await pushPublic(request, env, seg);
     if (pp) return pp;
