@@ -115,6 +115,43 @@ export async function pushPublic(request, env, seg) {
     const { results } = await env.DB.prepare("SELECT id, at, title, body, url FROM push_log WHERE pub = 1 AND topics <> 'refus' AND total > 0 ORDER BY at DESC LIMIT 30").all();
     return json({ logs: results });
   }
+  // v270101.8 : inscription terminée sur un téléphone → notification aux appareils de l'équipe abonnés
+  // (thèmes « insc-rdv » : nouveau rendez-vous d'inscription, « insc-dist » : nouvelle inscription à distance)
+  if (a === 'insc' && m === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    const kind = b.k === 'rdv' ? 'rdv' : b.k === 'dist' ? 'dist' : null;
+    if (!kind) return bad('Type inconnu.');
+    const clean = x => String(x || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim();
+    const who = clean(b.who).slice(0, 60), txt = clean(b.txt).slice(0, 160);
+    // garde-fou : 30 notifications d'inscription par heure au plus
+    const hr = new Date().toISOString().slice(0, 13);
+    const rl = await env.DB.prepare("SELECT v FROM push_cfg WHERE k = 'insc_rl'").first();
+    let cnt = { h: hr, n: 0 }; try { const o = rl ? JSON.parse(rl.v) : null; if (o && o.h === hr) cnt = o; } catch (e) {}
+    if (cnt.n >= 30) return json({ ok: false, limited: true });
+    cnt.n++;
+    await env.DB.prepare("INSERT INTO push_cfg (k, v) VALUES ('insc_rl', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(cnt)).run();
+    const topic = kind === 'rdv' ? 'insc-rdv' : 'insc-dist';
+    const title = kind === 'rdv' ? 'Nouveau rendez-vous d\'inscription' : 'Nouvelle inscription à distance';
+    const body = [who, txt].filter(Boolean).join(' · ');
+    const { results } = await env.DB.prepare('SELECT endpoint, p256dh, auth FROM push_subs WHERE topics LIKE ?1 LIMIT 40').bind('%"' + topic + '"%').all();
+    const id = crypto.randomUUID();
+    // journal du créateur : sans le nom du participant, jamais dans l'historique public
+    await env.DB.prepare('INSERT INTO push_log (id, at, title, body, url, topics, total, ok, gone, done, pub) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 0, 0, 0)')
+      .bind(id, new Date().toISOString(), title, txt, '/', JSON.stringify([topic]), results.length).run();
+    if (!results.length) return json({ ok: true, sent: 0 });
+    const v = await vapid(env);
+    const sr = await env.DB.prepare("SELECT data FROM docs WHERE path = 'config/settings'").first();
+    const info = ((sr ? JSON.parse(sr.data) : {}) || {}).info || {};
+    const mail = ((info.contact || {}).mail || (info.contact || {}).email || '').trim();
+    const subj = /^[^\s@]+@[^\s@]+$/.test(mail) ? 'mailto:' + mail : new URL(request.url).origin;
+    const payload = JSON.stringify({ title, body, url: '/', tag: 'ej-insc-' + id, lid: id });
+    const st = await Promise.all(results.map(r => sendOne(v, subj, r, payload).catch(() => 0)));
+    const gone = results.filter((r, i) => st[i] === 404 || st[i] === 410), ok = st.filter(x => x >= 200 && x < 300).length;
+    const q = [env.DB.prepare('UPDATE push_log SET ok = ?2, gone = ?3, done = ?4 WHERE id = ?1').bind(id, ok, gone.length, results.length)];
+    for (const g of gone) q.push(env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?1').bind(g.endpoint));
+    await env.DB.batch(q);
+    return json({ ok: true, sent: ok });
+  }
   if (a === 'unsub' && m === 'POST') {
     const b = await request.json().catch(() => ({}));
     if (okEndpoint(b.endpoint)) await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?1').bind(b.endpoint).run();
