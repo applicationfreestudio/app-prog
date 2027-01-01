@@ -116,7 +116,7 @@ export async function pushPublic(request, env, seg) {
     return json({ logs: results });
   }
   // v270101.8 : inscription terminée sur un téléphone → notification aux appareils de l'équipe abonnés
-  // (thèmes « insc-rdv » : nouveau rendez-vous d'inscription, « insc-dist » : nouvelle inscription à distance)
+  // (thème « insc » : nouvelle inscription, rendez-vous choisi ou dossier téléchargé à distance)
   if (a === 'insc' && m === 'POST') {
     const b = await request.json().catch(() => ({}));
     const kind = b.k === 'rdv' ? 'rdv' : b.k === 'dist' ? 'dist' : null;
@@ -130,8 +130,7 @@ export async function pushPublic(request, env, seg) {
     if (cnt.n >= 30) return json({ ok: false, limited: true });
     cnt.n++;
     await env.DB.prepare("INSERT INTO push_cfg (k, v) VALUES ('insc_rl', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(cnt)).run();
-    const topic = kind === 'rdv' ? 'insc-rdv' : 'insc-dist';
-    const title = kind === 'rdv' ? 'Nouveau rendez-vous d\'inscription' : 'Nouvelle inscription à distance';
+    const topic = 'insc', title = 'Nouvelle inscription';
     const body = [who, txt].filter(Boolean).join(' · ');
     const { results } = await env.DB.prepare('SELECT endpoint, p256dh, auth FROM push_subs WHERE topics LIKE ?1 LIMIT 40').bind('%"' + topic + '"%').all();
     const id = crypto.randomUUID();
