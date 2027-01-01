@@ -209,6 +209,13 @@ export async function pushAdmin(request, env, seg) {
     await env.DB.prepare('UPDATE push_log SET pub = ?2 WHERE id = ?1').bind(b.id, b.pub ? 1 : 0).run();
     return json({ ok: true });
   }
+  // v270101.11 : supprimer une notification du journal (et donc de l'historique public)
+  if (a === 'del' && m === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    if (typeof b.id !== 'string' || !/^[0-9a-f-]{36}$/.test(b.id)) return bad('Notification inconnue.');
+    await env.DB.prepare('DELETE FROM push_log WHERE id = ?1').bind(b.id).run();
+    return json({ ok: true });
+  }
   if (a === 'send' && m === 'POST') {
     const b = await request.json().catch(() => ({}));
     const title = String(b.title || '').trim().slice(0, 80), body = String(b.body || '').trim().slice(0, 240), url = String(b.url || '/').slice(0, 200);
