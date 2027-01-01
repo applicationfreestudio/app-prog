@@ -122,7 +122,7 @@ export async function pushPublic(request, env, seg) {
     const kind = b.k === 'rdv' ? 'rdv' : b.k === 'dist' ? 'dist' : null;
     if (!kind) return bad('Type inconnu.');
     const clean = x => String(x || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim();
-    const who = clean(b.who).slice(0, 60), txt = clean(b.txt).slice(0, 160);
+    const txt = clean(b.txt).slice(0, 230); // aucune information personnelle : date du rendez-vous et activités seulement
     // garde-fou : 30 notifications d'inscription par heure au plus
     const hr = new Date().toISOString().slice(0, 13);
     const rl = await env.DB.prepare("SELECT v FROM push_cfg WHERE k = 'insc_rl'").first();
@@ -130,11 +130,11 @@ export async function pushPublic(request, env, seg) {
     if (cnt.n >= 30) return json({ ok: false, limited: true });
     cnt.n++;
     await env.DB.prepare("INSERT INTO push_cfg (k, v) VALUES ('insc_rl', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(cnt)).run();
-    const topic = 'insc', title = 'Nouvelle inscription';
-    const body = [who, txt].filter(Boolean).join(' · ');
+    const topic = 'insc', title = kind === 'rdv' ? 'Nouveau rendez-vous d\'inscription' : 'Nouvelle inscription à distance';
+    const body = txt;
     const { results } = await env.DB.prepare('SELECT endpoint, p256dh, auth FROM push_subs WHERE topics LIKE ?1 LIMIT 40').bind('%"' + topic + '"%').all();
     const id = crypto.randomUUID();
-    // journal du créateur : sans le nom du participant, jamais dans l'historique public
+    // journal du créateur : jamais dans l'historique public
     await env.DB.prepare('INSERT INTO push_log (id, at, title, body, url, topics, total, ok, gone, done, pub) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 0, 0, 0)')
       .bind(id, new Date().toISOString(), title, txt, '/', JSON.stringify([topic]), results.length).run();
     if (!results.length) return json({ ok: true, sent: 0 });
